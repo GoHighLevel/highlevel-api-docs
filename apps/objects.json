@@ -1441,12 +1441,19 @@
           },
           "searchAfter": {
             "example": [
-              "sx6wyHhbFdRXh302Lunr",
-              "sx6wyHhbFdRXh302Lunr"
+              1738683828372,
+              "67a235b49b289431bcf657f8"
             ],
             "type": "array",
             "items": {
-              "type": "string"
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
             }
           }
         },
@@ -1592,7 +1599,14 @@
             ],
             "type": "array",
             "items": {
-              "type": "number"
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
             }
           }
         },
