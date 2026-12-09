@@ -4763,6 +4763,15 @@
                 "2021-07-28"
               ]
             }
+          },
+          {
+            "name": "locationId",
+            "in": "path",
+            "description": "Location ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {

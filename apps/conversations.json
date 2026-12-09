@@ -931,7 +931,17 @@
         "operationId": "get-email-by-id",
         "summary": "Get email by Id",
         "description": "Get email by Id",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Message ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Email object for the id given.",
@@ -1174,6 +1184,15 @@
               "enum": [
                 "2021-04-15"
               ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Message ID",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
