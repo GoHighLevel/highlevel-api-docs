@@ -115,6 +115,15 @@
                 "2021-07-28"
               ]
             }
+          },
+          {
+            "name": "postId",
+            "in": "path",
+            "description": "Blog post ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {

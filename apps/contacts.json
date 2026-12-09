@@ -1408,6 +1408,15 @@
                 "2021-07-28"
               ]
             }
+          },
+          {
+            "name": "type",
+            "in": "path",
+            "description": "Tag update type",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {

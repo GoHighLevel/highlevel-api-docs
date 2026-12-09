@@ -8125,6 +8125,15 @@
               "example": "HChooFuiyPpVYzeJ4HMe",
               "type": "string"
             }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "description": "LinkedIn account ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
