@@ -285,6 +285,18 @@
         "description": "Retrieves a list of all funnels based on the given query parameters.",
         "parameters": [
           {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ]
+            }
+          },
+          {
             "name": "locationId",
             "required": true,
             "in": "query",
