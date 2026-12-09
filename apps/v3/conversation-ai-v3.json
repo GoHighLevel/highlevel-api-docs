@@ -54,7 +54,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -64,7 +64,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -74,7 +74,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -135,7 +135,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -145,7 +145,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -155,7 +155,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -225,7 +225,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -235,7 +235,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -245,7 +245,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -323,7 +323,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -333,7 +333,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -343,7 +343,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -411,7 +411,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -421,7 +421,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -431,7 +431,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -502,7 +502,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -512,7 +512,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -522,7 +522,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -585,7 +585,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -595,7 +595,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -605,7 +605,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -688,7 +688,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -698,7 +698,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -708,7 +708,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -780,7 +780,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -790,7 +790,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -800,7 +800,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -861,7 +861,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -871,7 +871,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -881,7 +881,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -942,7 +942,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -952,7 +952,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -962,7 +962,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -1038,7 +1038,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -1048,7 +1048,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -1058,7 +1058,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                  "$ref": "./common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
