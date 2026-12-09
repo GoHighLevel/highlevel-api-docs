@@ -1704,6 +1704,19 @@
             "type": "string",
             "description": "External object identifier for integrations",
             "example": "ext_obj_12345"
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            }
           }
         }
       },
@@ -1825,18 +1838,25 @@
           },
           "page": {
             "type": "number",
-            "description": "Page number (0-indexed)",
-            "example": 0
+            "description": "Page number, starting at 1. Omit when using searchAfter.",
+            "example": 1
           },
           "searchAfter": {
-            "description": "Search-after cursor values for deep pagination",
+            "description": "Sort values from the last opportunity in the previous response.",
             "example": [
               1625203104328,
               "yWQobCRIhRguQtD2llvk"
             ],
             "type": "array",
             "items": {
-              "type": "string"
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
             }
           },
           "additionalDetails": {
@@ -1851,15 +1871,39 @@
                 "$ref": "#/components/schemas/AdditionalDetailsDTO"
               }
             ]
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpportunitySearchFilter"
+            }
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "field",
+                "direction"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "asc",
+                    "desc"
+                  ]
+                }
+              }
+            }
           }
         },
         "required": [
           "locationId",
-          "query",
-          "limit",
-          "page",
-          "searchAfter",
-          "additionalDetails"
+          "limit"
         ]
       },
       "StageAggregationResponseDto": {
@@ -2495,6 +2539,48 @@
             }
           }
         }
+      },
+      "OpportunitySearchFilter": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "field",
+              "operator"
+            ],
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "operator": {
+                "type": "string"
+              },
+              "value": {}
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "group",
+              "filters"
+            ],
+            "properties": {
+              "group": {
+                "type": "string",
+                "enum": [
+                  "AND",
+                  "OR"
+                ]
+              },
+              "filters": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OpportunitySearchFilter"
+                }
+              }
+            }
+          }
+        ]
       }
     }
   },
