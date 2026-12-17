@@ -7,8 +7,6 @@ stoplight-id: vcctp9t1w8hja
 
 Here is a list of the scopes you require to access the API Endpoints and Webhook Events.
 
-> **Agency tokens on sub-account data:** scopes marked "Sub-Account, Agency" that act on sub-account data (Businesses, Custom Objects, Associations) accept an Agency access token as well as a Sub-Account one. With an Agency token, pass the target sub-account in `locationId`; the request is rejected unless that sub-account belongs to the agency.
-
 | Scope                           | API Endpoints                                                                      | Webhook Events                      | Access Type         |
 | ------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------- | ------------------- |
 | businesses.readonly             | GET /businesses                                                                    |                                     | Sub-Account, Agency |
