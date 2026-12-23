@@ -20,7 +20,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
@@ -49,7 +50,7 @@
             "in": "query",
             "description": "Fetch Properties , Fetches all the standard / custom fields of the object when set to true",
             "schema": {
-              "example": true,
+              "example": "true",
               "type": "string"
             }
           }
@@ -125,7 +126,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
@@ -218,7 +220,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
@@ -279,7 +282,9 @@
         ],
         "security": [
           {
-            "bearer": []
+            "bearer": [
+              "objects/record.readonly"
+            ]
           }
         ]
       },
@@ -301,7 +306,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
@@ -328,7 +334,9 @@
             "name": "locationId",
             "required": true,
             "in": "query",
+            "description": "Your Sub Accounts ID",
             "schema": {
+              "example": "v5cEPM428h8vShlRW1KT",
               "type": "string"
             }
           }
@@ -380,7 +388,9 @@
         ],
         "security": [
           {
-            "bearer": []
+            "bearer": [
+              "objects/record.write"
+            ]
           }
         ]
       },
@@ -398,7 +408,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
@@ -419,6 +430,16 @@
             "schema": {
               "example": "632c34b4c9b7da3358ac9891",
               "type": "string"
+            }
+          },
+          {
+            "name": "deleteRecurringTask",
+            "required": false,
+            "in": "query",
+            "description": "Set to true to delete the recurring task configuration when deleting a task",
+            "schema": {
+              "example": true,
+              "type": "boolean"
             }
           }
         ],
@@ -459,7 +480,9 @@
         ],
         "security": [
           {
-            "bearer": []
+            "bearer": [
+              "objects/record.write"
+            ]
           }
         ]
       }
@@ -483,7 +506,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
@@ -566,16 +590,17 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
             "name": "schemaKey",
-            "required": false,
+            "required": true,
             "in": "path",
-            "description": "custom object key",
+            "description": "The key of the Custom Object / Standard Object Schema. For custom objects, the key must include the “custom_objects.” prefix; standard objects use their own key, e.g. `business` for companies.",
             "schema": {
-              "example": "632c34b4c9b7da3358ac9891",
+              "example": "custom_objects.pet",
               "type": "string"
             }
           }
@@ -623,7 +648,7 @@
           }
         },
         "tags": [
-          "Search Object Records"
+          "Search Object Records Tag"
         ],
         "security": [
           {
@@ -653,7 +678,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
@@ -738,7 +764,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           }
         ],
@@ -799,7 +826,7 @@
         ],
         "security": [
           {
-            "Agency-Access": [
+            "bearer": [
               "objects/schema.write"
             ]
           }
@@ -823,48 +850,13 @@
       "description": "Custom objects are completely customizable objects that allow you to store and manage information tailored to your unique business needs. With custom objects, you can create custom fields, establish relationships, and integrate them into workflows, providing flexibility beyond standard objects like Contacts, Opportunities or Companies."
     },
     {
-      "name": "Sub-Account (Formerly Location)",
-      "description": "Custom objects are completely customizable objects that allow you to store and manage information tailored to your unique business needs. With custom objects, you can create custom fields, establish relationships, and integrate them into workflows, providing flexibility beyond standard objects like Contacts, Opportunities or Companies."
-    },
-    {
       "name": "Records",
       "description": "Custom objects are completely customizable objects that allow you to store and manage information tailored to your unique business needs. With custom objects, you can create custom fields, establish relationships, and integrate them into workflows, providing flexibility beyond standard objects like Contacts, Opportunities or Companies."
     },
     {
-      "name": "Search Object Records",
-      "description": "Custom objects are completely customizable objects that allow you to store and manage information tailored to your unique business needs. With custom objects, you can create custom fields, establish relationships, and integrate them into workflows, providing flexibility beyond standard objects like Contacts, Opportunities or Companies."
-    },
-    {
-      "name": "Search",
-      "description": "Custom objects are completely customizable objects that allow you to store and manage information tailored to your unique business needs. With custom objects, you can create custom fields, establish relationships, and integrate them into workflows, providing flexibility beyond standard objects like Contacts, Opportunities or Companies."
-    },
-    {
-      "name": "Tags",
-      "description": "Custom objects are completely customizable objects that allow you to store and manage information tailored to your unique business needs. With custom objects, you can create custom fields, establish relationships, and integrate them into workflows, providing flexibility beyond standard objects like Contacts, Opportunities or Companies."
-    },
-    {
-      "name": "Tasks Search",
-      "description": "Custom objects are completely customizable objects that allow you to store and manage information tailored to your unique business needs. With custom objects, you can create custom fields, establish relationships, and integrate them into workflows, providing flexibility beyond standard objects like Contacts, Opportunities or Companies."
-    },
-    {
-      "name": "Custom Field",
-      "description": "Custom objects are completely customizable objects that allow you to store and manage information tailored to your unique business needs. With custom objects, you can create custom fields, establish relationships, and integrate them into workflows, providing flexibility beyond standard objects like Contacts, Opportunities or Companies."
-    },
-    {
-      "name": "Custom Value",
-      "description": "Custom objects are completely customizable objects that allow you to store and manage information tailored to your unique business needs. With custom objects, you can create custom fields, establish relationships, and integrate them into workflows, providing flexibility beyond standard objects like Contacts, Opportunities or Companies."
-    },
-    {
-      "name": "Timezone",
-      "description": "Custom objects are completely customizable objects that allow you to store and manage information tailored to your unique business needs. With custom objects, you can create custom fields, establish relationships, and integrate them into workflows, providing flexibility beyond standard objects like Contacts, Opportunities or Companies."
-    },
-    {
-      "name": "Template",
-      "description": "Custom objects are completely customizable objects that allow you to store and manage information tailored to your unique business needs. With custom objects, you can create custom fields, establish relationships, and integrate them into workflows, providing flexibility beyond standard objects like Contacts, Opportunities or Companies."
-    },
-    {
-      "name": "ElasticSearch",
-      "description": "Custom objects are completely customizable objects that allow you to store and manage information tailored to your unique business needs. With custom objects, you can create custom fields, establish relationships, and integrate them into workflows, providing flexibility beyond standard objects like Contacts, Opportunities or Companies."
+      "name": "Search Object Records Tag",
+      "description": "Custom objects are completely customizable objects that allow you to store and manage information tailored to your unique business needs. With custom objects, you can create custom fields, establish relationships, and integrate them into workflows, providing flexibility beyond standard objects like Contacts, Opportunities or Companies.",
+      "x-displayName": "Search Object Records"
     }
   ],
   "servers": [
@@ -904,6 +896,14 @@
         "name": "Authorization",
         "in": "header",
         "description": "Use the Access Token generated with user type as Agency (OR) Private Integration Token of Agency.",
+        "type": "http"
+      },
+      "Agency-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Agency.",
         "type": "http"
       }
     },
@@ -975,17 +975,23 @@
           "dateAdded": {
             "type": "string",
             "description": "Date and time when the object was added",
-            "format": "date-time"
+            "format": "date-time",
+            "example": "2025-01-02T09:35:39.032Z"
           },
           "dateUpdated": {
             "type": "string",
             "description": "Date and time when the object was last updated",
-            "format": "date-time"
+            "format": "date-time",
+            "example": "2025-01-02T09:35:39.032Z"
           },
           "type": {
-            "type": "object",
-            "example": "The Object type can either USER_DEFINED or SYSTEM_DEFINED",
-            "description": "Object`s Type"
+            "type": "string",
+            "enum": [
+              "SYSTEM_DEFINED",
+              "USER_DEFINED"
+            ],
+            "example": "USER_DEFINED",
+            "description": "Object`s Type — USER_DEFINED for custom objects, SYSTEM_DEFINED for standard objects"
           }
         },
         "required": [
@@ -1004,21 +1010,144 @@
         "properties": {
           "key": {
             "type": "string",
-            "description": "Key of the option (Included in Create and Response, excluded in Update)"
+            "description": "Key of the option (Included in Create and Response, excluded in Update)",
+            "example": "option_a"
           },
           "label": {
             "type": "string",
-            "description": "Value of the option"
+            "description": "Value of the option",
+            "example": "Option A"
           },
           "url": {
             "type": "string",
-            "description": "URL associated with the option (Optional, valid only for RADIO type)"
+            "description": "Option external hyperlink (RADIO). For image picklists the image is carried in `src` / `thumbnailUrl` — on write the image source is read from `src`, not `url`. Responses mirror `src` into `url` for backward-compatible readers.",
+            "example": "https://example.com"
+          },
+          "src": {
+            "type": "string",
+            "description": "Public image URL for the option (Optional, valid only for RADIO / CHECKBOX with optionDisplayType TEXT_WITH_IMAGE or TEXT_WITH_ICON).",
+            "example": "https://example.com/images/option-a.png"
+          },
+          "thumbnailUrl": {
+            "type": "string",
+            "description": "Public URL of an optional smaller image variant for thumbnails (Optional, valid only for RADIO / CHECKBOX).",
+            "example": "https://example.com/images/option-a-thumbnail.png"
+          },
+          "fileName": {
+            "type": "string",
+            "description": "Original file name of the uploaded image (Optional, valid only for RADIO / CHECKBOX).",
+            "example": "option-a.png"
+          },
+          "description": {
+            "type": "string",
+            "description": "Alt-text / description for the image (Optional, valid only for RADIO / CHECKBOX).",
+            "example": "Photograph of option A"
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "When true, the option is soft-deleted. Field GETs (including marketplace/OAuth) still return the option with this flag. Clients should hide soft-deleted options from pickers and new builders; existing record values and label resolution may still use the key. Soft-delete an option by sending it with deleted:true (hard removal of options from the array is not supported).",
+            "example": false
           }
         },
         "required": [
           "key",
           "label"
         ]
+      },
+      "UrlValidationDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "allow_all",
+              "allow_only",
+              "block"
+            ],
+            "example": "allow_all",
+            "description": "Required.\n\n- `allow_all`: any URL.\n- `allow_only`: only allowedDomains.\n- `block`: anything except blockedDomains."
+          },
+          "allowedDomains": {
+            "example": [
+              "example.com"
+            ],
+            "description": "Required when mode is allow_only. Domains accepted, e.g. example.com.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "blockedDomains": {
+            "example": [
+              "spam-domain.com"
+            ],
+            "description": "Required when mode is block. Domains rejected, e.g. spam-domain.com.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DateTimeValidationDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "any",
+              "future_only",
+              "past_only",
+              "range"
+            ],
+            "example": "any",
+            "description": "- `any`: no restriction.\n- `future_only`: value must be in future.\n- `past_only`: value must be in past.\n- `range`: value within rangeMin-rangeMax.\n\n&nbsp;\n\nTIME fields support any and range only."
+          },
+          "bufferDays": {
+            "type": "number",
+            "example": 2,
+            "description": "For future_only: minimum days from today before a date is selectable"
+          },
+          "rollingDays": {
+            "type": "number",
+            "example": 30,
+            "description": "For future_only: rolling window in days from today (e.g. 30 = next 30 days). Mutually exclusive with bufferDays."
+          },
+          "rangeMin": {
+            "type": "string",
+            "example": "2026-01-01",
+            "description": "Required when mode is range. Date (YYYY-MM-DD) for DATE and DATE_TIME fields, time (24-hour HH:MM) for TIME fields."
+          },
+          "rangeMax": {
+            "type": "string",
+            "example": "2026-12-31",
+            "description": "Required when mode is range. Date (YYYY-MM-DD) for DATE and DATE_TIME fields, time (24-hour HH:MM) for TIME fields."
+          },
+          "daysAllowed": {
+            "example": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "description": "Days of week 0=Sunday..6=Saturday. Use with future_only, past_only or range. Not supported on TIME.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "UserFieldConfigDto": {
+        "type": "object",
+        "properties": {
+          "multiSelect": {
+            "type": "boolean",
+            "example": false,
+            "description": "Required. Single or multi-select; cannot change after create."
+          }
+        }
       },
       "ICustomField": {
         "type": "object",
@@ -1035,48 +1164,70 @@
           },
           "description": {
             "type": "string",
-            "description": "Description of the field"
+            "description": "Description of the field",
+            "example": "Pet name field"
           },
           "placeholder": {
             "type": "string",
-            "description": "Placeholder text for the field"
+            "description": "Placeholder text for the field",
+            "example": "Enter pet name"
           },
           "showInForms": {
             "type": "boolean",
-            "description": "Whether the field should be shown in forms"
+            "description": "Whether the field should be shown in forms",
+            "example": true
           },
           "options": {
             "description": "Options for the field (Optional, valid only for SINGLE_OPTIONS, MULTIPLE_OPTIONS, RADIO, CHECKBOX, TEXTBOX_LIST type)",
+            "example": [
+              {
+                "key": "option_a",
+                "label": "Option A"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OptionDTO"
             }
           },
           "acceptedFormats": {
-            "type": "string",
-            "enum": [
+            "type": "array",
+            "description": "Allowed file formats for uploads. Options include: .pdf, .docx, .doc, .jpg, .jpeg, .png, .gif, .csv, .xlsx, .xls, all",
+            "example": [
               ".pdf",
-              ".docx",
-              ".doc",
-              ".jpg",
-              ".jpeg",
-              ".png",
-              ".gif",
-              ".csv",
-              ".xlsx",
-              ".xls",
-              "all"
+              ".jpg"
             ],
-            "description": "Allowed file formats for uploads. Options include: .pdf, .docx, .doc, .jpg, .jpeg, .png, .gif, .csv, .xlsx, .xls, all"
+            "items": {
+              "type": "string",
+              "enum": [
+                ".pdf",
+                ".docx",
+                ".doc",
+                ".jpg",
+                ".jpeg",
+                ".png",
+                ".gif",
+                ".csv",
+                ".xlsx",
+                ".xls",
+                "all"
+              ]
+            }
           },
           "id": {
             "type": "string",
-            "description": "Unique identifier of the object"
+            "description": "Unique identifier of the object",
+            "example": "661c06b4ffde146bdb469442"
           },
           "objectKey": {
             "type": "string",
             "description": "The key for your custom / standard object. This key uniquely identifies the custom object. Example: \"custom_object.pet\" for a custom object related to pets.",
             "example": "custom_object.pet"
+          },
+          "originId": {
+            "type": "string",
+            "description": "Origin ID of the object",
+            "example": "661c06b4ffde146bdb469442"
           },
           "dataType": {
             "type": "string",
@@ -1092,9 +1243,16 @@
               "DATE",
               "TEXTBOX_LIST",
               "FILE_UPLOAD",
-              "RADIO"
+              "RADIO",
+              "EMAIL",
+              "URL",
+              "TIME",
+              "DATE_TIME",
+              "USER",
+              "RICH_TEXT"
             ],
-            "description": "Type of field that you are trying to create"
+            "description": "Type of field that you are trying to create",
+            "example": "TEXT"
           },
           "parentId": {
             "type": "string",
@@ -1116,22 +1274,108 @@
             "description": "Maximum file limit for uploads",
             "example": 2
           },
+          "isMultiFileAllowed": {
+            "type": "boolean",
+            "description": "Whether the field accepts more than one file",
+            "example": true
+          },
+          "urlValidation": {
+            "description": "URL validation (URL fields)",
+            "example": {
+              "mode": "allow_only",
+              "allowedDomains": [
+                "example.com"
+              ]
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UrlValidationDto"
+              }
+            ]
+          },
+          "dateTimeValidation": {
+            "description": "Date/time validation (DATE, TIME, DATE_TIME)",
+            "example": {
+              "mode": "range",
+              "rangeMin": "2025-01-02",
+              "rangeMax": "2025-12-31"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DateTimeValidationDto"
+              }
+            ]
+          },
+          "userFieldConfig": {
+            "description": "User field config (USER fields)",
+            "example": {
+              "multiSelect": false
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserFieldConfigDto"
+              }
+            ]
+          },
+          "optionDisplayType": {
+            "type": "string",
+            "enum": [
+              "TEXT_ONLY",
+              "TEXT_WITH_ICON",
+              "TEXT_WITH_IMAGE"
+            ],
+            "description": "Option rendering mode for RADIO / CHECKBOX. One of TEXT_ONLY, TEXT_WITH_ICON, TEXT_WITH_IMAGE.",
+            "example": "TEXT_ONLY"
+          },
+          "scopes": {
+            "type": "array",
+            "description": "Scopes that this field is restricted to. When empty the field applies across the location; otherwise it is only available inside the listed wrappers.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "scopeType": {
+                  "type": "string",
+                  "enum": [
+                    "workspace",
+                    "space",
+                    "folder",
+                    "list"
+                  ],
+                  "description": "Kind of wrapper the field is restricted to.",
+                  "example": "folder"
+                },
+                "scopeId": {
+                  "type": "string",
+                  "description": "Id of the wrapper named by scopeType.",
+                  "example": "3v34PM428h8vShlRW1KT"
+                }
+              }
+            },
+            "example": [
+              {
+                "scopeType": "folder",
+                "scopeId": "3v34PM428h8vShlRW1KT"
+              }
+            ]
+          },
           "dateAdded": {
             "type": "string",
             "description": "Date and time when the object was added",
-            "format": "date-time"
+            "format": "date-time",
+            "example": "2025-01-02T09:35:39.032Z"
           },
           "dateUpdated": {
             "type": "string",
             "description": "Date and time when the object was last updated",
-            "format": "date-time"
+            "format": "date-time",
+            "example": "2025-01-02T09:35:39.032Z"
           }
         },
         "required": [
           "locationId",
-          "showInForms",
           "id",
           "objectKey",
+          "originId",
           "dataType",
           "parentId",
           "fieldKey",
@@ -1143,7 +1387,27 @@
         "type": "object",
         "properties": {
           "object": {
-            "$ref": "#/components/schemas/ICustomObjectSchema"
+            "description": "The custom or standard object schema",
+            "example": {
+              "id": "661c06b4ffde146bdb469442",
+              "standard": false,
+              "key": "custom_objects.pet",
+              "labels": {
+                "singular": "Pet",
+                "plural": "Pets"
+              },
+              "description": "These are non vaccinated pets",
+              "locationId": "ve9EPM428h8vShlRW1KT",
+              "primaryDisplayProperty": "custom_objects.pet.name",
+              "type": "USER_DEFINED",
+              "dateAdded": "2025-01-02T09:35:39.032Z",
+              "dateUpdated": "2025-01-02T09:35:39.032Z"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ICustomObjectSchema"
+              }
+            ]
           },
           "cache": {
             "type": "boolean",
@@ -1151,6 +1415,64 @@
             "example": true
           },
           "fields": {
+            "description": "Custom fields associated with the object schema",
+            "example": [
+              {
+                "id": "661c06b4ffde146bdb469442",
+                "locationId": "ve9EPM428h8vShlRW1KT",
+                "name": "Pet Name",
+                "description": "Pet name field",
+                "placeholder": "Enter pet name",
+                "fieldKey": "custom_objects.pet.name",
+                "objectKey": "custom_objects.pet",
+                "originId": "661c06b4ffde146bdb469442",
+                "dataType": "TEXT",
+                "parentId": "3v34PM428h8vShlRW1KT",
+                "showInForms": true,
+                "allowCustomOption": true,
+                "maxFileLimit": 2,
+                "isMultiFileAllowed": true,
+                "acceptedFormats": [
+                  ".pdf",
+                  ".jpg"
+                ],
+                "optionDisplayType": "TEXT_ONLY",
+                "options": [
+                  {
+                    "key": "option_a",
+                    "label": "Option A",
+                    "url": "https://example.com",
+                    "src": "https://example.com/images/option-a.png",
+                    "thumbnailUrl": "https://example.com/images/option-a-thumbnail.png",
+                    "fileName": "option-a.png",
+                    "description": "Photograph of option A",
+                    "deleted": false
+                  }
+                ],
+                "urlValidation": {
+                  "mode": "allow_only",
+                  "allowedDomains": [
+                    "example.com"
+                  ]
+                },
+                "dateTimeValidation": {
+                  "mode": "range",
+                  "rangeMin": "2025-01-02",
+                  "rangeMax": "2025-12-31"
+                },
+                "userFieldConfig": {
+                  "multiSelect": false
+                },
+                "scopes": [
+                  {
+                    "scopeType": "list",
+                    "scopeId": "661c06b4ffde146bdb469442"
+                  }
+                ],
+                "dateAdded": "2025-01-02T09:35:39.032Z",
+                "dateUpdated": "2025-01-02T09:35:39.032Z"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ICustomField"
@@ -1165,6 +1487,24 @@
         "type": "object",
         "properties": {
           "objects": {
+            "description": "List of custom or standard object schemas for the location",
+            "example": [
+              {
+                "id": "661c06b4ffde146bdb469442",
+                "standard": false,
+                "key": "custom_objects.pet",
+                "labels": {
+                  "singular": "Pet",
+                  "plural": "Pets"
+                },
+                "description": "These are non vaccinated pets",
+                "locationId": "ve9EPM428h8vShlRW1KT",
+                "primaryDisplayProperty": "custom_objects.pet.name",
+                "type": "USER_DEFINED",
+                "dateAdded": "2025-01-02T09:35:39.032Z",
+                "dateUpdated": "2025-01-02T09:35:39.032Z"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ICustomObjectSchema"
@@ -1189,6 +1529,11 @@
             "type": "string",
             "example": "TEXT",
             "description": "Primary property data Type (it can either be TEXT or NUMERICAL type)"
+          },
+          "isUnique": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether the primary field should be unique within the object"
           }
         },
         "required": [
@@ -1229,6 +1574,12 @@
           },
           "primaryDisplayPropertyDetails": {
             "description": "Primary property which will be displayed on the record page",
+            "example": {
+              "key": "custom_objects.pet.name",
+              "name": "Pet name",
+              "dataType": "TEXT",
+              "isUnique": false
+            },
             "allOf": [
               {
                 "$ref": "#/components/schemas/CustomObjectDisplayPropertyDetails"
@@ -1247,7 +1598,27 @@
         "type": "object",
         "properties": {
           "object": {
-            "$ref": "#/components/schemas/ICustomObjectSchema"
+            "description": "The custom or standard object schema",
+            "example": {
+              "id": "661c06b4ffde146bdb469442",
+              "standard": false,
+              "key": "custom_objects.pet",
+              "labels": {
+                "singular": "Pet",
+                "plural": "Pets"
+              },
+              "description": "These are non vaccinated pets",
+              "locationId": "ve9EPM428h8vShlRW1KT",
+              "primaryDisplayProperty": "custom_objects.pet.name",
+              "type": "USER_DEFINED",
+              "dateAdded": "2025-01-02T09:35:39.032Z",
+              "dateUpdated": "2025-01-02T09:35:39.032Z"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ICustomObjectSchema"
+              }
+            ]
           }
         }
       },
@@ -1263,6 +1634,21 @@
             "type": "string",
             "example": "Cars",
             "description": "Plural name of the custom object"
+          }
+        }
+      },
+      "UniquePropertiesUpdateDTO": {
+        "type": "object",
+        "properties": {
+          "remove": {
+            "description": "Array of field keys to remove from unique properties",
+            "example": [
+              "custom_object.pet.id"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -1303,6 +1689,19 @@
             "items": {
               "type": "string"
             }
+          },
+          "uniqueProperties": {
+            "description": "Update unique properties. Only removing unique properties is allowed through the API.",
+            "example": {
+              "remove": [
+                "custom_objects.pet.tag_number"
+              ]
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UniquePropertiesUpdateDTO"
+              }
+            ]
           }
         },
         "required": [
@@ -1340,7 +1739,7 @@
             }
           },
           "properties": {
-            "type": "string",
+            "type": "object",
             "example": {
               "customer_number": 1424,
               "ticket_name": "Customer not able login",
@@ -1363,17 +1762,20 @@
               "my_textbox_list.option_a": "Value 1",
               "my_textbox_list.option_b": "Value 2"
             },
-            "description": "Properties of the record"
+            "description": "Properties of the record",
+            "additionalProperties": true
           },
           "dateAdded": {
             "type": "string",
             "description": "Date and time when the object was added",
-            "format": "date-time"
+            "format": "date-time",
+            "example": "2025-01-02T09:35:39.032Z"
           },
           "dateUpdated": {
             "type": "string",
             "description": "Date and time when the object was last updated",
-            "format": "date-time"
+            "format": "date-time",
+            "example": "2025-01-02T09:35:39.032Z"
           }
         },
         "required": [
@@ -1389,17 +1791,66 @@
         "type": "object",
         "properties": {
           "record": {
-            "$ref": "#/components/schemas/IRecordSchema"
+            "description": "The record matching the requested id",
+            "example": {
+              "id": "661c06b4ffde146bdb469442",
+              "owner": [
+                "sx6wyHhbFdRXh302Lunr"
+              ],
+              "followers": [
+                "v5cEPM428h8vShlRW1KT"
+              ],
+              "properties": {
+                "pet_name": "Cat",
+                "pet_age": 10
+              },
+              "dateAdded": "2025-01-02T09:35:39.032Z",
+              "dateUpdated": "2025-01-02T09:35:39.032Z"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IRecordSchema"
+              }
+            ]
           }
         }
       },
       "CreateCustomObjectRecordDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Location Id",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+              "pet_name": "Cat",
+              "pet_age": 10
+            },
+            "description": "Properties of the custom object record. Keys are the object field names; values are the field values (string, number, or a monetary { currency, value } object)."
+          }
+        },
+        "required": [
+          "locationId",
+          "properties"
+        ]
       },
       "UpdateCustomObjectRecordDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+              "pet_name": "Cat",
+              "pet_age": 10
+            },
+            "description": "Properties of the custom object record. Keys are the object field names; values are the field values (string, number, or a monetary { currency, value } object). Only the keys you send are updated."
+          }
+        }
       },
       "ObjectRecordDeleteResponseDTO": {
         "type": "object",
@@ -1426,7 +1877,7 @@
           },
           "page": {
             "type": "number",
-            "description": "Page",
+            "description": "Page. Optional when using cursor pagination (searchAfter)",
             "example": 1
           },
           "pageLimit": {
@@ -1440,6 +1891,7 @@
             "description": "Pass this query parameter to search using your searchable properties. For example, if you have a custom object called “Pets” and have configured “name” as a searchable property, you can pass name:Buddy to search for pets with the name “Buddy.”"
           },
           "searchAfter": {
+            "description": "Cursor for paginating through search results using the last sort value from the previous page",
             "example": [
               "sx6wyHhbFdRXh302Lunr",
               "sx6wyHhbFdRXh302Lunr"
@@ -1448,14 +1900,19 @@
             "items": {
               "type": "string"
             }
+          },
+          "mode": {
+            "type": "string",
+            "description": "Search mode. `assigned_to_me` returns tasks assigned to the caller within the caller's accessible-list set, and requires an authenticated user context. Not applied to public API (OAuth) requests — those run the regular search.",
+            "example": "assigned_to_me",
+            "enum": [
+              "assigned_to_me"
+            ]
           }
         },
         "required": [
           "locationId",
-          "page",
-          "pageLimit",
-          "query",
-          "searchAfter"
+          "pageLimit"
         ]
       },
       "CreatedByResponseDTO": {
@@ -1519,7 +1976,7 @@
             }
           },
           "properties": {
-            "type": "string",
+            "type": "object",
             "example": {
               "customer_number": 1424,
               "ticket_name": "Customer not able login",
@@ -1542,17 +1999,20 @@
               "my_textbox_list.option_a": "Value 1",
               "my_textbox_list.option_b": "Value 2"
             },
-            "description": "Properties of the record"
+            "description": "Properties of the record",
+            "additionalProperties": true
           },
           "createdAt": {
             "type": "string",
-            "description": "Date and time when the object was added",
-            "format": "date-time"
+            "description": "Date and time when the record was created",
+            "format": "date-time",
+            "example": "2025-01-02T09:35:39.032Z"
           },
           "updatedAt": {
             "type": "string",
-            "description": "Date and time when the object was last updated",
-            "format": "date-time"
+            "description": "Date and time when the record was last updated",
+            "format": "date-time",
+            "example": "2025-01-02T09:35:39.032Z"
           },
           "locationId": {
             "type": "string",
@@ -1571,6 +2031,12 @@
           },
           "createdBy": {
             "description": "Created By Meta",
+            "example": {
+              "channel": "WEB_USER",
+              "createdAt": "2025-01-02T09:35:39.032Z",
+              "source": "PUBLIC_API",
+              "sourceId": "26653146-ec82-435d-8a99-84ecdb7fde13"
+            },
             "allOf": [
               {
                 "$ref": "#/components/schemas/CreatedByResponseDTO"
@@ -1579,6 +2045,12 @@
           },
           "lastUpdatedBy": {
             "description": "Last Updated By Meta",
+            "example": {
+              "channel": "WEB_USER",
+              "createdAt": "2025-01-02T09:35:39.032Z",
+              "source": "PUBLIC_API",
+              "sourceId": "26653146-ec82-435d-8a99-84ecdb7fde13"
+            },
             "allOf": [
               {
                 "$ref": "#/components/schemas/CreatedByResponseDTO"
@@ -1586,6 +2058,7 @@
             ]
           },
           "searchAfter": {
+            "description": "Cursor for paginating through search results using the last sort value from the previous page",
             "example": [
               1738683828372,
               "67a235b49b289431bcf657f8"
@@ -1615,7 +2088,40 @@
         "type": "object",
         "properties": {
           "records": {
-            "description": "Records",
+            "description": "Records matching the search query",
+            "example": [
+              {
+                "id": "661c06b4ffde146bdb469442",
+                "owner": [
+                  "sx6wyHhbFdRXh302Lunr"
+                ],
+                "followers": [],
+                "properties": {
+                  "name": "Buddy"
+                },
+                "createdAt": "2025-01-02T09:35:39.032Z",
+                "updatedAt": "2025-01-02T09:35:39.032Z",
+                "locationId": "ve9EPM428h8vShlRW1KT",
+                "objectId": "6d6f6e676f5f6576656e7473",
+                "objectKey": "custom_objects.pet",
+                "createdBy": {
+                  "channel": "WEB_USER",
+                  "createdAt": "2025-01-02T09:35:39.032Z",
+                  "source": "PUBLIC_API",
+                  "sourceId": "26653146-ec82-435d-8a99-84ecdb7fde13"
+                },
+                "lastUpdatedBy": {
+                  "channel": "WEB_USER",
+                  "createdAt": "2025-01-02T09:35:39.032Z",
+                  "source": "PUBLIC_API",
+                  "sourceId": "26653146-ec82-435d-8a99-84ecdb7fde13"
+                },
+                "searchAfter": [
+                  1738683828372,
+                  "67a235b49b289431bcf657f8"
+                ]
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RecordResponseDTO"
@@ -1625,6 +2131,22 @@
             "type": "number",
             "description": "Total Number of records",
             "example": 20
+          },
+          "aggregations": {
+            "type": "object",
+            "description": "Aggregation results",
+            "example": {
+              "status_count": [
+                {
+                  "key": "active",
+                  "value": 10
+                },
+                {
+                  "key": "inactive",
+                  "value": 5
+                }
+              ]
+            }
           }
         },
         "required": [
@@ -1638,17 +2160,8 @@
     "tags": [
       "Custom Objects Schema",
       "Object Schema",
-      "Sub-Account (Formerly Location)",
       "Records",
-      "Search Object Records",
-      "Search",
-      "Tags",
-      "Tasks Search",
-      "Custom Field",
-      "Custom Value",
-      "Timezone",
-      "Template",
-      "ElasticSearch"
+      "Search Object Records Tag"
     ]
   }
 }

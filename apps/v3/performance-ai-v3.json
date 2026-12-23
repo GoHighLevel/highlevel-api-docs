@@ -1,0 +1,3425 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/performance-ai/prompt-optimizer/evaluation-agents": {
+      "post": {
+        "operationId": "prompt-optimizer-register-agent",
+        "summary": "Register Evaluation Agent",
+        "description": "Registers an existing agent in the token's location for testing and returns its evaluationAgentId. Tests run against a separate test copy, so the live agent is never changed. Registering the same agentType and agentId again returns the same evaluationAgentId and refreshes the test copy from the live agent. Returns 404 AGENT_NOT_FOUND when the agent is not in this location, 422 AGENT_NOT_SUPPORTED when it cannot be tested (Conversation AI agents cannot be tested through the API yet), and 409 AGENT_BUSY while a run or optimization is active.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-04-15"
+              ],
+              "example": "2021-04-15"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterPublicAgentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Already registered; the test copy was refreshed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAgentResponseDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Registered for the first time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAgentResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. The code says why, for example INVALID_REQUEST, SCENARIO_NOT_FOUND or LANGUAGE_NOT_SUPPORTED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the access token is missing, expired or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the token is not a location-level token, or lacks the scope this request needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the id does not exist or belongs to another location.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A conflict, for example AGENT_BUSY, IDEMPOTENCY_KEY_REUSED or RUN_ALREADY_FINISHED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "AGENT_NOT_SUPPORTED: the source agent cannot be tested.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, for example RATE_LIMITED, ACTIVE_RUN_LIMIT or USAGE_LIMIT_REACHED. Wait for the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: a temporary failure. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error. It uses the same error body; branch on error.code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Prompt Optimizer"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "prompt-optimizer.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}": {
+      "get": {
+        "operationId": "prompt-optimizer-get-agent",
+        "summary": "Get Evaluation Agent",
+        "description": "Reads one registered agent. Returns 404 for an unknown id or an agent in another location.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-04-15"
+              ],
+              "example": "2021-04-15"
+            }
+          },
+          {
+            "name": "evaluationAgentId",
+            "required": true,
+            "in": "path",
+            "description": "Id returned by Register Evaluation Agent.",
+            "schema": {
+              "type": "string",
+              "example": "Xb7kP2mQ9rT4vW1yZ3aC"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The registered agent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAgentResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the access token is missing, expired or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the token is not a location-level token, or lacks the scope this request needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the id does not exist or belongs to another location.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, for example RATE_LIMITED, ACTIVE_RUN_LIMIT or USAGE_LIMIT_REACHED. Wait for the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: a temporary failure. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error. It uses the same error body; branch on error.code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Prompt Optimizer"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "prompt-optimizer.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}/scenarios": {
+      "put": {
+        "operationId": "prompt-optimizer-replace-scenarios",
+        "summary": "Replace Test Scenarios",
+        "description": "Saves the whole scenario suite, up to 50 scenarios. Send every scenario you want to keep: any you leave out is deleted. Each scenario uses persona mode (callerPersona and callerInput: the caller improvises from an opening line) or script mode (callerScript: the caller says exact lines). A repeated scenarioId returns 400 DUPLICATE_SCENARIO_ID.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-04-15"
+              ],
+              "example": "2021-04-15"
+            }
+          },
+          {
+            "name": "evaluationAgentId",
+            "required": true,
+            "in": "path",
+            "description": "Id returned by Register Evaluation Agent.",
+            "schema": {
+              "type": "string",
+              "example": "Xb7kP2mQ9rT4vW1yZ3aC"
+            }
+          },
+          {
+            "name": "if-match",
+            "required": false,
+            "in": "header",
+            "description": "etag from your last read or save. When the suite changed since, the save is refused with 412. Leave it out to overwrite.",
+            "schema": {
+              "type": "string",
+              "example": "\"v3\""
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplacePublicScenariosDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The saved suite.",
+            "headers": {
+              "ETag": {
+                "description": "Version of the saved suite, the same as etag in the body. Send it as If-Match on the next replace.",
+                "schema": {
+                  "type": "string",
+                  "example": "\"v3\""
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicScenarioSuiteResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. The code says why, for example INVALID_REQUEST, SCENARIO_NOT_FOUND or LANGUAGE_NOT_SUPPORTED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the access token is missing, expired or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the token is not a location-level token, or lacks the scope this request needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the id does not exist or belongs to another location.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "PRECONDITION_FAILED: If-Match does not match the current ETag; read the suite again and retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, for example RATE_LIMITED, ACTIVE_RUN_LIMIT or USAGE_LIMIT_REACHED. Wait for the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: a temporary failure. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error. It uses the same error body; branch on error.code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Prompt Optimizer"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "prompt-optimizer.write"
+            ]
+          }
+        ]
+      },
+      "get": {
+        "operationId": "prompt-optimizer-get-scenarios",
+        "summary": "Get Test Scenarios",
+        "description": "Reads the saved scenario suite. An agent with no saved scenarios returns an empty list and a null updatedAt.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-04-15"
+              ],
+              "example": "2021-04-15"
+            }
+          },
+          {
+            "name": "evaluationAgentId",
+            "required": true,
+            "in": "path",
+            "description": "Id returned by Register Evaluation Agent.",
+            "schema": {
+              "type": "string",
+              "example": "Xb7kP2mQ9rT4vW1yZ3aC"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The saved suite.",
+            "headers": {
+              "ETag": {
+                "description": "Version of the saved suite, the same as etag in the body. Send it as If-Match on the next replace.",
+                "schema": {
+                  "type": "string",
+                  "example": "\"v3\""
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicScenarioSuiteResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the access token is missing, expired or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the token is not a location-level token, or lacks the scope this request needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the id does not exist or belongs to another location.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, for example RATE_LIMITED, ACTIVE_RUN_LIMIT or USAGE_LIMIT_REACHED. Wait for the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: a temporary failure. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error. It uses the same error body; branch on error.code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Prompt Optimizer"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "prompt-optimizer.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}/scenarios/generate": {
+      "post": {
+        "operationId": "prompt-optimizer-generate-scenarios",
+        "summary": "Generate Test Scenarios",
+        "description": "Drafts test scenarios from the prompt you send, or from the agent prompt when you leave promptSnapshot out. Drafts are returned, not saved: review them, then send the ones you want to Replace Test Scenarios. Drafting is not billed. It can take up to two minutes; ask for fewer drafts to get a faster answer. Returns 504 GENERATION_TIMEOUT when drafting takes too long. Nothing is saved, so retrying is safe.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-04-15"
+              ],
+              "example": "2021-04-15"
+            }
+          },
+          {
+            "name": "evaluationAgentId",
+            "required": true,
+            "in": "path",
+            "description": "Id returned by Register Evaluation Agent.",
+            "schema": {
+              "type": "string",
+              "example": "Xb7kP2mQ9rT4vW1yZ3aC"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneratePublicScenariosDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Draft scenarios.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicGeneratedScenariosResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. The code says why, for example INVALID_REQUEST, SCENARIO_NOT_FOUND or LANGUAGE_NOT_SUPPORTED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the access token is missing, expired or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the token is not a location-level token, or lacks the scope this request needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the id does not exist or belongs to another location.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, for example RATE_LIMITED, ACTIVE_RUN_LIMIT or USAGE_LIMIT_REACHED. Wait for the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: a temporary failure. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "GENERATION_TIMEOUT: drafting took too long. Retry, or ask for fewer scenarios.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error. It uses the same error body; branch on error.code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Prompt Optimizer"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "prompt-optimizer.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}/runs": {
+      "post": {
+        "operationId": "prompt-optimizer-start-run",
+        "summary": "Start Test Run",
+        "description": "Starts an asynchronous run that plays up to 10 saved scenarios against the prompt you send, then scores each expected outcome. The run uses your prompt text, not the live agent prompt. Poll Get Test Run until the status is final, then read Get Test Run Results. One run or optimization per agent at a time: 409 AGENT_BUSY while one is active. At most 20 runs per agent per hour.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-04-15"
+              ],
+              "example": "2021-04-15"
+            }
+          },
+          {
+            "name": "evaluationAgentId",
+            "required": true,
+            "in": "path",
+            "description": "Id returned by Register Evaluation Agent.",
+            "schema": {
+              "type": "string",
+              "example": "Xb7kP2mQ9rT4vW1yZ3aC"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "description": "A unique value you generate for each new request: 1 to 128 letters, digits, hyphens or underscores. Without it the request returns 400 IDEMPOTENCY_KEY_REQUIRED. Retrying with the same key and body within 24 hours returns the original result instead of starting again; the same key with a different body returns 409 IDEMPOTENCY_KEY_REUSED.",
+            "schema": {
+              "type": "string",
+              "example": "b3c1f0e2-7a4d-4e8b-9c21-5f6a7d8e9b10"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartPublicRunDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Retry of an earlier request with the same idempotency key; the original run.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicRunAcceptedResponseDto"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "The run was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicRunAcceptedResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. The code says why, for example INVALID_REQUEST, SCENARIO_NOT_FOUND or LANGUAGE_NOT_SUPPORTED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the access token is missing, expired or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the token is not a location-level token, or lacks the scope this request needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the id does not exist or belongs to another location.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A conflict, for example AGENT_BUSY, IDEMPOTENCY_KEY_REUSED or RUN_ALREADY_FINISHED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, for example RATE_LIMITED, ACTIVE_RUN_LIMIT or USAGE_LIMIT_REACHED. Wait for the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: a temporary failure. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error. It uses the same error body; branch on error.code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Prompt Optimizer"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "prompt-optimizer.write"
+            ]
+          }
+        ]
+      },
+      "get": {
+        "operationId": "prompt-optimizer-list-runs",
+        "summary": "List Test Runs",
+        "description": "Lists recent runs for one registered agent, newest first, as in Get Test Run but without promptSnapshot and scenarios. Filter by source or status; page with limit and cursor.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-04-15"
+              ],
+              "example": "2021-04-15"
+            }
+          },
+          {
+            "name": "evaluationAgentId",
+            "required": true,
+            "in": "path",
+            "description": "Id returned by Register Evaluation Agent.",
+            "schema": {
+              "type": "string",
+              "example": "Xb7kP2mQ9rT4vW1yZ3aC"
+            }
+          },
+          {
+            "name": "source",
+            "required": false,
+            "in": "query",
+            "description": "Only runs you started (manual) or only optimization rounds (optimization).",
+            "schema": {
+              "example": "manual",
+              "enum": [
+                "manual",
+                "optimization"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Only runs with this status.",
+            "schema": {
+              "example": "completed",
+              "enum": [
+                "queued",
+                "running",
+                "completed",
+                "failed",
+                "cancelled",
+                "timeout"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Runs per page.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "nextCursor from the previous page. Leave it out for the first page.",
+            "schema": {
+              "example": "eyJvIjoyMH0",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of runs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicRunListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. The code says why, for example INVALID_REQUEST, SCENARIO_NOT_FOUND or LANGUAGE_NOT_SUPPORTED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the access token is missing, expired or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the token is not a location-level token, or lacks the scope this request needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the id does not exist or belongs to another location.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, for example RATE_LIMITED, ACTIVE_RUN_LIMIT or USAGE_LIMIT_REACHED. Wait for the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: a temporary failure. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error. It uses the same error body; branch on error.code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Prompt Optimizer"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "prompt-optimizer.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/performance-ai/prompt-optimizer/runs/{runId}": {
+      "get": {
+        "operationId": "prompt-optimizer-get-run",
+        "summary": "Get Test Run",
+        "description": "Returns run progress, pass rate, cost and status, for polling. queued and running are active; completed, failed, cancelled and timeout are final. Poll every few seconds. Returns 404 for an unknown id or a run in another location.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-04-15"
+              ],
+              "example": "2021-04-15"
+            }
+          },
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "description": "Id returned by Start Test Run or List Test Runs.",
+            "schema": {
+              "type": "string",
+              "example": "Rn4tB8vC2xZ6mL0kJ3hG"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The run.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicRunResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the access token is missing, expired or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the token is not a location-level token, or lacks the scope this request needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the id does not exist or belongs to another location.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, for example RATE_LIMITED, ACTIVE_RUN_LIMIT or USAGE_LIMIT_REACHED. Wait for the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: a temporary failure. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error. It uses the same error body; branch on error.code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Prompt Optimizer"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "prompt-optimizer.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/performance-ai/prompt-optimizer/runs/{runId}/results": {
+      "get": {
+        "operationId": "prompt-optimizer-get-run-results",
+        "summary": "Get Test Run Results",
+        "description": "Returns one result per scenario with a verdict and reason for each expected outcome and the full transcript. passed is null when a scenario could not be scored. Page with limit and cursor.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-04-15"
+              ],
+              "example": "2021-04-15"
+            }
+          },
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "description": "Id returned by Start Test Run or List Test Runs.",
+            "schema": {
+              "type": "string",
+              "example": "Rn4tB8vC2xZ6mL0kJ3hG"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Results per page.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 25,
+              "example": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "nextCursor from the previous page. Leave it out for the first page.",
+            "schema": {
+              "example": "eyJvIjoyMH0",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of results.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicRunResultsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. The code says why, for example INVALID_REQUEST, SCENARIO_NOT_FOUND or LANGUAGE_NOT_SUPPORTED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the access token is missing, expired or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the token is not a location-level token, or lacks the scope this request needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the id does not exist or belongs to another location.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, for example RATE_LIMITED, ACTIVE_RUN_LIMIT or USAGE_LIMIT_REACHED. Wait for the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: a temporary failure. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error. It uses the same error body; branch on error.code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Prompt Optimizer"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "prompt-optimizer.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/performance-ai/prompt-optimizer/runs/{runId}/cancel": {
+      "post": {
+        "operationId": "prompt-optimizer-cancel-run",
+        "summary": "Cancel Test Run",
+        "description": "Asks a queued or running run to stop. Scenarios already in progress may finish first. Returns 409 RUN_ALREADY_FINISHED when the run already ended another way.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-04-15"
+              ],
+              "example": "2021-04-15"
+            }
+          },
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "description": "Id returned by Start Test Run or List Test Runs.",
+            "schema": {
+              "type": "string",
+              "example": "Rn4tB8vC2xZ6mL0kJ3hG"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The run was already cancelled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicRunCancelResponseDto"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "The run is stopping or has stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicRunCancelResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the access token is missing, expired or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the token is not a location-level token, or lacks the scope this request needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the id does not exist or belongs to another location.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A conflict, for example AGENT_BUSY, IDEMPOTENCY_KEY_REUSED or RUN_ALREADY_FINISHED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, for example RATE_LIMITED, ACTIVE_RUN_LIMIT or USAGE_LIMIT_REACHED. Wait for the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: a temporary failure. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error. It uses the same error body; branch on error.code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Prompt Optimizer"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "prompt-optimizer.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/performance-ai/prompt-optimizer/evaluation-agents/{evaluationAgentId}/optimizations": {
+      "post": {
+        "operationId": "prompt-optimizer-start-optimization",
+        "summary": "Start Prompt Optimization",
+        "description": "Starts an asynchronous optimization from a completed run. Each round rewrites the prompt from the failed outcomes and runs the same scenarios again, until a round reaches targetPassRate or maxIterations rounds have run. Poll Get Prompt Optimization for the result. The live agent is never changed: apply the recommended prompt yourself. Returns 400 BASELINE_NOT_COMPLETED when the baseline run is not completed or an expected outcome in it was not scored, and 409 AGENT_BUSY while a run or optimization is active.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-04-15"
+              ],
+              "example": "2021-04-15"
+            }
+          },
+          {
+            "name": "evaluationAgentId",
+            "required": true,
+            "in": "path",
+            "description": "Id returned by Register Evaluation Agent.",
+            "schema": {
+              "type": "string",
+              "example": "Xb7kP2mQ9rT4vW1yZ3aC"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "description": "A unique value you generate for each new request: 1 to 128 letters, digits, hyphens or underscores. Without it the request returns 400 IDEMPOTENCY_KEY_REQUIRED. Retrying with the same key and body within 24 hours returns the original result instead of starting again; the same key with a different body returns 409 IDEMPOTENCY_KEY_REUSED.",
+            "schema": {
+              "type": "string",
+              "example": "b3c1f0e2-7a4d-4e8b-9c21-5f6a7d8e9b10"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartPublicOptimizationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Retry of an earlier request with the same idempotency key; the original optimization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicOptimizationAcceptedResponseDto"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "The optimization was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicOptimizationAcceptedResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. The code says why, for example INVALID_REQUEST, SCENARIO_NOT_FOUND or LANGUAGE_NOT_SUPPORTED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the access token is missing, expired or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the token is not a location-level token, or lacks the scope this request needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the id does not exist or belongs to another location.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A conflict, for example AGENT_BUSY, IDEMPOTENCY_KEY_REUSED or RUN_ALREADY_FINISHED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, for example RATE_LIMITED, ACTIVE_RUN_LIMIT or USAGE_LIMIT_REACHED. Wait for the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: a temporary failure. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error. It uses the same error body; branch on error.code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Prompt Optimizer"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "prompt-optimizer.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/performance-ai/prompt-optimizer/optimizations/{optimizationId}": {
+      "get": {
+        "operationId": "prompt-optimizer-get-optimization",
+        "summary": "Get Prompt Optimization",
+        "description": "Returns status, the baseline pass rate, each round's score and, once the optimization ends, the tested recommended prompt with what changed. The recommendation is the best fully scored round that beat the baseline on the same scenarios; when there is none, noRecommendationReason says why.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-04-15"
+              ],
+              "example": "2021-04-15"
+            }
+          },
+          {
+            "name": "optimizationId",
+            "required": true,
+            "in": "path",
+            "description": "Id returned by Start Prompt Optimization.",
+            "schema": {
+              "type": "string",
+              "example": "opt_Xb7kP2mQ9rT4vW1yZ3aC_3f9a1c7e5b2d4f60"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The optimization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicOptimizationResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the access token is missing, expired or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the token is not a location-level token, or lacks the scope this request needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the id does not exist or belongs to another location.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, for example RATE_LIMITED, ACTIVE_RUN_LIMIT or USAGE_LIMIT_REACHED. Wait for the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: a temporary failure. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error. It uses the same error body; branch on error.code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Prompt Optimizer"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "prompt-optimizer.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/performance-ai/prompt-optimizer/optimizations/{optimizationId}/cancel": {
+      "post": {
+        "operationId": "prompt-optimizer-cancel-optimization",
+        "summary": "Cancel Prompt Optimization",
+        "description": "Stops an active optimization: no new round starts and a round in progress is stopped. Returns 409 RUN_ALREADY_FINISHED when it already ended another way.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-04-15"
+              ],
+              "example": "2021-04-15"
+            }
+          },
+          {
+            "name": "optimizationId",
+            "required": true,
+            "in": "path",
+            "description": "Id returned by Start Prompt Optimization.",
+            "schema": {
+              "type": "string",
+              "example": "opt_Xb7kP2mQ9rT4vW1yZ3aC_3f9a1c7e5b2d4f60"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The optimization was already cancelled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicOptimizationCancelResponseDto"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "The optimization is stopping or has stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicOptimizationCancelResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the access token is missing, expired or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the token is not a location-level token, or lacks the scope this request needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the id does not exist or belongs to another location.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A conflict, for example AGENT_BUSY, IDEMPOTENCY_KEY_REUSED or RUN_ALREADY_FINISHED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, for example RATE_LIMITED, ACTIVE_RUN_LIMIT or USAGE_LIMIT_REACHED. Wait for the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: a temporary failure. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error. It uses the same error body; branch on error.code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Prompt Optimizer"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "prompt-optimizer.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/performance-ai/prompt-optimizer/languages": {
+      "get": {
+        "operationId": "prompt-optimizer-list-languages",
+        "summary": "List Test Languages",
+        "description": "Returns the language codes Start Test Run and Generate Test Scenarios accept. Pass agentType to list only the languages that product supports.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-04-15"
+              ],
+              "example": "2021-04-15"
+            }
+          },
+          {
+            "name": "agentType",
+            "required": false,
+            "in": "query",
+            "description": "Only languages this product supports.",
+            "schema": {
+              "example": "voice_ai",
+              "enum": [
+                "voice_ai",
+                "conversation_ai"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Supported languages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicLanguagesResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. The code says why, for example INVALID_REQUEST, SCENARIO_NOT_FOUND or LANGUAGE_NOT_SUPPORTED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the access token is missing, expired or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the token is not a location-level token, or lacks the scope this request needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, for example RATE_LIMITED, ACTIVE_RUN_LIMIT or USAGE_LIMIT_REACHED. Wait for the Retry-After header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL: a temporary failure. Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error. It uses the same error body; branch on error.code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Prompt Optimizer"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "prompt-optimizer.readonly"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Performance AI API",
+    "description": "Documentation for Performance AI API",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Performance_AI",
+      "description": "Documentation for Performance AI API"
+    },
+    {
+      "name": "Prompt Optimizer",
+      "description": "Documentation for Performance AI API"
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://services.leadconnectorhq.com"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
+        "type": "http"
+      },
+      "Location-Access": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
+        "type": "http"
+      },
+      "Location-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account.",
+        "type": "http"
+      },
+      "Agency-Access": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Agency (OR) Private Integration Token of Agency.",
+        "type": "http"
+      },
+      "Agency-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Agency.",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "RegisterPublicAgentDto": {
+        "type": "object",
+        "properties": {
+          "agentType": {
+            "type": "string",
+            "enum": [
+              "voice_ai",
+              "conversation_ai"
+            ],
+            "description": "Product of the source agent.",
+            "example": "voice_ai"
+          },
+          "agentId": {
+            "type": "string",
+            "description": "Id of an existing Voice AI or Conversation AI agent in the token's location.",
+            "example": "Kd82hQwP0sLmN4vB7xYt"
+          }
+        },
+        "required": [
+          "agentType",
+          "agentId"
+        ]
+      },
+      "PublicAgentResponseDto": {
+        "type": "object",
+        "properties": {
+          "evaluationAgentId": {
+            "type": "string",
+            "description": "Id of the registered agent. Use it in every agent route.",
+            "example": "Xb7kP2mQ9rT4vW1yZ3aC"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location that owns the agent, taken from the access token.",
+            "example": "Ve8wQ2nR5tY7uI9oP1aS"
+          },
+          "agentType": {
+            "type": "string",
+            "enum": [
+              "voice_ai",
+              "conversation_ai"
+            ],
+            "description": "Product of the source agent.",
+            "example": "voice_ai"
+          },
+          "agentId": {
+            "type": "string",
+            "description": "Id of the source agent this test copy was made from.",
+            "example": "Kd82hQwP0sLmN4vB7xYt"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the agent was first registered (ISO 8601).",
+            "example": "2026-12-17T10:15:30.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the test copy was last refreshed from the source agent (ISO 8601).",
+            "example": "2026-12-17T10:15:30.000Z"
+          }
+        },
+        "required": [
+          "evaluationAgentId",
+          "locationId",
+          "agentType",
+          "agentId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "PublicErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code, the same as the response status.",
+            "example": 409
+          },
+          "message": {
+            "type": "string",
+            "description": "Readable explanation. It may change; do not parse it.",
+            "example": "This agent already has an active run or optimization."
+          },
+          "error": {
+            "type": "string",
+            "description": "HTTP status text for statusCode.",
+            "example": "Conflict"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "SCENARIO_NOT_FOUND",
+              "DUPLICATE_SCENARIO_ID",
+              "LANGUAGE_NOT_SUPPORTED",
+              "BASELINE_NOT_COMPLETED",
+              "IDEMPOTENCY_KEY_REQUIRED",
+              "UNAUTHENTICATED",
+              "FORBIDDEN",
+              "NOT_FOUND",
+              "AGENT_NOT_FOUND",
+              "RUN_ALREADY_FINISHED",
+              "AGENT_BUSY",
+              "IDEMPOTENCY_KEY_REUSED",
+              "PRECONDITION_FAILED",
+              "AGENT_NOT_SUPPORTED",
+              "ACTIVE_RUN_LIMIT",
+              "RATE_LIMITED",
+              "USAGE_LIMIT_REACHED",
+              "GENERATION_TIMEOUT",
+              "INTERNAL"
+            ],
+            "description": "Stable error code. Branch on this, not on the message.",
+            "example": "AGENT_BUSY"
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Identifier of this request. Include it when you contact support.",
+            "example": "6f1c2b9e-4d3a-4c8b-9e2f-7a1d5c3b8e40"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "cancelled",
+              "timeout"
+            ],
+            "description": "Only with RUN_ALREADY_FINISHED: how the run or optimization ended.",
+            "example": "completed"
+          },
+          "id": {
+            "type": "string",
+            "description": "Only with RUN_ALREADY_FINISHED: the run or optimization id.",
+            "example": "Rn4tB8vC2xZ6mL0kJ3hG"
+          },
+          "retryAfterSeconds": {
+            "type": "number",
+            "description": "Only with 429: seconds to wait before retrying, the same as the Retry-After header.",
+            "example": 30
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "error",
+          "code",
+          "requestId"
+        ]
+      },
+      "PublicScenarioDto": {
+        "type": "object",
+        "properties": {
+          "scenarioId": {
+            "type": "string",
+            "description": "Your id for the scenario, unique in the suite. Letters, digits, hyphens and underscores.",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "example": "book-cleaning"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Short name for the scenario.",
+            "example": "Books a cleaning"
+          },
+          "callerPersona": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Who the simulated caller plays. Required with callerInput; optional with callerScript.",
+            "example": "A patient who wants a cleaning next week"
+          },
+          "callerInput": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Persona mode: the caller's opening line. The caller improvises the rest. Send this or callerScript, not both.",
+            "example": "Hi, can I book a cleaning?"
+          },
+          "callerScript": {
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "Script mode: the exact lines the caller says, in order. Send this or callerInput, not both.",
+            "example": [
+              "Hi, I need to move my appointment.",
+              "Thursday afternoon works."
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expectedOutcomes": {
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "What the agent must do for the scenario to pass. Each is scored separately, up to 300 characters.",
+            "example": [
+              "Offers at least one open time",
+              "Confirms the booked time"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "scenarioId",
+          "name",
+          "expectedOutcomes"
+        ]
+      },
+      "ReplacePublicScenariosDto": {
+        "type": "object",
+        "properties": {
+          "scenarios": {
+            "maxItems": 50,
+            "description": "The whole suite. Scenarios you leave out are deleted.",
+            "example": [
+              {
+                "scenarioId": "book-cleaning",
+                "name": "Books a cleaning",
+                "callerPersona": "A patient who wants a cleaning next week",
+                "callerInput": "Hi, can I book a cleaning?",
+                "expectedOutcomes": [
+                  "Offers at least one open time",
+                  "Confirms the booked time"
+                ]
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicScenarioDto"
+            }
+          }
+        },
+        "required": [
+          "scenarios"
+        ]
+      },
+      "PublicScenarioSuiteResponseDto": {
+        "type": "object",
+        "properties": {
+          "scenarios": {
+            "description": "Every saved scenario, in the order saved.",
+            "example": [
+              {
+                "scenarioId": "book-cleaning",
+                "name": "Books a cleaning",
+                "callerPersona": "A patient who wants a cleaning next week",
+                "callerInput": "Hi, can I book a cleaning?",
+                "expectedOutcomes": [
+                  "Offers at least one open time",
+                  "Confirms the booked time"
+                ]
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicScenarioDto"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "When the suite was last saved (ISO 8601); null when nothing has been saved yet.",
+            "example": "2026-12-17T10:15:30.000Z"
+          },
+          "etag": {
+            "type": "string",
+            "description": "Version of the saved suite. Send it as the If-Match header on the next replace.",
+            "example": "\"v3\""
+          }
+        },
+        "required": [
+          "scenarios",
+          "updatedAt",
+          "etag"
+        ]
+      },
+      "GeneratePublicScenariosDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "How many drafts to return.",
+            "example": 5
+          },
+          "language": {
+            "type": "string",
+            "description": "Language of the drafts: a code from List Test Languages.",
+            "example": "en"
+          },
+          "promptSnapshot": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50000,
+            "description": "Prompt to draft from. Leave it out to use the agent's current prompt.",
+            "example": "You are the front desk assistant for Bright Smile Dental. Greet callers and book cleanings."
+          }
+        },
+        "required": [
+          "count",
+          "language"
+        ]
+      },
+      "PublicGeneratedScenariosResponseDto": {
+        "type": "object",
+        "properties": {
+          "scenarios": {
+            "description": "Draft scenarios. They are not saved; send the ones you want to Replace Test Scenarios.",
+            "example": [
+              {
+                "scenarioId": "gen-books-a-cleaning",
+                "name": "Books a cleaning",
+                "callerPersona": "A patient who wants a cleaning next week",
+                "callerInput": "Hi, can I book a cleaning?",
+                "expectedOutcomes": [
+                  "Offers at least one open time",
+                  "Confirms the booked time"
+                ]
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicScenarioDto"
+            }
+          }
+        },
+        "required": [
+          "scenarios"
+        ]
+      },
+      "StartPublicRunDto": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "description": "Language the simulated caller speaks: a code from List Test Languages.",
+            "example": "en"
+          },
+          "promptSnapshot": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50000,
+            "description": "The prompt to test. The run uses this text, not the live agent prompt.",
+            "example": "You are the front desk assistant for Bright Smile Dental. Greet callers and book cleanings."
+          },
+          "scenarioIds": {
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "Saved scenarios to run, by scenarioId. Each id once.",
+            "example": [
+              "book-cleaning",
+              "reschedule"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "language",
+          "promptSnapshot",
+          "scenarioIds"
+        ]
+      },
+      "PublicRunAcceptedResponseDto": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "description": "Id of the run. Poll Get Test Run with it.",
+            "example": "Rn4tB8vC2xZ6mL0kJ3hG"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "cancelled",
+              "timeout"
+            ],
+            "description": "Status when the response was written; queued for a new run.",
+            "example": "queued"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the run was created (ISO 8601).",
+            "example": "2026-12-17T10:15:30.000Z"
+          }
+        },
+        "required": [
+          "runId",
+          "status",
+          "createdAt"
+        ]
+      },
+      "PublicProgressDto": {
+        "type": "object",
+        "properties": {
+          "finished": {
+            "type": "number",
+            "description": "Scenarios that have finished, with or without a verdict.",
+            "example": 3
+          },
+          "total": {
+            "type": "number",
+            "description": "Scenarios in the run.",
+            "example": 3
+          }
+        },
+        "required": [
+          "finished",
+          "total"
+        ]
+      },
+      "PublicUsageDto": {
+        "type": "object",
+        "properties": {
+          "grossAmount": {
+            "type": "number",
+            "description": "Cost of the work before any credits or discounts.",
+            "example": 0.42
+          },
+          "chargedAmount": {
+            "type": "number",
+            "nullable": true,
+            "description": "Amount charged to the location; null while billing is still pending.",
+            "example": 0.42
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD"
+            ],
+            "description": "Currency of both amounts.",
+            "example": "USD"
+          },
+          "billingState": {
+            "type": "string",
+            "enum": [
+              "final",
+              "pending",
+              "unavailable"
+            ],
+            "description": "final once every charge is settled; pending while work or billing is still in progress; unavailable when usage cannot be read right now.",
+            "example": "final"
+          }
+        },
+        "required": [
+          "grossAmount",
+          "chargedAmount",
+          "currency",
+          "billingState"
+        ]
+      },
+      "PublicStatusErrorDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Why the work ended without finishing, for example RUN_FAILED, RUN_TIMEOUT, SCENARIO_NOT_SCORED or OPTIMIZATION_TIMEOUT.",
+            "example": "RUN_TIMEOUT"
+          },
+          "message": {
+            "type": "string",
+            "description": "Readable explanation.",
+            "example": "The run stopped because it ran too long."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "PublicRunSummaryDto": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "description": "Id of the run.",
+            "example": "Rn4tB8vC2xZ6mL0kJ3hG"
+          },
+          "evaluationAgentId": {
+            "type": "string",
+            "description": "Agent the run tested.",
+            "example": "Xb7kP2mQ9rT4vW1yZ3aC"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "optimization"
+            ],
+            "description": "manual for runs you started; optimization for rounds of an optimization.",
+            "example": "manual"
+          },
+          "optimizationId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optimization this run is a round of; null for manual runs.",
+            "example": null
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "cancelled",
+              "timeout"
+            ],
+            "description": "queued and running are active; the rest are final.",
+            "example": "completed"
+          },
+          "progress": {
+            "description": "How many scenarios have finished.",
+            "example": {
+              "finished": 3,
+              "total": 3
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicProgressDto"
+              }
+            ]
+          },
+          "passRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Percent of scored expected outcomes that passed, 0 to 100; null until one is scored.",
+            "example": 83.33
+          },
+          "language": {
+            "type": "string",
+            "description": "Language code the simulated caller spoke.",
+            "example": "en"
+          },
+          "scenarioIds": {
+            "description": "Scenarios the run tested, in order.",
+            "example": [
+              "book-cleaning",
+              "reschedule"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "usage": {
+            "description": "What the run cost.",
+            "example": {
+              "grossAmount": 0.42,
+              "chargedAmount": 0.42,
+              "currency": "USD",
+              "billingState": "final"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicUsageDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the run was created (ISO 8601).",
+            "example": "2026-12-17T10:15:30.000Z"
+          },
+          "finishedAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "When the run reached a final status (ISO 8601); null while it is active.",
+            "example": "2026-12-17T10:19:02.000Z"
+          },
+          "error": {
+            "nullable": true,
+            "description": "Set when the status is failed or timeout; otherwise null.",
+            "example": null,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicStatusErrorDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "runId",
+          "evaluationAgentId",
+          "source",
+          "optimizationId",
+          "status",
+          "progress",
+          "passRate",
+          "language",
+          "scenarioIds",
+          "usage",
+          "createdAt",
+          "finishedAt",
+          "error"
+        ]
+      },
+      "PublicRunListResponseDto": {
+        "type": "object",
+        "properties": {
+          "runs": {
+            "description": "Runs, newest first. Each omits promptSnapshot and scenarios.",
+            "example": [
+              {
+                "runId": "Rn4tB8vC2xZ6mL0kJ3hG",
+                "evaluationAgentId": "Xb7kP2mQ9rT4vW1yZ3aC",
+                "source": "manual",
+                "optimizationId": null,
+                "status": "completed",
+                "progress": {
+                  "finished": 3,
+                  "total": 3
+                },
+                "passRate": 83.33,
+                "language": "en",
+                "scenarioIds": [
+                  "book-cleaning",
+                  "reschedule"
+                ],
+                "usage": {
+                  "grossAmount": 0.42,
+                  "chargedAmount": 0.42,
+                  "currency": "USD",
+                  "billingState": "final"
+                },
+                "createdAt": "2026-12-17T10:15:30.000Z",
+                "finishedAt": "2026-12-17T10:19:02.000Z",
+                "error": null
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicRunSummaryDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as cursor to get the next page; null on the last page.",
+            "example": "eyJvIjoyMH0"
+          }
+        },
+        "required": [
+          "runs",
+          "nextCursor"
+        ]
+      },
+      "PublicRunResponseDto": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "description": "Id of the run.",
+            "example": "Rn4tB8vC2xZ6mL0kJ3hG"
+          },
+          "evaluationAgentId": {
+            "type": "string",
+            "description": "Agent the run tested.",
+            "example": "Xb7kP2mQ9rT4vW1yZ3aC"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "optimization"
+            ],
+            "description": "manual for runs you started; optimization for rounds of an optimization.",
+            "example": "manual"
+          },
+          "optimizationId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optimization this run is a round of; null for manual runs.",
+            "example": null
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "cancelled",
+              "timeout"
+            ],
+            "description": "queued and running are active; the rest are final.",
+            "example": "completed"
+          },
+          "progress": {
+            "description": "How many scenarios have finished.",
+            "example": {
+              "finished": 3,
+              "total": 3
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicProgressDto"
+              }
+            ]
+          },
+          "passRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Percent of scored expected outcomes that passed, 0 to 100; null until one is scored.",
+            "example": 83.33
+          },
+          "language": {
+            "type": "string",
+            "description": "Language code the simulated caller spoke.",
+            "example": "en"
+          },
+          "scenarioIds": {
+            "description": "Scenarios the run tested, in order.",
+            "example": [
+              "book-cleaning",
+              "reschedule"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "usage": {
+            "description": "What the run cost.",
+            "example": {
+              "grossAmount": 0.42,
+              "chargedAmount": 0.42,
+              "currency": "USD",
+              "billingState": "final"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicUsageDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the run was created (ISO 8601).",
+            "example": "2026-12-17T10:15:30.000Z"
+          },
+          "finishedAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "When the run reached a final status (ISO 8601); null while it is active.",
+            "example": "2026-12-17T10:19:02.000Z"
+          },
+          "error": {
+            "nullable": true,
+            "description": "Set when the status is failed or timeout; otherwise null.",
+            "example": null,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicStatusErrorDto"
+              }
+            ]
+          },
+          "promptSnapshot": {
+            "type": "string",
+            "description": "The prompt the run tested.",
+            "example": "You are the front desk assistant for Bright Smile Dental. Greet callers and book cleanings."
+          },
+          "scenarios": {
+            "description": "The scenarios as they were when the run started.",
+            "example": [
+              {
+                "scenarioId": "book-cleaning",
+                "name": "Books a cleaning",
+                "callerPersona": "A patient who wants a cleaning next week",
+                "callerInput": "Hi, can I book a cleaning?",
+                "expectedOutcomes": [
+                  "Offers at least one open time",
+                  "Confirms the booked time"
+                ]
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicScenarioDto"
+            }
+          }
+        },
+        "required": [
+          "runId",
+          "evaluationAgentId",
+          "source",
+          "optimizationId",
+          "status",
+          "progress",
+          "passRate",
+          "language",
+          "scenarioIds",
+          "usage",
+          "createdAt",
+          "finishedAt",
+          "error",
+          "promptSnapshot",
+          "scenarios"
+        ]
+      },
+      "PublicOutcomeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The expected outcome, as written in the scenario.",
+            "example": "Confirms the booked time"
+          },
+          "passed": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Whether the agent met it; null when it was not scored.",
+            "example": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why it passed or failed; null when it was not scored.",
+            "example": "The agent read back Tuesday at 10 AM and the caller agreed."
+          }
+        },
+        "required": [
+          "name",
+          "passed",
+          "reason"
+        ]
+      },
+      "PublicTranscriptTurnDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "caller",
+              "agent"
+            ],
+            "description": "Who spoke: the simulated caller or your agent.",
+            "example": "agent"
+          },
+          "text": {
+            "type": "string",
+            "description": "What was said.",
+            "example": "I have Tuesday at 10 AM open. Does that work?"
+          }
+        },
+        "required": [
+          "role",
+          "text"
+        ]
+      },
+      "PublicScenarioResultDto": {
+        "type": "object",
+        "properties": {
+          "scenarioId": {
+            "type": "string",
+            "description": "The scenario this result is for.",
+            "example": "book-cleaning"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the scenario.",
+            "example": "Books a cleaning"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "description": "completed when it ran and was scored; failed when it could not run or be scored.",
+            "example": "completed"
+          },
+          "passed": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "true when every expected outcome passed, false when any failed, null when any could not be scored.",
+            "example": true
+          },
+          "outcomes": {
+            "description": "One verdict per expected outcome.",
+            "example": [
+              {
+                "name": "Confirms the booked time",
+                "passed": true,
+                "reason": "The agent read back Tuesday at 10 AM and the caller agreed."
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicOutcomeDto"
+            }
+          },
+          "transcript": {
+            "description": "The conversation, in order.",
+            "example": [
+              {
+                "role": "caller",
+                "text": "Hi, can I book a cleaning?"
+              },
+              {
+                "role": "agent",
+                "text": "I have Tuesday at 10 AM open. Does that work?"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTranscriptTurnDto"
+            }
+          },
+          "durationMs": {
+            "type": "number",
+            "nullable": true,
+            "description": "Length of the conversation in milliseconds; null when unknown.",
+            "example": 48000
+          },
+          "error": {
+            "nullable": true,
+            "description": "Set when the status is failed: SCENARIO_NOT_SCORED or SCENARIO_STOPPED. Otherwise null.",
+            "example": null,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicStatusErrorDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "scenarioId",
+          "name",
+          "status",
+          "passed",
+          "outcomes",
+          "transcript",
+          "durationMs",
+          "error"
+        ]
+      },
+      "PublicRunResultsResponseDto": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "description": "The run these results belong to.",
+            "example": "Rn4tB8vC2xZ6mL0kJ3hG"
+          },
+          "results": {
+            "description": "One result per scenario.",
+            "example": [
+              {
+                "scenarioId": "book-cleaning",
+                "name": "Books a cleaning",
+                "status": "completed",
+                "passed": true,
+                "outcomes": [
+                  {
+                    "name": "Confirms the booked time",
+                    "passed": true,
+                    "reason": "The agent read back Tuesday at 10 AM and the caller agreed."
+                  }
+                ],
+                "transcript": [
+                  {
+                    "role": "caller",
+                    "text": "Hi, can I book a cleaning?"
+                  },
+                  {
+                    "role": "agent",
+                    "text": "I have Tuesday at 10 AM open. Does that work?"
+                  }
+                ],
+                "durationMs": 48000,
+                "error": null
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicScenarioResultDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as cursor to get the next page; null on the last page.",
+            "example": null
+          }
+        },
+        "required": [
+          "runId",
+          "results",
+          "nextCursor"
+        ]
+      },
+      "PublicRunCancelResponseDto": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "description": "The run asked to stop.",
+            "example": "Rn4tB8vC2xZ6mL0kJ3hG"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "cancelled",
+              "timeout"
+            ],
+            "description": "cancelled once it has stopped; queued or running while scenarios already started finish.",
+            "example": "cancelled"
+          }
+        },
+        "required": [
+          "runId",
+          "status"
+        ]
+      },
+      "StartPublicOptimizationDto": {
+        "type": "object",
+        "properties": {
+          "baselineRunId": {
+            "type": "string",
+            "description": "A completed run of this agent in which every expected outcome was scored.",
+            "example": "Bq1wE5rT9yU3iO7pA2sD"
+          },
+          "maxIterations": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5,
+            "default": 5,
+            "description": "Most rounds to try. Each round rewrites the prompt and runs the baseline scenarios again.",
+            "example": 3
+          },
+          "targetPassRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 90,
+            "description": "Stop early once a round reaches this pass rate, in percent.",
+            "example": 90
+          }
+        },
+        "required": [
+          "baselineRunId"
+        ]
+      },
+      "PublicOptimizationAcceptedResponseDto": {
+        "type": "object",
+        "properties": {
+          "optimizationId": {
+            "type": "string",
+            "description": "Id of the optimization. Poll Get Prompt Optimization with it.",
+            "example": "opt_Xb7kP2mQ9rT4vW1yZ3aC_3f9a1c7e5b2d4f60"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "cancelled",
+              "timeout"
+            ],
+            "description": "Status when the response was written; queued for a new optimization.",
+            "example": "queued"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the optimization was created (ISO 8601).",
+            "example": "2026-12-17T10:15:30.000Z"
+          }
+        },
+        "required": [
+          "optimizationId",
+          "status",
+          "createdAt"
+        ]
+      },
+      "PublicOptimizationRoundDto": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "description": "The run that tested this round. Read its results with Get Test Run Results.",
+            "example": "Rn4tB8vC2xZ6mL0kJ3hG"
+          },
+          "passRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Pass rate of the round, 0 to 100; null until scored.",
+            "example": 91.67
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "cancelled",
+              "timeout"
+            ],
+            "description": "Status of the round.",
+            "example": "completed"
+          }
+        },
+        "required": [
+          "runId",
+          "passRate",
+          "status"
+        ]
+      },
+      "PublicRecommendationDto": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "description": "The round that produced the recommended prompt.",
+            "example": "Rn4tB8vC2xZ6mL0kJ3hG"
+          },
+          "passRate": {
+            "type": "number",
+            "description": "Pass rate the recommended prompt achieved, 0 to 100.",
+            "example": 91.67
+          },
+          "recommendedPrompt": {
+            "type": "string",
+            "description": "The tested prompt. Apply it to your agent yourself; the live agent is never changed.",
+            "example": "You are the front desk assistant for Bright Smile Dental. Greet callers and book cleanings. Always read the booked time back to the caller."
+          },
+          "previousPrompt": {
+            "type": "string",
+            "description": "The prompt of the baseline run.",
+            "example": "You are the front desk assistant for Bright Smile Dental. Greet callers and book cleanings."
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true,
+            "description": "Short summary of what changed; null when none was produced.",
+            "example": "Adds a read-back of the booked time."
+          },
+          "changes": {
+            "description": "The individual changes, in plain language.",
+            "example": [
+              "Read the booked time back to the caller."
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "runId",
+          "passRate",
+          "recommendedPrompt",
+          "previousPrompt",
+          "summary",
+          "changes"
+        ]
+      },
+      "PublicOptimizationResponseDto": {
+        "type": "object",
+        "properties": {
+          "optimizationId": {
+            "type": "string",
+            "description": "Id of the optimization.",
+            "example": "opt_Xb7kP2mQ9rT4vW1yZ3aC_3f9a1c7e5b2d4f60"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "cancelled",
+              "timeout"
+            ],
+            "description": "queued and running are active; the rest are final.",
+            "example": "completed"
+          },
+          "baselineRunId": {
+            "type": "string",
+            "description": "The completed run the optimization started from.",
+            "example": "Bq1wE5rT9yU3iO7pA2sD"
+          },
+          "baselinePassRate": {
+            "type": "number",
+            "description": "Pass rate of the baseline run, 0 to 100.",
+            "example": 66.67
+          },
+          "rounds": {
+            "description": "Each round, in order.",
+            "example": [
+              {
+                "runId": "Rn4tB8vC2xZ6mL0kJ3hG",
+                "passRate": 91.67,
+                "status": "completed"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicOptimizationRoundDto"
+            }
+          },
+          "recommendation": {
+            "nullable": true,
+            "description": "The best fully scored round that beat the baseline on the same scenarios. Null until the optimization ends, or when no round beat the baseline.",
+            "example": {
+              "runId": "Rn4tB8vC2xZ6mL0kJ3hG",
+              "passRate": 91.67,
+              "recommendedPrompt": "You are the front desk assistant for Bright Smile Dental. Greet callers and book cleanings. Always read the booked time back to the caller.",
+              "previousPrompt": "You are the front desk assistant for Bright Smile Dental. Greet callers and book cleanings.",
+              "summary": "Adds a read-back of the booked time.",
+              "changes": [
+                "Read the booked time back to the caller."
+              ]
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicRecommendationDto"
+              }
+            ]
+          },
+          "noRecommendationReason": {
+            "type": "string",
+            "enum": [
+              "NOT_FINISHED",
+              "NO_IMPROVEMENT",
+              "NO_SCORED_ROUND"
+            ],
+            "nullable": true,
+            "description": "Why there is no recommendation; null when there is one.",
+            "example": null
+          },
+          "usage": {
+            "description": "What all rounds cost together.",
+            "example": {
+              "grossAmount": 0.42,
+              "chargedAmount": 0.42,
+              "currency": "USD",
+              "billingState": "final"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicUsageDto"
+              }
+            ]
+          },
+          "error": {
+            "nullable": true,
+            "description": "Set when the status is failed or timeout: OPTIMIZATION_FAILED or OPTIMIZATION_TIMEOUT. Otherwise null.",
+            "example": null,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicStatusErrorDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "optimizationId",
+          "status",
+          "baselineRunId",
+          "baselinePassRate",
+          "rounds",
+          "recommendation",
+          "noRecommendationReason",
+          "usage",
+          "error"
+        ]
+      },
+      "PublicOptimizationCancelResponseDto": {
+        "type": "object",
+        "properties": {
+          "optimizationId": {
+            "type": "string",
+            "description": "The optimization asked to stop.",
+            "example": "opt_Xb7kP2mQ9rT4vW1yZ3aC_3f9a1c7e5b2d4f60"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "cancelled",
+              "timeout"
+            ],
+            "description": "cancelled once it has stopped; running while the current round finishes stopping.",
+            "example": "cancelled"
+          }
+        },
+        "required": [
+          "optimizationId",
+          "status"
+        ]
+      },
+      "PublicLanguageDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Code to send as language.",
+            "example": "en"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the language.",
+            "example": "English"
+          },
+          "agentTypes": {
+            "type": "array",
+            "description": "Products that support the language.",
+            "example": [
+              "voice_ai",
+              "conversation_ai"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "voice_ai",
+                "conversation_ai"
+              ]
+            }
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "agentTypes"
+        ]
+      },
+      "PublicLanguagesResponseDto": {
+        "type": "object",
+        "properties": {
+          "languages": {
+            "description": "Supported languages.",
+            "example": [
+              {
+                "code": "en",
+                "name": "English",
+                "agentTypes": [
+                  "voice_ai",
+                  "conversation_ai"
+                ]
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicLanguageDto"
+            }
+          }
+        },
+        "required": [
+          "languages"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "x-tagGroups": {
+    "name": "Performance AI",
+    "tags": [
+      "Performance_AI",
+      "Prompt Optimizer"
+    ]
+  }
+}

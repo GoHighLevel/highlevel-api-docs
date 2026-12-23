@@ -1,0 +1,4114 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/conversation-ai/agents/{agentId}/actions": {
+      "post": {
+        "operationId": "create-action",
+        "summary": "Attach Action to Agent",
+        "description": "Creates and attach a new action for an AI agent. Actions define specific tasks or behaviors that the agent can perform, such as booking appointments, sending follow-ups, collecting information, or making an external API call via the `customApi` (\"API Call\") type. For `customApi`, put the config in `details` (`details.apiConfig` is required) and a per-agent limit (up to 5) applies.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          },
+          {
+            "name": "agentId",
+            "required": true,
+            "in": "path",
+            "description": "The unique identifier of the AI agent",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateActionDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/createActionResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.write"
+            ]
+          }
+        ],
+        "tags": [
+          "Actions"
+        ]
+      },
+      "get": {
+        "operationId": "get-agent-actions",
+        "summary": "List Actions for an Agent",
+        "description": "List for actions for an agent, including any `customApi` (\"API Call\") actions.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          },
+          {
+            "name": "agentId",
+            "required": true,
+            "in": "path",
+            "description": "The unique identifier of the AI agent",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/fetchActionsForEmployeeResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.readonly"
+            ]
+          }
+        ],
+        "tags": [
+          "Actions"
+        ]
+      }
+    },
+    "/conversation-ai/agents/{agentId}/actions/list": {
+      "get": {
+        "operationId": "list-actions",
+        "summary": "List Actions for an Agent",
+        "description": "Deprecated — use GET /conversation-ai/agents/{agentId}/actions instead. List for actions for an agent, including any `customApi` (\"API Call\") actions.",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          },
+          {
+            "name": "agentId",
+            "required": true,
+            "in": "path",
+            "description": "The unique identifier of the AI agent",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/fetchActionsForEmployeeResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.readonly"
+            ]
+          }
+        ],
+        "tags": [
+          "Actions"
+        ]
+      }
+    },
+    "/conversation-ai/agents/{agentId}/actions/{actionId}": {
+      "get": {
+        "operationId": "get-action-by-id",
+        "summary": "Get Action by ID",
+        "description": "Retrieves detailed information about a specific action using its unique identifier. Returns the action configuration, associated agents, and performance metrics. Supports both classic actions and the `customApi` (\"API Call\") type.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          },
+          {
+            "name": "actionId",
+            "required": true,
+            "in": "path",
+            "description": "The unique identifier of the action ID Attached to the agent",
+            "schema": {
+              "example": "6578278e879ad2646715ba9c",
+              "type": "string"
+            }
+          },
+          {
+            "name": "agentId",
+            "required": true,
+            "in": "path",
+            "description": "The unique identifier of the AI agent",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/fetchActionDetailsResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.readonly"
+            ]
+          }
+        ],
+        "tags": [
+          "Actions"
+        ]
+      },
+      "put": {
+        "operationId": "update-action",
+        "summary": "Update Action",
+        "description": "Updates an existing action's configuration — name, description, trigger condition and behaviour settings. For `customApi` (\"API Call\") actions `details.apiConfig` is optional: omit it to leave the HTTP definition untouched. When sent, it is merged ONE LEVEL DEEP over the stored config — a top-level key you send replaces the stored value outright, keys you omit are kept. Nested values (`headers`, `queryParams`, `bodyTemplate`, `parameters`, `outputFields`) are replaced whole, so send the complete object rather than just the entry you changed. `authentication` is the exception: secret fields omitted, or returned as the redacted placeholder, keep the stored secret.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          },
+          {
+            "name": "actionId",
+            "required": true,
+            "in": "path",
+            "description": "The unique identifier of the action ID Attached to the agent",
+            "schema": {
+              "example": "6578278e879ad2646715ba9c",
+              "type": "string"
+            }
+          },
+          {
+            "name": "agentId",
+            "required": true,
+            "in": "path",
+            "description": "The unique identifier of the AI agent",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateActionDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/updateActionResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.write"
+            ]
+          }
+        ],
+        "tags": [
+          "Actions"
+        ]
+      },
+      "delete": {
+        "operationId": "delete-action",
+        "summary": "Remove Action from Agent",
+        "description": "Permanently deletes an action. This will remove the action from all associated agents and cannot be undone. Applies to both classic and `customApi` (\"API Call\") actions.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          },
+          {
+            "name": "actionId",
+            "required": true,
+            "in": "path",
+            "description": "The unique identifier of the action ID Attached to the agent",
+            "schema": {
+              "example": "6578278e879ad2646715ba9c",
+              "type": "string"
+            }
+          },
+          {
+            "name": "agentId",
+            "required": true,
+            "in": "path",
+            "description": "The unique identifier of the AI agent",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/deleteActionResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.write"
+            ]
+          }
+        ],
+        "tags": [
+          "Actions"
+        ]
+      }
+    },
+    "/conversation-ai/agents/{agentId}/followup-settings": {
+      "patch": {
+        "operationId": "update-followup-settings",
+        "summary": "Update Followup Settings",
+        "description": "Update the followup settings for an action",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          },
+          {
+            "name": "agentId",
+            "required": true,
+            "in": "path",
+            "description": "The unique identifier of the AI agent",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFollowupSettingsDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/updateActionResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.write"
+            ]
+          }
+        ],
+        "tags": [
+          "Actions"
+        ]
+      }
+    },
+    "/conversation-ai/agents": {
+      "post": {
+        "operationId": "create-agent",
+        "summary": "Create an Agent",
+        "description": "Creates a new AI agent for the location. The agent will be created with the specified configuration including name, role, actions, and behavior settings.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEmployeeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.write"
+            ]
+          }
+        ],
+        "tags": [
+          "Agents"
+        ]
+      }
+    },
+    "/conversation-ai/agents/search": {
+      "get": {
+        "operationId": "search-agent",
+        "summary": "Search Agents",
+        "description": "Searches for AI agents based on various criteria including name, status, and configuration. Supports advanced filtering and full-text search capabilities.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          },
+          {
+            "name": "startAfter",
+            "required": false,
+            "in": "query",
+            "description": "Start after is the agent id to start after, Serving as skip, send empty when first page",
+            "schema": {
+              "example": "Exampleee123",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Records per page",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "description": "query to search on agent name, must be provided in lowercase",
+            "schema": {
+              "example": "booking",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchEmployeeResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.readonly"
+            ]
+          }
+        ],
+        "tags": [
+          "Agents"
+        ]
+      }
+    },
+    "/conversation-ai/agents/{agentId}": {
+      "put": {
+        "operationId": "update-agent",
+        "summary": "Update Agent",
+        "description": "Updates an existing AI agent's configuration. All fields in the agent configuration can be updated including name, status, actions, and behavior settings.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          },
+          {
+            "name": "agentId",
+            "required": true,
+            "in": "path",
+            "description": "Conversations AI agent id",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEmployeeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.write"
+            ]
+          }
+        ],
+        "tags": [
+          "Agents"
+        ]
+      },
+      "get": {
+        "operationId": "get-agent",
+        "summary": "Get Agent",
+        "description": "Retrieves a specific AI agent by its ID. Returns the complete agent configuration including name, status, actions, and settings.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          },
+          {
+            "name": "agentId",
+            "required": true,
+            "in": "path",
+            "description": "Conversations AI agent id",
+            "schema": {
+              "example": "EmployeeId123",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.readonly"
+            ]
+          }
+        ],
+        "tags": [
+          "Agents"
+        ]
+      },
+      "delete": {
+        "operationId": "delete-agent",
+        "summary": "Delete Agent",
+        "description": "Deletes an AI agent permanently. This action cannot be undone. All associated configurations and conversation history will be removed.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          },
+          {
+            "name": "agentId",
+            "required": true,
+            "in": "path",
+            "description": "Conversations AI agent id",
+            "schema": {
+              "example": "EmployeeId123",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteEmployeeResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.write"
+            ]
+          }
+        ],
+        "tags": [
+          "Agents"
+        ]
+      }
+    },
+    "/conversation-ai/generations": {
+      "get": {
+        "operationId": "get-generation-details",
+        "summary": "Get the generation details",
+        "description": "Retrieves detailed information about AI responses including the System Prompt, Conversation history, Knowledge base, website, FAQ chunks, and Rich Text chunks.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "query",
+            "description": "Message Id",
+            "schema": {
+              "example": "messageId123",
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "required": true,
+            "in": "query",
+            "description": "Source of the AI message - conversation or workflow",
+            "schema": {
+              "example": "conversation",
+              "enum": [
+                "conversation",
+                "workflow"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FetchAIResponseDetailsResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.readonly"
+            ]
+          }
+        ],
+        "tags": [
+          "Generations"
+        ]
+      }
+    },
+    "/conversation-ai/agents/{agentId}/working-hours": {
+      "get": {
+        "operationId": "get-agent-working-hours",
+        "summary": "Get Agent Working Hours",
+        "description": "Retrieves the working-hours configuration for an AI agent: the weekly schedule, the channels it applies to, the timezone mode, and the off-hours auto-reply and follow-up settings.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          },
+          {
+            "name": "agentId",
+            "required": true,
+            "in": "path",
+            "description": "Conversations AI agent id",
+            "schema": {
+              "example": "EmployeeId123",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkingHoursConfigResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkingHoursNotFoundDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.readonly"
+            ]
+          }
+        ],
+        "tags": [
+          "Working Hours"
+        ]
+      },
+      "post": {
+        "operationId": "create-agent-working-hours",
+        "summary": "Create Agent Working Hours",
+        "description": "Creates the working-hours configuration for an AI agent. Returns 409 when one already exists — use the update endpoint to replace it.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          },
+          {
+            "name": "agentId",
+            "required": true,
+            "in": "path",
+            "description": "Conversations AI agent id",
+            "schema": {
+              "example": "EmployeeId123",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkingHoursConfigDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkingHoursConfigResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkingHoursConflictDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.write"
+            ]
+          }
+        ],
+        "tags": [
+          "Working Hours"
+        ]
+      },
+      "put": {
+        "operationId": "update-agent-working-hours",
+        "summary": "Update Agent Working Hours",
+        "description": "Fully replaces the working-hours configuration for an AI agent. Returns 404 when none exists yet — use the create endpoint first. This is a replace, not a merge: omitted fields are not preserved.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          },
+          {
+            "name": "agentId",
+            "required": true,
+            "in": "path",
+            "description": "Conversations AI agent id",
+            "schema": {
+              "example": "EmployeeId123",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkingHoursConfigDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkingHoursConfigResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkingHoursNotFoundDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.write"
+            ]
+          }
+        ],
+        "tags": [
+          "Working Hours"
+        ]
+      },
+      "delete": {
+        "operationId": "delete-agent-working-hours",
+        "summary": "Delete Agent Working Hours",
+        "description": "Deletes the working-hours configuration for an AI agent. The agent then replies at any time. Succeeds with deleted=false when there was nothing to delete.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          },
+          {
+            "name": "agentId",
+            "required": true,
+            "in": "path",
+            "description": "Conversations AI agent id",
+            "schema": {
+              "example": "EmployeeId123",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWorkingHoursResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "conversation-ai.write"
+            ]
+          }
+        ],
+        "tags": [
+          "Working Hours"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Conversation AI API",
+    "description": "Documentation for AI Employees API",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "AI-Employees",
+      "description": "Documentation for AI Employees API"
+    },
+    {
+      "name": "ai-employees",
+      "description": "Documentation for AI Employees API"
+    },
+    {
+      "name": "employees",
+      "description": "Documentation for AI Employees API"
+    },
+    {
+      "name": "Actions",
+      "description": "Documentation for AI Employees API"
+    },
+    {
+      "name": "Agents",
+      "description": "Documentation for AI Employees API"
+    },
+    {
+      "name": "Generations",
+      "description": "Documentation for AI Employees API"
+    },
+    {
+      "name": "Working Hours",
+      "description": "Documentation for AI Employees API"
+    },
+    {
+      "name": "copilot",
+      "description": "Documentation for AI Employees API"
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://services.leadconnectorhq.com"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
+        "type": "http"
+      },
+      "Location-Access": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
+        "type": "http"
+      },
+      "Location-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account.",
+        "type": "http"
+      },
+      "Agency-Access": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Agency (OR) Private Integration Token of Agency.",
+        "type": "http"
+      },
+      "Agency-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Agency.",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "triggerWorkflowDto": {
+        "type": "object",
+        "properties": {
+          "workflowIds": {
+            "example": [
+              "workflow123",
+              "workflow456"
+            ],
+            "description": "Array of workflow IDs to trigger",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "triggerCondition": {
+            "type": "string",
+            "example": "When user requests appointment",
+            "description": "Condition that triggers the workflow"
+          },
+          "triggerMessage": {
+            "type": "string",
+            "example": "Workflow triggered successfully",
+            "description": "Optional message to send when triggering the workflow"
+          }
+        },
+        "required": [
+          "workflowIds",
+          "triggerCondition"
+        ]
+      },
+      "updateContactFieldDto": {
+        "type": "object",
+        "properties": {
+          "contactFieldId": {
+            "type": "string",
+            "example": "123",
+            "description": "ID of the contact field in Contacts Table"
+          },
+          "description": {
+            "type": "string",
+            "example": "Business Name",
+            "description": "Description of the contact field in Contacts Table"
+          },
+          "contactUpdateExamples": {
+            "example": [
+              "Example 1"
+            ],
+            "default": [],
+            "description": "Contact update examples in Contacts Table. Not required when using standard fields, Monetory or Date Custom fields.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "contactFieldId",
+          "description"
+        ]
+      },
+      "appointmentBookingDto": {
+        "type": "object",
+        "properties": {
+          "actionId": {
+            "type": "string",
+            "example": "action123",
+            "description": "Optional action ID reference"
+          },
+          "calendarId": {
+            "type": "string",
+            "example": "calendar123",
+            "description": "Calendar ID for appointment booking"
+          },
+          "onlySendLink": {
+            "type": "boolean",
+            "example": false,
+            "description": "If true, only sends the appointment link without booking"
+          },
+          "triggerWorkflow": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether to trigger a workflow after booking (cannot be true when onlySendLink is true)"
+          },
+          "workflowIds": {
+            "example": [
+              "workflow123"
+            ],
+            "description": "Workflow IDs to trigger after booking (required when triggerWorkflow is true)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sleepAfterBooking": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether to put the agent to sleep after booking (cannot be true when onlySendLink is true)"
+          },
+          "sleepTimeUnit": {
+            "type": "string",
+            "enum": [
+              "days",
+              "hours",
+              "minutes"
+            ],
+            "example": "hours",
+            "description": "Unit for sleep time (required when sleepAfterBooking is true)"
+          },
+          "sleepTime": {
+            "type": "number",
+            "example": 24,
+            "description": "Sleep duration (required when sleepAfterBooking is true)"
+          },
+          "transferBot": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether to transfer to another agent after booking (cannot be true when onlySendLink is true)"
+          },
+          "transferAgent": {
+            "type": "string",
+            "example": "employee456",
+            "description": "Agent ID to transfer to (required when transferBot is true)"
+          },
+          "rescheduleEnabled": {
+            "type": "boolean",
+            "default": false,
+            "example": true,
+            "description": "Whether to allow appointment rescheduling (cannot be true when onlySendLink is true)"
+          },
+          "cancelEnabled": {
+            "type": "boolean",
+            "default": false,
+            "example": true,
+            "description": "Whether to allow appointment cancellation (cannot be true when onlySendLink is true)"
+          }
+        },
+        "required": [
+          "calendarId",
+          "onlySendLink",
+          "triggerWorkflow",
+          "sleepAfterBooking",
+          "transferBot",
+          "rescheduleEnabled",
+          "cancelEnabled"
+        ]
+      },
+      "stopBotDto": {
+        "type": "object",
+        "properties": {
+          "stopBotDetectionType": {
+            "type": "string",
+            "enum": [
+              "Goodbye",
+              "Custom"
+            ],
+            "example": "Custom",
+            "description": "Type of stop bot detection - Goodbye or Custom"
+          },
+          "stopBotTriggerCondition": {
+            "type": "string",
+            "example": "When the user says they no longer need assistance or want to end the conversation",
+            "description": "Condition that triggers stopping the bot"
+          },
+          "reactivateEnabled": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the bot can be reactivated after being stopped"
+          },
+          "sleepTimeUnit": {
+            "type": "string",
+            "enum": [
+              "days",
+              "hours",
+              "minutes"
+            ],
+            "example": "hours",
+            "description": "Time unit for reactivation delay (required when reactivateEnabled is true)"
+          },
+          "sleepTime": {
+            "type": "number",
+            "example": 24,
+            "description": "Time duration before reactivation (required when reactivateEnabled is true)"
+          },
+          "enabled": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether this action is enabled for the agent"
+          },
+          "stopBotExamples": {
+            "example": [
+              "goodbye",
+              "thank you",
+              "no more questions"
+            ],
+            "description": "Example phrases that trigger stop bot action (minimum 2 required)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "finalMessage": {
+            "type": "string",
+            "example": "Thank you for contacting us. Have a great day!",
+            "description": "Final message sent when stopping the bot"
+          },
+          "tags": {
+            "example": [
+              "resolved",
+              "no-response"
+            ],
+            "description": "Tags to apply when stopping the bot",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "stopBotDetectionType",
+          "stopBotTriggerCondition",
+          "reactivateEnabled",
+          "enabled",
+          "stopBotExamples",
+          "finalMessage"
+        ]
+      },
+      "humanHandOverDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether human handover action is enabled"
+          },
+          "triggerCondition": {
+            "type": "string",
+            "example": "When the user requests to speak with a human agent or expresses frustration",
+            "description": "Condition that triggers human handover"
+          },
+          "examples": {
+            "example": [
+              "speak to human",
+              "talk to agent",
+              "need help from person"
+            ],
+            "description": "Example phrases that trigger human handover (required when handoverType is custom or contactRequest)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "assignToUserId": {
+            "type": "string",
+            "example": "user123",
+            "description": "ID of the user to assign the conversation to"
+          },
+          "skipAssignToUser": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether to skip assigning to a specific user"
+          },
+          "createTask": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether to create a task when handing over"
+          },
+          "reactivateEnabled": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the agent can be reactivated after handover"
+          },
+          "sleepTimeUnit": {
+            "type": "string",
+            "enum": [
+              "days",
+              "hours",
+              "minutes"
+            ],
+            "example": "hours",
+            "description": "Time unit for reactivation delay (required when reactivateEnabled is true)"
+          },
+          "sleepTime": {
+            "type": "number",
+            "example": 24,
+            "description": "Time duration before reactivation (required when reactivateEnabled is true)"
+          },
+          "finalMessage": {
+            "type": "string",
+            "example": "I am transferring you to a human agent who will assist you shortly.",
+            "description": "Final message sent when handing over to human"
+          },
+          "tags": {
+            "example": [
+              "escalated",
+              "human-requested"
+            ],
+            "description": "Tags to apply during handover",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "handoverType": {
+            "type": "string",
+            "enum": [
+              "contactRequest",
+              "lackOfInformation",
+              "failedToResolveIssue",
+              "custom"
+            ],
+            "example": "contactRequest",
+            "description": "Type of human handover detection"
+          }
+        },
+        "required": [
+          "enabled",
+          "triggerCondition",
+          "reactivateEnabled",
+          "finalMessage",
+          "handoverType"
+        ]
+      },
+      "FollowupSequence": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1,
+            "description": "Unique identifier for this followup step"
+          },
+          "followupTimeUnit": {
+            "type": "string",
+            "enum": [
+              "days",
+              "hours",
+              "minutes"
+            ],
+            "example": "hours",
+            "description": "Time unit for followup delay"
+          },
+          "followupTime": {
+            "type": "number",
+            "example": 2,
+            "description": "Time duration before followup (max: 60 minutes, 24 hours, or 180 days depending on unit)"
+          },
+          "aiEnabledMessage": {
+            "type": "boolean",
+            "example": true,
+            "default": true,
+            "description": "Whether to use AI to generate the followup message"
+          },
+          "triggerWorkflow": {
+            "type": "boolean",
+            "example": false,
+            "default": false,
+            "description": "Whether to trigger a workflow during this followup"
+          },
+          "customMessage": {
+            "type": "string",
+            "example": "Hi! Just following up on our previous conversation. Do you have any questions?",
+            "description": "Custom message to send (when aiEnabledMessage is false)"
+          },
+          "workflowId": {
+            "type": "string",
+            "example": "workflow789",
+            "description": "Workflow ID to trigger (when triggerWorkflow is true)"
+          },
+          "contactRequested": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether contact was requested in this followup"
+          }
+        },
+        "required": [
+          "id",
+          "followupTimeUnit",
+          "followupTime"
+        ]
+      },
+      "Interval": {
+        "type": "object",
+        "properties": {
+          "startHour": {
+            "type": "number",
+            "example": 9,
+            "description": "Start hour (24-hour format)"
+          },
+          "startMinute": {
+            "type": "number",
+            "example": 0,
+            "description": "Start minute"
+          },
+          "endHour": {
+            "type": "number",
+            "example": 17,
+            "description": "End hour (24-hour format)"
+          },
+          "endMinute": {
+            "type": "number",
+            "example": 30,
+            "description": "End minute"
+          }
+        },
+        "required": [
+          "startHour",
+          "startMinute",
+          "endHour",
+          "endMinute"
+        ]
+      },
+      "WorkingHours": {
+        "type": "object",
+        "properties": {
+          "dayOfTheWeek": {
+            "type": "number",
+            "example": 1,
+            "description": "Day of the week (0=Sunday, 1=Monday, etc.)"
+          },
+          "intervals": {
+            "description": "Time intervals for this day",
+            "example": [
+              {
+                "startHour": 9,
+                "startMinute": 0,
+                "endHour": 17,
+                "endMinute": 0
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Interval"
+            }
+          }
+        },
+        "required": [
+          "dayOfTheWeek"
+        ]
+      },
+      "FollowupSettings": {
+        "type": "object",
+        "properties": {
+          "dynamicChannelSwitching": {
+            "type": "boolean",
+            "example": true,
+            "default": true,
+            "description": "Whether to dynamically switch channels for followups"
+          },
+          "followUpHours": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether to respect working hours for followups"
+          },
+          "workingHours": {
+            "description": "Working hours configuration for followups",
+            "example": [
+              {
+                "dayOfTheWeek": 1,
+                "intervals": [
+                  {
+                    "startHour": 9,
+                    "startMinute": 0,
+                    "endHour": 17,
+                    "endMinute": 0
+                  }
+                ]
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkingHours"
+            }
+          },
+          "timezoneToUse": {
+            "type": "string",
+            "enum": [
+              "contact",
+              "business"
+            ],
+            "description": "Timezone to use for followups, contact or location",
+            "example": "contact"
+          }
+        },
+        "required": [
+          "dynamicChannelSwitching"
+        ]
+      },
+      "advancedFollowupDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether advanced followup is enabled"
+          },
+          "scenarioId": {
+            "type": "string",
+            "example": "contactIsBusy",
+            "enum": [
+              "contactStoppedReplying",
+              "contactIsBusy",
+              "contactRequested"
+            ],
+            "description": "ID of the followup scenario"
+          },
+          "followupSequence": {
+            "description": "Sequence of followup actions to perform",
+            "example": [
+              {
+                "id": 1,
+                "followupTimeUnit": "hours",
+                "followupTime": 2,
+                "aiEnabledMessage": true
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowupSequence"
+            }
+          },
+          "followupSettings": {
+            "description": "Additional settings for followup behavior",
+            "example": {
+              "dynamicChannelSwitching": true,
+              "followUpHours": false,
+              "timezoneToUse": "contact"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FollowupSettings"
+              }
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "scenarioId",
+          "followupSequence"
+        ]
+      },
+      "transferBotDto": {
+        "type": "object",
+        "properties": {
+          "transferBotType": {
+            "type": "string",
+            "enum": [
+              "Default",
+              "Custom"
+            ],
+            "example": "Custom",
+            "description": "Type of transfer - Default or Custom"
+          },
+          "transferToBot": {
+            "type": "string",
+            "example": "employee789",
+            "description": "ID of the bot/agent to transfer to"
+          },
+          "enabled": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether this transfer action is enabled"
+          },
+          "transferBotTriggerCondition": {
+            "type": "string",
+            "example": "When the user asks to speak with sales or needs pricing information",
+            "description": "Condition that triggers the transfer (required for Custom type)"
+          },
+          "transferBotExamples": {
+            "example": [
+              "talk to sales",
+              "pricing information",
+              "speak to specialist"
+            ],
+            "description": "Example phrases that trigger transfer (required for Custom type, minimum 2)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "transferBotType",
+          "transferToBot",
+          "enabled"
+        ]
+      },
+      "ApiCallConfigDTO": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "example": "https://api.example.com/orders/{{orderId}}",
+            "description": "HTTPS endpoint; supports {{var}}. REQUIRED on create. Optional on update — omit it to keep the stored url (apiConfig merges by top-level key)."
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ],
+            "example": "GET",
+            "description": "HTTP method used for the call. REQUIRED on create. Optional on update — omit it to keep the stored method."
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Static HTTP headers sent with every call. Secrets belong in `authentication`, not here. On update this object REPLACES the stored headers — send them all, not just the changed one.",
+            "example": {
+              "Content-Type": "application/json",
+              "X-Source": "conversation-ai"
+            }
+          },
+          "queryParams": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Static query-string parameters appended to the URL.",
+            "example": {
+              "status": "active",
+              "limit": "10"
+            }
+          },
+          "bodyTemplate": {
+            "type": "object",
+            "description": "Request body template — object or raw JSON string. Supports {{variable}} placeholders.",
+            "example": {
+              "orderId": "{{parameters.orderId}}",
+              "email": "{{contact.email}}"
+            }
+          },
+          "parameters": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "JSON Schema of LLM-supplied params",
+            "example": {
+              "type": "object",
+              "properties": {
+                "orderId": {
+                  "type": "string",
+                  "description": "The order number the caller gave"
+                }
+              },
+              "required": [
+                "orderId"
+              ]
+            }
+          },
+          "authentication": {
+            "type": "object",
+            "description": "Auth config; secrets stored per-instance, write-only",
+            "example": {
+              "type": "bearer",
+              "token": "••••••••"
+            }
+          },
+          "timeoutMs": {
+            "type": "number",
+            "example": 15000,
+            "description": "Per-request timeout in milliseconds (max 60000)."
+          },
+          "retryOnFailure": {
+            "type": "boolean",
+            "example": false,
+            "description": "Retry the call once on a network error or a 5xx. 4xx is never retried."
+          },
+          "useSimpleRequestBody": {
+            "type": "boolean",
+            "example": false,
+            "description": "Send the body template verbatim as raw JSON instead of building it from the parameter schema."
+          },
+          "outputFields": {
+            "example": [
+              "data.id",
+              "data.status"
+            ],
+            "description": "Dot-paths of the response fields handed back to the agent. Omit to return the whole body; use [] notation for arrays, e.g. `result[].id`.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sampleResponse": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Trimmed sample of a real response (editor Test tab). Prompt-only — inlined so the agent knows the response shape; never executed. Secrets are masked on read."
+          }
+        }
+      },
+      "CustomApiDetailsDTO": {
+        "type": "object",
+        "properties": {
+          "triggerCondition": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "\"use this when…\" rule shown to the agent. REQUIRED on CREATE (enforced in the handler) to match the builder; on UPDATE it may be OMITTED to leave it unchanged, but sending it blank is rejected.",
+            "example": "When the customer asks where their order is or for a delivery date."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Optional description of the API Call action",
+            "example": "Looks up an order in the fulfilment system and returns its status and delivery date."
+          },
+          "postActionPrompt": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Guidance the agent follows AFTER the call returns (e.g. how to phrase the reply, what not to reveal). REQUIRED on CREATE (enforced in the handler) to match the builder; on UPDATE it may be OMITTED to leave it unchanged (partial merge), but sending it blank is rejected."
+          },
+          "apiConfig": {
+            "description": "The self-contained HTTP definition. Required on CREATE (enforced in the handler). OPTIONAL on UPDATE — omit it to edit just name/description/triggerCondition. When sent on update it is merged ONE LEVEL DEEP over the stored config: top-level keys present replace the stored value, keys absent are kept, and nested objects/arrays (headers, queryParams, bodyTemplate, parameters, outputFields) are replaced whole — send the complete value, not just the entry that changed. Secrets are redacted on read; see `authentication` for how they round-trip.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApiCallConfigDTO"
+              }
+            ]
+          }
+        }
+      },
+      "CreateActionDTO": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "triggerWorkflow",
+            "enum": [
+              "triggerWorkflow",
+              "updateContactField",
+              "appointmentBooking",
+              "stopBot",
+              "humanHandOver",
+              "advancedFollowup",
+              "transferBot",
+              "customApi"
+            ],
+            "description": "Type of action to perform"
+          },
+          "name": {
+            "type": "string",
+            "example": "Trigger a Workflow",
+            "description": "Name of the action (3-50 characters)"
+          },
+          "details": {
+            "description": "Action-specific details. The structure depends on the action type. For TRIGGER_WORKFLOW use triggerWorkflowDto, for UPDATE_CONTACT_FIELD use updateContactFieldDto, for APPOINTMENT_BOOKING use appointmentBookingDto, for STOP_BOT use stopBotDto, for HUMAN_HAND_OVER use humanHandOverDto, for ADVANCED_FOLLOWUP use advancedFollowupDto, for TRANSFER_BOT use transferBotDto, and for CUSTOM_API use CustomApiDetailsDTO (the API Call config).",
+            "example": {
+              "workflowIds": [
+                "workflow123"
+              ],
+              "triggerCondition": "When user requests appointment"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/triggerWorkflowDto"
+              },
+              {
+                "$ref": "#/components/schemas/updateContactFieldDto"
+              },
+              {
+                "$ref": "#/components/schemas/appointmentBookingDto"
+              },
+              {
+                "$ref": "#/components/schemas/stopBotDto"
+              },
+              {
+                "$ref": "#/components/schemas/humanHandOverDto"
+              },
+              {
+                "$ref": "#/components/schemas/advancedFollowupDto"
+              },
+              {
+                "$ref": "#/components/schemas/transferBotDto"
+              },
+              {
+                "$ref": "#/components/schemas/CustomApiDetailsDTO"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "details"
+        ]
+      },
+      "ActionDataDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "actionId123",
+            "description": "Unique identifier for the action"
+          },
+          "name": {
+            "type": "string",
+            "example": "Trigger Workflow",
+            "description": "Name of the action"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "triggerWorkflow",
+              "updateContactField",
+              "appointmentBooking",
+              "stopBot",
+              "humanHandOver",
+              "advancedFollowup",
+              "transferBot",
+              "customApi"
+            ],
+            "example": "triggerWorkflow",
+            "description": "Type of the action"
+          },
+          "agentId": {
+            "type": "string",
+            "example": "agentId123",
+            "description": "Agent ID where the action belongs"
+          },
+          "details": {
+            "description": "Action-specific details. The structure depends on the action type. For TRIGGER_WORKFLOW use triggerWorkflowDto, for UPDATE_CONTACT_FIELD use updateContactFieldDto, for APPOINTMENT_BOOKING use appointmentBookingDto, for STOP_BOT use stopBotDto, for HUMAN_HAND_OVER use humanHandOverDto, for ADVANCED_FOLLOWUP use advancedFollowupDto, and for TRANSFER_BOT use transferBotDto.",
+            "example": {
+              "workflowIds": [
+                "workflow123"
+              ],
+              "triggerCondition": "When user requests appointment"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/triggerWorkflowDto"
+              },
+              {
+                "$ref": "#/components/schemas/updateContactFieldDto"
+              },
+              {
+                "$ref": "#/components/schemas/appointmentBookingDto"
+              },
+              {
+                "$ref": "#/components/schemas/stopBotDto"
+              },
+              {
+                "$ref": "#/components/schemas/humanHandOverDto"
+              },
+              {
+                "$ref": "#/components/schemas/advancedFollowupDto"
+              },
+              {
+                "$ref": "#/components/schemas/transferBotDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "details"
+        ]
+      },
+      "CustomApiActionDataDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "instanceId123",
+            "description": "Unique identifier for the API Call action"
+          },
+          "name": {
+            "type": "string",
+            "example": "Get Orders",
+            "description": "Name of the API Call action"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "customApi"
+            ],
+            "example": "customApi",
+            "description": "Always customApi"
+          },
+          "agentId": {
+            "type": "string",
+            "example": "agentId123",
+            "description": "Agent ID where the action belongs"
+          },
+          "details": {
+            "description": "API Call config — description, triggerCondition, and the HTTP definition (secrets redacted on read).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomApiDetailsDTO"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type"
+        ]
+      },
+      "createActionResponseDTO": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Created action details (classic action or customApi API Call action)",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ActionDataDTO"
+              },
+              {
+                "$ref": "#/components/schemas/CustomApiActionDataDTO"
+              }
+            ],
+            "example": {
+              "id": "actionId123",
+              "name": "Trigger Workflow",
+              "type": "triggerWorkflow"
+            }
+          },
+          "success": {
+            "type": "boolean",
+            "example": true,
+            "description": "Success status of the request"
+          }
+        },
+        "required": [
+          "data",
+          "success"
+        ]
+      },
+      "fetchActionsForEmployeeResponseDTO": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "description": "Actions for the agent — classic actions and customApi (API Call) actions",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ActionDataDTO"
+                },
+                {
+                  "$ref": "#/components/schemas/CustomApiActionDataDTO"
+                }
+              ]
+            },
+            "example": [
+              {
+                "id": "actionId123",
+                "name": "Trigger Workflow",
+                "type": "triggerWorkflow"
+              }
+            ]
+          },
+          "success": {
+            "type": "boolean",
+            "example": true,
+            "description": "Success status of the request"
+          }
+        },
+        "required": [
+          "data",
+          "success"
+        ]
+      },
+      "fetchActionDetailsResponseDTO": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Action details (classic action or customApi API Call action)",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ActionDataDTO"
+              },
+              {
+                "$ref": "#/components/schemas/CustomApiActionDataDTO"
+              }
+            ],
+            "example": {
+              "id": "actionId123",
+              "name": "Trigger Workflow",
+              "type": "triggerWorkflow"
+            }
+          },
+          "success": {
+            "type": "boolean",
+            "example": true,
+            "description": "Success status of the request"
+          }
+        },
+        "required": [
+          "data",
+          "success"
+        ]
+      },
+      "updateActionResponseDTO": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Updated action details (classic action or customApi API Call action)",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ActionDataDTO"
+              },
+              {
+                "$ref": "#/components/schemas/CustomApiActionDataDTO"
+              }
+            ],
+            "example": {
+              "id": "actionId123",
+              "name": "Trigger Workflow",
+              "type": "triggerWorkflow"
+            }
+          },
+          "success": {
+            "type": "boolean",
+            "example": true,
+            "description": "Success status of the request"
+          }
+        },
+        "required": [
+          "data",
+          "success"
+        ]
+      },
+      "DeleteActionDataDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "actionId123",
+            "description": "ID of the deleted action"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "deleteActionResponseDTO": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Deleted action information",
+            "example": {
+              "id": "actionId123"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeleteActionDataDTO"
+              }
+            ]
+          },
+          "success": {
+            "type": "boolean",
+            "example": true,
+            "description": "Success status of the request"
+          }
+        },
+        "required": [
+          "data",
+          "success"
+        ]
+      },
+      "UpdateFollowupSettingsDTO": {
+        "type": "object",
+        "properties": {
+          "actionIds": {
+            "example": [
+              "edxcfghbnjkimd"
+            ],
+            "description": "Array of action IDs to update followup settings for",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "followupSettings": {
+            "description": "Followup settings configuration to apply to the specified actions",
+            "example": {
+              "dynamicChannelSwitching": true,
+              "followUpHours": false,
+              "timezoneToUse": "contact"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FollowupSettings"
+              }
+            ]
+          }
+        },
+        "required": [
+          "actionIds",
+          "followupSettings"
+        ]
+      },
+      "CreateEmployeeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "John Doe",
+            "description": "Name of the agent."
+          },
+          "businessName": {
+            "type": "string",
+            "example": "Tech Corp",
+            "description": "Name of the business the agent represents."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "off",
+              "suggestive",
+              "auto-pilot"
+            ],
+            "example": "auto-pilot",
+            "default": "off",
+            "description": "Mode of operation - OFF, SUGGESTIVE, or AUTO_PILOT"
+          },
+          "channels": {
+            "type": "array",
+            "example": [
+              "SMS",
+              "Live_Chat",
+              "WhatsApp"
+            ],
+            "description": "Communication channels the agent can operate on",
+            "items": {
+              "type": "string",
+              "enum": [
+                "IG",
+                "FB",
+                "SMS",
+                "WebChat",
+                "WhatsApp",
+                "Live_Chat",
+                "Email"
+              ]
+            }
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "example": true,
+            "default": false,
+            "description": "Indicates if this agent is a primary agent."
+          },
+          "waitTime": {
+            "type": "number",
+            "example": 2,
+            "default": 2,
+            "description": "Wait time before agent responds (max 5 for minutes, 300 for seconds)"
+          },
+          "waitTimeUnit": {
+            "type": "string",
+            "enum": [
+              "minutes",
+              "seconds"
+            ],
+            "example": "seconds",
+            "default": "seconds",
+            "description": "Unit for wait time - SECONDS or MINUTES"
+          },
+          "sleepEnabled": {
+            "type": "boolean",
+            "example": false,
+            "default": false,
+            "description": "Indicates if sleep functionality is enabled.",
+            "deprecated": true
+          },
+          "sleepOnManualMessage": {
+            "type": "boolean",
+            "example": false,
+            "description": "Enable sleep when a manual outbound message is sent."
+          },
+          "sleepOnWorkflowMessage": {
+            "type": "boolean",
+            "example": false,
+            "description": "Enable sleep when a workflow outbound message is sent."
+          },
+          "sleepTime": {
+            "type": "number",
+            "example": 2,
+            "description": "Duration of sleep period (required if sleepEnabled is true). Set to null for indefinite sleep. (max 2880 for minutes, 172800 for seconds, 48 for hours)"
+          },
+          "sleepTimeUnit": {
+            "type": "string",
+            "enum": [
+              "hours",
+              "minutes",
+              "seconds"
+            ],
+            "example": "hours",
+            "description": "Unit of sleep time - HOURS, MINUTES, or SECONDS (required if sleepEnabled is true). Set to null for indefinite sleep."
+          },
+          "personality": {
+            "type": "string",
+            "example": "Friendly and helpful",
+            "description": "Personality traits of the agent."
+          },
+          "goal": {
+            "type": "string",
+            "example": "Assist customers with inquiries.",
+            "description": "The goal of the agent."
+          },
+          "instructions": {
+            "type": "string",
+            "example": "Provide  customer service.",
+            "description": "Instructions for the agent."
+          },
+          "fullPrompt": {
+            "type": "string",
+            "description": "Complete agent prompt. When set and non-empty, used as the source of truth at generation time instead of personality, goal, and instructions."
+          },
+          "autoPilotMaxMessages": {
+            "type": "number",
+            "example": 75,
+            "default": 75,
+            "description": "Maximum number of messages in auto-pilot mode before requiring human intervention. (max: 100, min: 1)"
+          },
+          "knowledgeBaseIds": {
+            "description": "Array of knowledge base IDs associated with this agent.",
+            "example": [
+              "kb_abc123",
+              "kb_def456"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "respondToImages": {
+            "type": "boolean",
+            "example": true,
+            "default": false,
+            "description": "Allow agent to respond to images"
+          },
+          "respondToAudio": {
+            "type": "boolean",
+            "example": true,
+            "default": false,
+            "description": "Allow agent to respond to audio"
+          }
+        },
+        "required": [
+          "name",
+          "personality",
+          "goal",
+          "instructions"
+        ]
+      },
+      "ActionsIdDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "actionId123",
+            "description": "Unique identifier for the action."
+          },
+          "type": {
+            "type": "string",
+            "example": "triggerWorkflow",
+            "description": "type of action.",
+            "enum": [
+              "triggerWorkflow",
+              "updateContactField",
+              "appointmentBooking",
+              "stopBot",
+              "humanHandOver",
+              "advancedFollowup",
+              "transferBot",
+              "customApi"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ]
+      },
+      "KnowledgeBaseTriggerDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "description": "Unique trigger ID (UUID v4)"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "all",
+              "custom"
+            ],
+            "description": "\"all\" matches every query; \"custom\" is conditional"
+          },
+          "knowledgeBaseIds": {
+            "description": "KB IDs assigned to this trigger (max 7 for \"all\", max 5 for \"custom\")",
+            "example": [
+              "kb_001"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "triggerCondition": {
+            "type": "string",
+            "description": "Free-text condition (empty string for \"all\" mode, required for \"custom\")",
+            "example": "When the customer asks about pricing or billing"
+          },
+          "priority": {
+            "type": "number",
+            "description": "Priority (lower number = higher priority). Custom-mode triggers must use unique values in 1-3; priority 4 is reserved for the all-mode fallback trigger.",
+            "example": 2
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "knowledgeBaseIds",
+          "triggerCondition",
+          "priority"
+        ]
+      },
+      "TimeSlotDto": {
+        "type": "object",
+        "properties": {
+          "startHour": {
+            "type": "number",
+            "example": 9,
+            "minimum": 0,
+            "maximum": 23
+          },
+          "startMinute": {
+            "type": "number",
+            "example": 0,
+            "minimum": 0,
+            "maximum": 59
+          },
+          "endHour": {
+            "type": "number",
+            "example": 17,
+            "minimum": 0,
+            "maximum": 23
+          },
+          "endMinute": {
+            "type": "number",
+            "example": 0,
+            "minimum": 0,
+            "maximum": 59
+          }
+        },
+        "required": [
+          "startHour",
+          "startMinute",
+          "endHour",
+          "endMinute"
+        ]
+      },
+      "DayScheduleDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": true
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeSlotDto"
+            }
+          }
+        },
+        "required": [
+          "enabled",
+          "slots"
+        ]
+      },
+      "WeeklyScheduleDto": {
+        "type": "object",
+        "properties": {
+          "mon": {
+            "$ref": "#/components/schemas/DayScheduleDto"
+          },
+          "tue": {
+            "$ref": "#/components/schemas/DayScheduleDto"
+          },
+          "wed": {
+            "$ref": "#/components/schemas/DayScheduleDto"
+          },
+          "thu": {
+            "$ref": "#/components/schemas/DayScheduleDto"
+          },
+          "fri": {
+            "$ref": "#/components/schemas/DayScheduleDto"
+          },
+          "sat": {
+            "$ref": "#/components/schemas/DayScheduleDto"
+          },
+          "sun": {
+            "$ref": "#/components/schemas/DayScheduleDto"
+          }
+        },
+        "required": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ]
+      },
+      "InactivityTimeoutDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "example": 15,
+            "minimum": 1,
+            "maximum": 1440,
+            "description": "5–1440 for minutes, 1–24 for hours (5 min – 24 h). Exact bound depends on `unit`."
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "minutes",
+              "hours"
+            ]
+          }
+        },
+        "required": [
+          "value",
+          "unit"
+        ]
+      },
+      "ContinueConversationsDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": true
+          },
+          "inactivityTimeout": {
+            "$ref": "#/components/schemas/InactivityTimeoutDto"
+          }
+        },
+        "required": [
+          "enabled",
+          "inactivityTimeout"
+        ]
+      },
+      "EmailNotificationRecipientsDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": false
+          },
+          "notifyAdmins": {
+            "type": "boolean",
+            "example": false
+          },
+          "notifyAllUsers": {
+            "type": "boolean",
+            "example": false
+          },
+          "notifyAssignedUser": {
+            "type": "boolean",
+            "example": false
+          },
+          "notifySpecificUsers": {
+            "type": "boolean",
+            "example": false
+          },
+          "specificUserIds": {
+            "example": [],
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notifyCustomEmail": {
+            "type": "boolean",
+            "example": false
+          },
+          "customEmail": {
+            "type": "string",
+            "example": "",
+            "description": "Comma-separated emails. May be empty; a blank value simply yields no custom recipient."
+          }
+        },
+        "required": [
+          "notifyAdmins",
+          "notifyAllUsers",
+          "notifyAssignedUser",
+          "notifySpecificUsers",
+          "specificUserIds",
+          "notifyCustomEmail",
+          "customEmail"
+        ]
+      },
+      "OffHoursNotificationConfigDto": {
+        "type": "object",
+        "properties": {
+          "emailNotification": {
+            "$ref": "#/components/schemas/EmailNotificationRecipientsDto"
+          },
+          "contactTags": {
+            "example": [],
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "emailNotification",
+          "contactTags"
+        ]
+      },
+      "OffHoursAutoReplyDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": false
+          },
+          "message": {
+            "type": "string",
+            "example": "Thanks for reaching out! We're currently outside of business hours."
+          },
+          "sendNotification": {
+            "type": "boolean",
+            "example": false
+          },
+          "notificationConfig": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OffHoursNotificationConfigDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "message"
+        ]
+      },
+      "WorkingHoursFollowUpMessageDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": false
+          },
+          "message": {
+            "type": "string",
+            "example": "Hi {{contact.name}}, we're here now and happy to help."
+          }
+        },
+        "required": [
+          "enabled",
+          "message"
+        ]
+      },
+      "WorkingHoursConfigPayloadDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": false,
+            "description": "Master toggle for working hours."
+          },
+          "channels": {
+            "type": "array",
+            "example": [
+              "SMS",
+              "WhatsApp"
+            ],
+            "description": "Channels the gate applies to. Must be non-empty when enabled.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SMS",
+                "Email",
+                "WhatsApp",
+                "IG",
+                "FB",
+                "WebChat",
+                "Live_Chat",
+                "TIKTOK"
+              ]
+            }
+          },
+          "timezoneMode": {
+            "type": "string",
+            "enum": [
+              "contact",
+              "business"
+            ]
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/WeeklyScheduleDto"
+          },
+          "continueConversations": {
+            "$ref": "#/components/schemas/ContinueConversationsDto"
+          },
+          "offHoursAutoReply": {
+            "$ref": "#/components/schemas/OffHoursAutoReplyDto"
+          },
+          "followUp": {
+            "$ref": "#/components/schemas/WorkingHoursFollowUpMessageDto"
+          },
+          "employeeId": {
+            "type": "string",
+            "example": "wK36brxPYCOikC85FkbA",
+            "description": "AI employee id this config belongs to."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO-8601 creation time."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO-8601 last-update time."
+          }
+        },
+        "required": [
+          "enabled",
+          "channels",
+          "timezoneMode",
+          "schedule",
+          "continueConversations",
+          "offHoursAutoReply",
+          "followUp",
+          "employeeId"
+        ]
+      },
+      "EmployeeResponseDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "emp_123",
+            "description": "Unique identifier for the agent."
+          },
+          "name": {
+            "type": "string",
+            "example": "John Doe",
+            "description": "Name of the agent."
+          },
+          "businessName": {
+            "type": "string",
+            "example": "Tech Corp",
+            "description": "Name of the business the agent represents."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "off",
+              "suggestive",
+              "auto-pilot"
+            ],
+            "example": "auto-pilot",
+            "description": "Current operating mode of the agent."
+          },
+          "channels": {
+            "type": "array",
+            "example": [
+              "SMS",
+              "Live_Chat"
+            ],
+            "description": "Communication channels the agent operates on.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "IG",
+                "FB",
+                "SMS",
+                "WebChat",
+                "WhatsApp",
+                "Live_Chat",
+                "Email"
+              ]
+            }
+          },
+          "waitTime": {
+            "type": "number",
+            "example": 30,
+            "description": "Wait time before agent responds."
+          },
+          "waitTimeUnit": {
+            "type": "string",
+            "enum": [
+              "minutes",
+              "seconds"
+            ],
+            "example": "seconds",
+            "description": "Unit for wait time."
+          },
+          "sleepEnabled": {
+            "type": "boolean",
+            "example": false,
+            "description": "Indicates if sleep functionality is enabled.",
+            "deprecated": true
+          },
+          "sleepOnManualMessage": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether the bot sleeps on manual outbound messages."
+          },
+          "sleepOnWorkflowMessage": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether the bot sleeps on workflow outbound messages."
+          },
+          "sleepTime": {
+            "type": "number",
+            "example": 2,
+            "description": "Duration of sleep period."
+          },
+          "sleepTimeUnit": {
+            "type": "string",
+            "enum": [
+              "hours",
+              "minutes",
+              "seconds"
+            ],
+            "example": "hours",
+            "description": "Unit of sleep time."
+          },
+          "emailWaitTime": {
+            "type": "number",
+            "example": 1,
+            "description": "Email-specific wait time (max 12 hours)."
+          },
+          "emailWaitTimeUnit": {
+            "type": "string",
+            "enum": [
+              "seconds",
+              "minutes",
+              "hours"
+            ],
+            "example": "hours",
+            "description": "Unit for email wait time."
+          },
+          "emailSettings": {
+            "type": "object",
+            "description": "Email channel formatting settings."
+          },
+          "actions": {
+            "description": "List of actions associated with this agent.",
+            "example": [
+              {
+                "id": "actionId123",
+                "type": "triggerWorkflow"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActionsIdDto"
+            }
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "example": false,
+            "description": "Indicates if this agent is a primary agent."
+          },
+          "autoPilotMaxMessages": {
+            "type": "number",
+            "example": 25,
+            "description": "Maximum number of messages in auto-pilot mode before requiring human intervention."
+          },
+          "goal": {
+            "type": "string",
+            "example": "Assist customers with inquiries",
+            "description": "The goal of the agent."
+          },
+          "personality": {
+            "type": "string",
+            "example": "Friendly and helpful",
+            "description": "Personality traits of the agent."
+          },
+          "instructions": {
+            "type": "string",
+            "example": "Provide excellent customer service",
+            "description": "Instructions for the agent."
+          },
+          "fullPrompt": {
+            "type": "string",
+            "description": "Complete agent prompt when stored; when set and non-empty, used as the source of truth at generation time."
+          },
+          "knowledgeBaseIds": {
+            "example": [
+              "kb_123",
+              "kb_456"
+            ],
+            "description": "Array of knowledge base IDs associated with this agent.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "knowledgeBaseTriggers": {
+            "description": "Knowledge base trigger configurations",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeBaseTriggerDto"
+            }
+          },
+          "workingHours": {
+            "nullable": true,
+            "description": "Working-hours schedule for this agent, or null when not configured. Manage it via the /working-hours routes.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkingHoursConfigPayloadDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "mode",
+          "channels",
+          "waitTime",
+          "waitTimeUnit",
+          "sleepEnabled",
+          "actions",
+          "isPrimary",
+          "autoPilotMaxMessages"
+        ]
+      },
+      "EmployeeListItemDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "emp_123",
+            "description": "Unique identifier for the agent."
+          },
+          "name": {
+            "type": "string",
+            "example": "John Doe",
+            "description": "Name of the agent."
+          },
+          "businessName": {
+            "type": "string",
+            "example": "Tech Corp",
+            "description": "Name of the business the agent represents."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "off",
+              "suggestive",
+              "auto-pilot"
+            ],
+            "example": "auto-pilot",
+            "description": "Current operating mode of the agent."
+          },
+          "channels": {
+            "example": [
+              "SMS",
+              "Live_Chat"
+            ],
+            "description": "Communication channels the agent operates on.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "waitTime": {
+            "type": "number",
+            "example": 30,
+            "description": "Wait time before agent responds."
+          },
+          "waitTimeUnit": {
+            "type": "string",
+            "enum": [
+              "minutes",
+              "seconds"
+            ],
+            "example": "seconds",
+            "description": "Unit for wait time."
+          },
+          "sleepEnabled": {
+            "type": "boolean",
+            "example": false,
+            "description": "Indicates if sleep functionality is enabled.",
+            "deprecated": true
+          },
+          "sleepOnManualMessage": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether the bot sleeps on manual outbound messages."
+          },
+          "sleepOnWorkflowMessage": {
+            "type": "boolean",
+            "example": false,
+            "description": "Whether the bot sleeps on workflow outbound messages."
+          },
+          "sleepTime": {
+            "type": "number",
+            "example": 2,
+            "description": "Duration of sleep period."
+          },
+          "sleepTimeUnit": {
+            "type": "string",
+            "enum": [
+              "hours",
+              "minutes",
+              "seconds"
+            ],
+            "example": "hours",
+            "description": "Unit of sleep time."
+          },
+          "actions": {
+            "example": [
+              {
+                "id": "action_123",
+                "type": "triggerWorkflow"
+              }
+            ],
+            "description": "List of actions associated with this agent.",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "example": false,
+            "description": "Indicates if this agent is a primary agent. (First agent created for a location is primary by default)"
+          },
+          "autoPilotMaxMessages": {
+            "type": "number",
+            "example": 25,
+            "description": "Maximum number of messages in auto-pilot mode before requiring human intervention."
+          },
+          "goal": {
+            "type": "object",
+            "example": {
+              "prompt": "Assist customers",
+              "type": "custom",
+              "actionId": null
+            },
+            "description": "Goal configuration for the agent."
+          },
+          "knowledgeBaseIds": {
+            "example": [
+              "kb_123",
+              "kb_456"
+            ],
+            "description": "Array of knowledge base IDs associated with this agent.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2024-01-01T00:00:00Z",
+            "description": "Timestamp when the agent was created."
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2024-01-01T00:00:00Z",
+            "description": "Timestamp when the agent was last updated."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "mode",
+          "channels",
+          "waitTime",
+          "waitTimeUnit",
+          "sleepEnabled",
+          "actions",
+          "isPrimary",
+          "autoPilotMaxMessages",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "SearchEmployeeResponseDTO": {
+        "type": "object",
+        "properties": {
+          "agents": {
+            "description": "List of agents matching the search criteria.",
+            "example": [
+              {
+                "id": "emp_123",
+                "name": "John Doe",
+                "mode": "auto-pilot",
+                "channels": [
+                  "SMS"
+                ],
+                "waitTime": 30,
+                "waitTimeUnit": "seconds",
+                "sleepEnabled": false,
+                "actions": [],
+                "isPrimary": false,
+                "autoPilotMaxMessages": 25
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeListItemDTO"
+            }
+          },
+          "totalCount": {
+            "type": "number",
+            "example": 100,
+            "description": "Total number of agents in the location (unfiltered count)."
+          },
+          "count": {
+            "type": "number",
+            "example": 25,
+            "description": "Number of agents in the current response (filtered/paginated count)."
+          }
+        },
+        "required": [
+          "agents",
+          "totalCount",
+          "count"
+        ]
+      },
+      "UpdateEmployeeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "John Doe",
+            "description": "Name of the agent."
+          },
+          "businessName": {
+            "type": "string",
+            "example": "Tech Corp",
+            "description": "Name of the business the agent represents."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "off",
+              "suggestive",
+              "auto-pilot"
+            ],
+            "example": "auto-pilot",
+            "description": "Mode of operation for the agent, required if primary is enabled."
+          },
+          "channels": {
+            "type": "array",
+            "example": [
+              "SMS",
+              "Live_Chat"
+            ],
+            "description": "Channels the agent can use.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "IG",
+                "FB",
+                "SMS",
+                "WebChat",
+                "WhatsApp",
+                "Live_Chat",
+                "Email"
+              ]
+            }
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "example": true,
+            "description": "Indicates if this agent is a primary agent."
+          },
+          "waitTime": {
+            "type": "number",
+            "example": 30,
+            "description": "Wait time before agent responds (max 5 for minutes, 300 for seconds)."
+          },
+          "waitTimeUnit": {
+            "type": "string",
+            "enum": [
+              "minutes",
+              "seconds"
+            ],
+            "example": "seconds",
+            "description": "Unit for wait time - SECONDS or MINUTES"
+          },
+          "sleepEnabled": {
+            "type": "boolean",
+            "example": false,
+            "description": "Indicates if sleep functionality is enabled.",
+            "deprecated": true
+          },
+          "sleepOnManualMessage": {
+            "type": "boolean",
+            "example": false,
+            "description": "Enable sleep when a manual outbound message is sent."
+          },
+          "sleepOnWorkflowMessage": {
+            "type": "boolean",
+            "example": false,
+            "description": "Enable sleep when a workflow outbound message is sent."
+          },
+          "sleepTime": {
+            "type": "number",
+            "example": 10,
+            "description": "Duration of sleep period (required if sleepEnabled is true). Set to null for indefinite sleep. (max 2880 for minutes, 172800 for seconds, 48 for hours)"
+          },
+          "sleepTimeUnit": {
+            "type": "string",
+            "enum": [
+              "hours",
+              "minutes",
+              "seconds"
+            ],
+            "example": "hours",
+            "description": "Unit of sleep time - HOURS, MINUTES, or SECONDS (required if sleepEnabled is true). Set to null for indefinite sleep."
+          },
+          "personality": {
+            "type": "string",
+            "example": "You re an AI assistant and you are friendly and helpful",
+            "description": "Personality traits of the agent."
+          },
+          "goal": {
+            "type": "string",
+            "example": "You are an AI assistant and you are helping customers with inquiries.",
+            "description": "The goal of the agent."
+          },
+          "instructions": {
+            "type": "string",
+            "example": "Provide excellent customer service.",
+            "description": "Instructions for the agent."
+          },
+          "fullPrompt": {
+            "type": "string",
+            "description": "Complete agent prompt. When set and non-empty, used as the source of truth at generation time instead of personality, goal, and instructions."
+          },
+          "autoPilotMaxMessages": {
+            "type": "number",
+            "default": 75,
+            "example": 75,
+            "description": "Maximum number of messages in auto-pilot mode before requiring human intervention. (max: 100, min: 1)"
+          },
+          "knowledgeBaseIds": {
+            "description": "Array of knowledge base IDs associated with this agent.",
+            "example": [
+              "kb_abc123",
+              "kb_def456"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "respondToImages": {
+            "type": "boolean",
+            "example": true,
+            "default": false,
+            "description": "Allow agent to respond to images"
+          },
+          "respondToAudio": {
+            "type": "boolean",
+            "example": true,
+            "default": false,
+            "description": "Allow agent to respond to audio"
+          }
+        },
+        "required": [
+          "autoPilotMaxMessages"
+        ]
+      },
+      "DeleteEmployeeResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true,
+            "description": "Indicates if the agent was deleted successfully."
+          },
+          "id": {
+            "type": "string",
+            "example": "emp_123",
+            "description": "Unique identifier of the deleted agent."
+          }
+        },
+        "required": [
+          "success",
+          "id"
+        ]
+      },
+      "FetchAIResponseDetailsResponseDTO": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "The complete prompt used for the AI response.",
+            "example": "Personality:\nFriendly and professional,\n\nIntent:\nAssist customers with inquiries\n\nAdditional Information:\nHandle basic support queries"
+          },
+          "intent": {
+            "type": "string",
+            "description": "The intent/goal extracted from location prompt.",
+            "example": "Assist customers with product inquiries and support"
+          },
+          "responseMessage": {
+            "type": "string",
+            "description": "The response message generated by the AI.",
+            "example": "Hello! I understand you're interested in our products. How can I assist you today?"
+          },
+          "faqs": {
+            "type": "array",
+            "description": "FAQ chunks used in generating the response from fine-tuned data.",
+            "example": [
+              {
+                "id": "chunk_123",
+                "content": "Our return policy allows returns within 30 days of purchase.",
+                "title": "Return Policy FAQ"
+              }
+            ]
+          },
+          "website": {
+            "type": "array",
+            "description": "Website content chunks used in generating the response.",
+            "example": [
+              {
+                "id": "chunk_456",
+                "content": "We offer free shipping on orders over $50.",
+                "url": "https://example.com/shipping"
+              }
+            ]
+          },
+          "agentId": {
+            "type": "string",
+            "description": "ID of the employee/agent that generated the response.",
+            "example": "emp_123"
+          },
+          "input": {
+            "type": "string",
+            "description": "The original input message that triggered this response.",
+            "example": "What is your return policy?"
+          },
+          "actionLogs": {
+            "type": "array",
+            "description": "List of actions taken during this interaction.",
+            "example": [
+              {
+                "contactUpdateAction": [
+                  {
+                    "fieldId": "field_123",
+                    "value": "John Doe"
+                  }
+                ]
+              }
+            ]
+          },
+          "history": {
+            "type": "array",
+            "description": "Conversation history leading up to this response.",
+            "example": [
+              {
+                "role": "user",
+                "content": "Hi, I have a question about returns"
+              },
+              {
+                "role": "assistant",
+                "content": "I'll be happy to help you with information about our return policy."
+              }
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "description": "Mode of operation during this interaction.",
+            "example": "auto-pilot"
+          }
+        },
+        "required": [
+          "prompt",
+          "responseMessage",
+          "actionLogs",
+          "history"
+        ]
+      },
+      "WorkingHoursConfigResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/WorkingHoursConfigPayloadDto"
+          },
+          "success": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "data",
+          "success"
+        ]
+      },
+      "WorkingHoursNotFoundDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 404,
+            "description": "HTTP status code"
+          },
+          "message": {
+            "type": "string",
+            "example": "Working hours configuration not found",
+            "description": "Error message"
+          },
+          "error": {
+            "type": "string",
+            "example": "Not Found",
+            "description": "Error type"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "error"
+        ]
+      },
+      "WorkingHoursConfigDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": false,
+            "description": "Master toggle for working hours."
+          },
+          "channels": {
+            "type": "array",
+            "example": [
+              "SMS",
+              "WhatsApp"
+            ],
+            "description": "Channels the gate applies to. Must be non-empty when enabled.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SMS",
+                "Email",
+                "WhatsApp",
+                "IG",
+                "FB",
+                "WebChat",
+                "Live_Chat",
+                "TIKTOK"
+              ]
+            }
+          },
+          "timezoneMode": {
+            "type": "string",
+            "enum": [
+              "contact",
+              "business"
+            ]
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/WeeklyScheduleDto"
+          },
+          "continueConversations": {
+            "$ref": "#/components/schemas/ContinueConversationsDto"
+          },
+          "offHoursAutoReply": {
+            "$ref": "#/components/schemas/OffHoursAutoReplyDto"
+          },
+          "followUp": {
+            "$ref": "#/components/schemas/WorkingHoursFollowUpMessageDto"
+          }
+        },
+        "required": [
+          "enabled",
+          "channels",
+          "timezoneMode",
+          "schedule",
+          "continueConversations",
+          "offHoursAutoReply",
+          "followUp"
+        ]
+      },
+      "WorkingHoursConflictDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 409,
+            "description": "HTTP status code"
+          },
+          "message": {
+            "type": "string",
+            "example": "Working hours configuration already exists for this employee",
+            "description": "Error message"
+          },
+          "error": {
+            "type": "string",
+            "example": "Conflict",
+            "description": "Error type"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "error"
+        ]
+      },
+      "DeleteWorkingHoursPayloadDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether a config existed and was deleted."
+          },
+          "employeeId": {
+            "type": "string",
+            "example": "wK36brxPYCOikC85FkbA",
+            "description": "AI employee id targeted."
+          }
+        },
+        "required": [
+          "deleted",
+          "employeeId"
+        ]
+      },
+      "DeleteWorkingHoursResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DeleteWorkingHoursPayloadDto"
+          },
+          "success": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "data",
+          "success"
+        ]
+      }
+    }
+  },
+  "x-tagGroups": {
+    "name": "Conversation AI",
+    "tags": [
+      "AI-Employees",
+      "ai-employees",
+      "employees",
+      "Actions",
+      "Agents",
+      "Generations",
+      "Working Hours",
+      "copilot"
+    ]
+  },
+  "security": [
+    {
+      "bearer": []
+    }
+  ]
+}

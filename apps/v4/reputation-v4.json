@@ -1,0 +1,2437 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/reputation/review-requests": {
+      "get": {
+        "operationId": "list-review-requests",
+        "x-version-added": "v3",
+        "summary": "List review requests",
+        "description": "Returns the review requests the sub-account has sent or queued by SMS, email or WhatsApp, newest first, a page at a time, with each request's delivery status. Each request names its contact by contactId; read the contact through the Contacts API. A request created a moment ago can take a few seconds to appear; Get a review request finds it at once.",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Requests per page.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "nextCursor",
+            "required": false,
+            "in": "query",
+            "description": "The nextCursor from the previous response. Leave it out for the first page. It works only with the same sort and filters.",
+            "schema": {
+              "example": "eyJ2IjoxLCJ0IjoiMjAyNi0xMi0xM1QwOTozMDowMC4wMDBaIiwiaSI6IlJyMXRWOHdaNGhZZCIsInMiOiI5ZjJjIn0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Order by when the request was created (createdAt).",
+            "schema": {
+              "default": "createdAt:desc",
+              "example": "createdAt:desc",
+              "enum": [
+                "createdAt:desc",
+                "createdAt:asc"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Only requests in this status.",
+            "schema": {
+              "example": "FAILED",
+              "enum": [
+                "QUEUED",
+                "STOPPED",
+                "SENT",
+                "DELIVERED",
+                "READ",
+                "CLICKED",
+                "UNDELIVERED",
+                "FAILED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "required": false,
+            "in": "query",
+            "description": "Only requests sent on this channel.",
+            "schema": {
+              "example": "SMS",
+              "enum": [
+                "SMS",
+                "EMAIL",
+                "WHATSAPP"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "contactId",
+            "required": false,
+            "in": "query",
+            "description": "Only requests to this contact. A contact that is not in this sub-account answers 404.",
+            "schema": {
+              "example": "c8Fh2Kq0Lm3N",
+              "type": "string"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "description": "A contact's name, email or phone. Matches requests to the first 500 contacts the Contacts search finds for it.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "Maria",
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "required": false,
+            "in": "query",
+            "description": "Only requests created this way.",
+            "schema": {
+              "example": "APP",
+              "enum": [
+                "USER",
+                "BULK",
+                "WORKFLOW",
+                "APP",
+                "INTEGRATION",
+                "OTHER"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdAfter",
+            "required": false,
+            "in": "query",
+            "description": "Created at or after this time, in RFC 3339.",
+            "schema": {
+              "example": "2026-12-01T00:00:00Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdBefore",
+            "required": false,
+            "in": "query",
+            "description": "Created before this time, in RFC 3339. Must be after createdAfter.",
+            "schema": {
+              "example": "2027-01-01T00:00:00Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of review requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListReviewRequestsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing, unknown or out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, expired or lacks the scope, or cannot access this sub-account or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This endpoint does not accept the token type, or Reputation is turned off for the sub-account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "contactId is not a contact of this sub-account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The app's rate limit was reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something failed on our side",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Review Requests"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "reputation/review-requests.readonly"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "operationId": "create-review-request",
+        "x-version-added": "v3",
+        "summary": "Create a review request",
+        "description": "Sends a review request to one contact of the sub-account by SMS, email or WhatsApp. It goes out on the sub-account's own review request settings: its templates, send delay and follow-ups, and its default sender unless the call names one. Checks that can fail now fail with 422 and create nothing; they run again when the request is sent. The message is charged at the sub-account's usual messaging rates.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReviewRequestBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new review request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateReviewRequestResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing, unknown or out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, expired or lacks the scope, or cannot access this sub-account or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This endpoint does not accept the token type, or Reputation is turned off for the sub-account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "contactId is not a contact of this sub-account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request to this contact on this channel is still queued (RESOURCE_ALREADY_EXISTS, with its id in details.reviewRequestId; a request still queued a day after its send time no longer counts), or another one is being created (CONCURRENT_MODIFICATION)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "PRECONDITION_FAILED; details.reason is CHANNEL_DISABLED, CONTACT_MISSING_PHONE, CONTACT_MISSING_EMAIL, CONTACT_DND, CONTACT_LIMIT_REACHED or SENDER_NOT_AVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The app's rate limit was reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something failed on our side",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Review Requests"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "reputation/review-requests.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/reputation/review-requests/senders": {
+      "get": {
+        "operationId": "list-review-request-senders",
+        "x-version-added": "v3",
+        "summary": "List review request senders",
+        "description": "Lists the senders a Create a review request call may name for one channel: the sub-account's SMS numbers, its business email and the email sender set in Reputation settings, or its connected WhatsApp numbers. Every caller gets the same list. The sender set in Reputation settings for the channel is marked isDefault.",
+        "parameters": [
+          {
+            "name": "channel",
+            "required": true,
+            "in": "query",
+            "description": "Which senders to list.",
+            "schema": {
+              "example": "SMS",
+              "enum": [
+                "SMS",
+                "EMAIL",
+                "WHATSAPP"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Senders per page. One page covers almost every sub-account.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 100,
+              "example": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "nextCursor",
+            "required": false,
+            "in": "query",
+            "description": "The nextCursor from the previous response. It works only with the same channel.",
+            "schema": {
+              "example": "eyJ2IjoxLCJ0IjoiMTk3MC0wMS0wMVQwMDowMDowMC4wMDBaIiwiaSI6IisxNTEyNTU1MDE2MiIsInMiOiI0YTFiIn0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of senders.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListReviewRequestSendersResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing, unknown or out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, expired or lacks the scope, or cannot access this sub-account or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This endpoint does not accept the token type, or Reputation is turned off for the sub-account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The app's rate limit was reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something failed on our side",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Review Requests"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "reputation/review-requests.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/reputation/review-requests/{reviewRequestId}": {
+      "get": {
+        "operationId": "get-review-request",
+        "x-version-added": "v3",
+        "summary": "Get a review request",
+        "description": "Returns one review request of the sub-account with its latest status, found the moment Create a review request returns it. A missing or deleted request and a request of another sub-account all answer 404.",
+        "parameters": [
+          {
+            "name": "reviewRequestId",
+            "required": true,
+            "in": "path",
+            "description": "The request's id, from List review requests or Create a review request.",
+            "schema": {
+              "example": "Rr7cQ2mX9pLk",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The review request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetReviewRequestResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing, unknown or out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, expired or lacks the scope, or cannot access this sub-account or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This endpoint does not accept the token type, or Reputation is turned off for the sub-account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such review request in this sub-account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The app's rate limit was reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something failed on our side",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Review Requests"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "reputation/review-requests.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/reputation/integrations": {
+      "get": {
+        "operationId": "list-integrations",
+        "x-version-added": "v3",
+        "summary": "List integrations",
+        "description": "Returns the review pages the sub-account collects reviews from, one per connected Google profile, Facebook page or review site, with their sync status.",
+        "parameters": [
+          {
+            "name": "platform",
+            "required": false,
+            "in": "query",
+            "description": "Only pages on this platform.",
+            "schema": {
+              "example": "GOOGLE",
+              "enum": [
+                "AGODA",
+                "AIRBNB",
+                "ALIEXPRESS",
+                "AMAZON",
+                "ANGIES_LIST",
+                "APP_STORE",
+                "AVVO",
+                "BBB",
+                "BOOKING_COM",
+                "CAPTERRA",
+                "CAR_GURUS",
+                "CARING_COM",
+                "CARS_COM",
+                "CITYSEARCH",
+                "CONSUMER_AFFAIRS",
+                "DEALERRATER",
+                "DOORDASH",
+                "EBAY",
+                "ETSY",
+                "EXPEDIA",
+                "FACEBOOK",
+                "FINDLAW",
+                "FOURSQUARE",
+                "GLASSDOOR",
+                "GOODREADS",
+                "GOOGLE",
+                "GOOGLE_PLAY",
+                "GOOGLE_SHOPPING",
+                "HEALTHGRADES",
+                "HOMEADVISOR",
+                "HOTELS_COM",
+                "HOUZZ",
+                "IMDB",
+                "INDEED",
+                "LAWYERS_COM",
+                "OPENTABLE",
+                "PRODUCT_HUNT",
+                "PRODUCT_REVIEW",
+                "RATE_MD",
+                "THE_KNOT",
+                "THUMBTACK",
+                "TRIPADVISOR",
+                "TRUSTPILOT",
+                "TRUSTRADIUS",
+                "UBEREATS",
+                "VRBO",
+                "WEBMD",
+                "WEDDINGWIRE",
+                "YELL",
+                "YELLOW_PAGES",
+                "YELP",
+                "ZILLOW",
+                "ZOCDOC",
+                "ZOMATO",
+                "CUSTOM"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The connected review pages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListIntegrationsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing, unknown or out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, expired or lacks the scope, or cannot access this sub-account or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This endpoint does not accept the token type, or Reputation is turned off for the sub-account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The app's rate limit was reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something failed on our side",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Integrations"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "reputation/reviews.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/reputation/reviews": {
+      "get": {
+        "operationId": "list-reviews",
+        "x-version-added": "v3",
+        "summary": "List reviews",
+        "description": "Returns the reviews of the sub-account from every connected platform, newest first, a page at a time. Spam and deleted reviews are never returned.",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Reviews per page.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "nextCursor",
+            "required": false,
+            "in": "query",
+            "description": "The nextCursor from the previous response. Leave it out for the first page. It works only with the same sort and filters.",
+            "schema": {
+              "example": "eyJ2IjoxLCJ0IjoiMjAyNi0xMS0yOFQxODoyMjoxMC4wMDBaIiwiaSI6ImtxM1liMnhUOW1XYyIsInMiOiI5ZjJjIn0",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Order by review date (createdAt).",
+            "schema": {
+              "default": "createdAt:desc",
+              "example": "createdAt:desc",
+              "enum": [
+                "createdAt:desc",
+                "createdAt:asc"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "description": "Reviewer name starts with this text. Case-insensitive; every character is matched literally. Review text is not searched.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "Jor",
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "required": false,
+            "in": "query",
+            "description": "Only reviews from this platform.",
+            "schema": {
+              "example": "GOOGLE",
+              "enum": [
+                "AGODA",
+                "AIRBNB",
+                "ALIEXPRESS",
+                "AMAZON",
+                "ANGIES_LIST",
+                "APP_STORE",
+                "AVVO",
+                "BBB",
+                "BOOKING_COM",
+                "CAPTERRA",
+                "CAR_GURUS",
+                "CARING_COM",
+                "CARS_COM",
+                "CITYSEARCH",
+                "CONSUMER_AFFAIRS",
+                "DEALERRATER",
+                "DOORDASH",
+                "EBAY",
+                "ETSY",
+                "EXPEDIA",
+                "FACEBOOK",
+                "FINDLAW",
+                "FOURSQUARE",
+                "GLASSDOOR",
+                "GOODREADS",
+                "GOOGLE",
+                "GOOGLE_PLAY",
+                "GOOGLE_SHOPPING",
+                "HEALTHGRADES",
+                "HOMEADVISOR",
+                "HOTELS_COM",
+                "HOUZZ",
+                "IMDB",
+                "INDEED",
+                "LAWYERS_COM",
+                "OPENTABLE",
+                "PRODUCT_HUNT",
+                "PRODUCT_REVIEW",
+                "RATE_MD",
+                "THE_KNOT",
+                "THUMBTACK",
+                "TRIPADVISOR",
+                "TRUSTPILOT",
+                "TRUSTRADIUS",
+                "UBEREATS",
+                "VRBO",
+                "WEBMD",
+                "WEDDINGWIRE",
+                "YELL",
+                "YELLOW_PAGES",
+                "YELP",
+                "ZILLOW",
+                "ZOCDOC",
+                "ZOMATO",
+                "CUSTOM"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageId",
+            "required": false,
+            "in": "query",
+            "description": "Only reviews of this connected page. Page ids come from GET /reputation/integrations. An unknown id returns an empty list.",
+            "schema": {
+              "example": "accounts/1180/locations/5521",
+              "type": "string"
+            }
+          },
+          {
+            "name": "rating",
+            "required": false,
+            "in": "query",
+            "description": "Only reviews with this star rating.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 5,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "createdAfter",
+            "required": false,
+            "in": "query",
+            "description": "Review date (createdAt) at or after this time, in RFC 3339.",
+            "schema": {
+              "example": "2026-11-01T00:00:00Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdBefore",
+            "required": false,
+            "in": "query",
+            "description": "Review date (createdAt) before this time, in RFC 3339. Must be after createdAfter.",
+            "schema": {
+              "example": "2026-12-01T00:00:00Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of reviews.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListReviewsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing, unknown or out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, expired or lacks the scope, or cannot access this sub-account or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This endpoint does not accept the token type, or Reputation is turned off for the sub-account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The app's rate limit was reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something failed on our side",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Reviews"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "reputation/reviews.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/reputation/reviews/summary": {
+      "get": {
+        "operationId": "get-review-summary",
+        "x-version-added": "v3",
+        "summary": "Get the review summary",
+        "description": "Returns the latest AI summary of the sub-account's reviews: what customers say, the main topics with their sentiment, suggested improvements, and when it was made. Summaries are created and refreshed in the Reputation app; this operation only reads the last finished one. Answers 404 until a first summary has finished.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The latest finished summary.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetReviewSummaryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing, unknown or out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, expired or lacks the scope, or cannot access this sub-account or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This endpoint does not accept the token type, or Reputation is turned off for the sub-account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No summary has finished for this sub-account yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The app's rate limit was reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something failed on our side",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Reviews"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "reputation/reviews.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/reputation/reviews/{reviewId}": {
+      "get": {
+        "operationId": "get-review",
+        "x-version-added": "v3",
+        "summary": "Get a review",
+        "description": "Returns one review of the sub-account. A missing, deleted or spam review and a review of another sub-account all answer 404.",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "required": true,
+            "in": "path",
+            "description": "Review id, as returned in reviews[].id by List reviews.",
+            "schema": {
+              "example": "kq3Yb2xT9mWc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The review.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetReviewResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing, unknown or out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, expired or lacks the scope, or cannot access this sub-account or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This endpoint does not accept the token type, or Reputation is turned off for the sub-account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No visible review with this id in the sub-account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The app's rate limit was reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something failed on our side",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Reviews"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "reputation/reviews.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/reputation/reviews/{reviewId}/replies": {
+      "post": {
+        "operationId": "create-review-reply",
+        "x-version-added": "v3",
+        "summary": "Reply to a review",
+        "description": "Posts a reply to one of the sub-account's Google reviews or reviews of a Facebook page connected with Facebook login, on the platform itself, as the business. The call waits until the platform accepts the reply. Google keeps one business reply per review, so a new reply replaces the existing one; on Facebook each call adds a comment. If a Facebook reply fails with 500, check the review's replies before retrying, because a retry may add a second comment. A reply whose text is mostly one of the review's stored AI suggestions is charged as an AI reply send, as in the Reputation app.",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "required": true,
+            "in": "path",
+            "description": "Review id, as returned in reviews[].id by List reviews.",
+            "schema": {
+              "example": "kq3Yb2xT9mWc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReviewReplyBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The reply is live on the platform.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateReviewReplyResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing, unknown or out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, expired or lacks the scope, or cannot access this sub-account or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This endpoint does not accept the token type, or Reputation is turned off for the sub-account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No visible review with this id in the sub-account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another reply to the same review is being sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The review cannot be answered. error.details.reason is PLATFORM_NOT_SUPPORTED, PLATFORM_DISCONNECTED, REVIEW_REMOVED_AT_PLATFORM or REJECTED_BY_PLATFORM.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The app's rate limit was reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something failed on our side",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Reviews"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "reputation/reviews.write"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Reputation API",
+    "description": "API Service for Reputation",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "reputation",
+      "description": "API Service for Reputation"
+    },
+    {
+      "name": "Review Requests",
+      "description": "API Service for Reputation"
+    },
+    {
+      "name": "Integrations",
+      "description": "API Service for Reputation"
+    },
+    {
+      "name": "Reviews",
+      "description": "API Service for Reputation"
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://services.leadconnectorhq.com"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account."
+      },
+      "Location-Access": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account."
+      },
+      "Location-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Use the Access Token generated with user type as Sub-Account."
+      }
+    },
+    "schemas": {
+      "ReviewRequestFailureDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Why the request was not sent.",
+            "enum": [
+              "CHANNEL_DISABLED",
+              "CONTACT_DND",
+              "CONTACT_LIMIT_REACHED",
+              "CONTACT_MISSING_PHONE",
+              "CONTACT_MISSING_EMAIL",
+              "CONTACT_UNAVAILABLE",
+              "TEMPLATE_ERROR",
+              "WHATSAPP_NOT_SET_UP",
+              "SEND_FAILED",
+              "UNKNOWN"
+            ],
+            "example": "CONTACT_DND"
+          },
+          "message": {
+            "type": "string",
+            "description": "A readable explanation of the reason.",
+            "example": "The contact has Do Not Disturb on for this channel."
+          }
+        },
+        "required": [
+          "reason",
+          "message"
+        ]
+      },
+      "ReviewRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The request's id.",
+            "example": "Rr7cQ2mX9pLk"
+          },
+          "contactId": {
+            "type": "string",
+            "description": "The contact it was sent to.",
+            "example": "c8Fh2Kq0Lm3N"
+          },
+          "channel": {
+            "type": "string",
+            "description": "How it is sent.",
+            "enum": [
+              "SMS",
+              "EMAIL",
+              "WHATSAPP"
+            ],
+            "example": "SMS"
+          },
+          "status": {
+            "type": "string",
+            "description": "QUEUED until it goes out, then SENT, DELIVERED, READ and CLICKED as the provider and the contact act on it. UNDELIVERED and FAILED end it. STOPPED means a user stopped it in the app before it went out; it is not sent unless restarted there. UNKNOWN is a stored state this API does not describe yet.",
+            "enum": [
+              "QUEUED",
+              "STOPPED",
+              "SENT",
+              "DELIVERED",
+              "READ",
+              "CLICKED",
+              "UNDELIVERED",
+              "FAILED",
+              "UNKNOWN"
+            ],
+            "example": "CLICKED"
+          },
+          "source": {
+            "type": "string",
+            "description": "How it was created: USER (a user in the app), BULK (a bulk send in the app), WORKFLOW, APP (a Marketplace app or private integration), INTEGRATION (an accounting or practice tool such as QuickBooks or Clio) or OTHER.",
+            "enum": [
+              "USER",
+              "BULK",
+              "WORKFLOW",
+              "APP",
+              "INTEGRATION",
+              "OTHER"
+            ],
+            "example": "APP"
+          },
+          "sendCount": {
+            "type": "number",
+            "description": "How many times it was sent, follow-ups included. 0 while queued.",
+            "example": 1
+          },
+          "lastSentAt": {
+            "type": "string",
+            "description": "When it was last sent.",
+            "example": "2026-12-14T15:02:11.000Z"
+          },
+          "failure": {
+            "description": "Present when status is FAILED.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewRequestFailureDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When it was created.",
+            "example": "2026-12-14T13:02:09.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When it last changed.",
+            "example": "2026-12-14T18:40:52.000Z"
+          }
+        },
+        "example": {
+          "id": "Rr7cQ2mX9pLk",
+          "contactId": "c8Fh2Kq0Lm3N",
+          "channel": "SMS",
+          "status": "CLICKED",
+          "source": "APP",
+          "sendCount": 1,
+          "lastSentAt": "2026-12-14T15:02:11.000Z",
+          "createdAt": "2026-12-14T13:02:09.000Z",
+          "updatedAt": "2026-12-14T18:40:52.000Z"
+        },
+        "required": [
+          "id",
+          "contactId",
+          "channel",
+          "status",
+          "source",
+          "sendCount",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ListReviewRequestsResponseDto": {
+        "type": "object",
+        "properties": {
+          "traceId": {
+            "type": "string",
+            "description": "The request's trace id. Quote it when contacting support.",
+            "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+          },
+          "reviewRequests": {
+            "description": "This page of review requests. Empty when nothing matches.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewRequestDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Present when the page is full. Send it back as nextCursor to get the next page.",
+            "example": "eyJ2IjoxLCJ0IjoiMjAyNi0xMi0xM1QwOTozMDowMC4wMDBaIiwiaSI6IlJyMXRWOHdaNGhZZCIsInMiOiI5ZjJjIn0"
+          },
+          "total": {
+            "type": "number",
+            "description": "How many requests match the filters. Returned only on the first page, the request without nextCursor.",
+            "example": 214
+          }
+        },
+        "required": [
+          "traceId",
+          "reviewRequests"
+        ]
+      },
+      "AipErrorBodyDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "INVALID_FIELD_VALUE",
+              "MISSING_REQUIRED_FIELD",
+              "FIELD_FORMAT_ERROR",
+              "PAYMENT_REQUIRED",
+              "UNAUTHORIZED",
+              "FORBIDDEN",
+              "INVALID_CREDENTIALS",
+              "INSUFFICIENT_PERMISSIONS",
+              "PROXY_AUTH_REQUIRED",
+              "RESOURCE_NOT_FOUND",
+              "ENDPOINT_NOT_FOUND",
+              "RESOURCE_GONE",
+              "METHOD_NOT_ALLOWED",
+              "NOT_ACCEPTABLE",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "REQUEST_TIMEOUT",
+              "PAYLOAD_TOO_LARGE",
+              "URI_TOO_LONG",
+              "REQUEST_HEADER_TOO_LARGE",
+              "RESOURCE_ALREADY_EXISTS",
+              "CONCURRENT_MODIFICATION",
+              "PRECONDITION_FAILED",
+              "RESOURCE_LOCKED",
+              "PRECONDITION_REQUIRED",
+              "FAILED_DEPENDENCY",
+              "UPGRADE_REQUIRED",
+              "RATE_LIMIT_EXCEEDED",
+              "QUOTA_EXCEEDED",
+              "UNAVAILABLE_FOR_LEGAL_REASONS",
+              "INTERNAL_ERROR",
+              "NOT_IMPLEMENTED",
+              "BAD_GATEWAY",
+              "SERVICE_UNAVAILABLE",
+              "GATEWAY_TIMEOUT",
+              "HTTP_VERSION_NOT_SUPPORTED",
+              "INSUFFICIENT_STORAGE",
+              "NETWORK_AUTH_REQUIRED",
+              "TIMEOUT"
+            ],
+            "example": "RESOURCE_NOT_FOUND",
+            "description": "A machine-readable code identifying the error category."
+          },
+          "message": {
+            "type": "string",
+            "example": "The requested App 'abc' was not found.",
+            "description": "A human-readable message providing more details about the error."
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+              "resource": "App",
+              "identifier": "abc"
+            },
+            "description": "Additional structured context about the error."
+          },
+          "resolution": {
+            "type": "string",
+            "example": "Verify the App exists and you have permission to access it.",
+            "description": "Actionable guidance to help resolve the error."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "ApiErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "description": "What went wrong. Branch on code; message is for people.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AipErrorBodyDto"
+              }
+            ]
+          },
+          "traceId": {
+            "type": "string",
+            "description": "The request's trace id. Quote it when contacting support.",
+            "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+          }
+        },
+        "required": [
+          "error",
+          "traceId"
+        ]
+      },
+      "CreateReviewRequestBodyDto": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "A contact of this sub-account.",
+            "example": "c8Fh2Kq0Lm3N"
+          },
+          "channel": {
+            "type": "string",
+            "description": "How to send it.",
+            "enum": [
+              "SMS",
+              "EMAIL",
+              "WHATSAPP"
+            ],
+            "example": "SMS"
+          },
+          "fromPhoneNumber": {
+            "type": "string",
+            "description": "Only with SMS. The number to send from, in E.164: one of the sub-account's numbers, as GET /reputation/review-requests/senders lists them. Without it, the request goes from the SMS sender set in Reputation settings, else the sub-account's default number.",
+            "example": "+15125550147"
+          },
+          "fromEmail": {
+            "type": "string",
+            "description": "Only with EMAIL. The address to send from: the sub-account's business email or the email sender set in Reputation settings, as GET /reputation/review-requests/senders lists them. Without it, the request goes from the email sender set in Reputation settings, else the contact's assigned user.",
+            "example": "frontdesk@harborstreetdental.com"
+          },
+          "fromWhatsAppNumberId": {
+            "type": "string",
+            "description": "Only with WHATSAPP. The id of one of the sub-account's connected WhatsApp numbers, as GET /reputation/review-requests/senders lists them. Without it, the request goes from the WhatsApp sender set in Reputation settings, else the WhatsApp integration's default number.",
+            "example": "106540352242922"
+          }
+        },
+        "example": {
+          "contactId": "c8Fh2Kq0Lm3N",
+          "channel": "SMS",
+          "fromPhoneNumber": "+15125550147"
+        },
+        "required": [
+          "contactId",
+          "channel"
+        ]
+      },
+      "CreateReviewRequestResponseDto": {
+        "type": "object",
+        "properties": {
+          "traceId": {
+            "type": "string",
+            "description": "The request's trace id. Quote it when contacting support.",
+            "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+          },
+          "reviewRequest": {
+            "description": "The new review request, usually QUEUED.",
+            "example": {
+              "id": "Rr7cQ2mX9pLk",
+              "contactId": "c8Fh2Kq0Lm3N",
+              "channel": "SMS",
+              "status": "QUEUED",
+              "source": "APP",
+              "sendCount": 0,
+              "createdAt": "2026-12-14T13:02:09.000Z",
+              "updatedAt": "2026-12-14T13:02:09.000Z"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewRequestDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "traceId",
+          "reviewRequest"
+        ]
+      },
+      "ReviewRequestSenderDto": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "The channel asked for.",
+            "enum": [
+              "SMS",
+              "EMAIL",
+              "WHATSAPP"
+            ],
+            "example": "SMS"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "SMS: the number in E.164; send it as fromPhoneNumber. WhatsApp: the number as WhatsApp shows it.",
+            "example": "+15125550147"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email: the address. Send it as fromEmail.",
+            "example": "frontdesk@harborstreetdental.com"
+          },
+          "whatsAppNumberId": {
+            "type": "string",
+            "description": "WhatsApp: the number's id. Send it as fromWhatsAppNumberId.",
+            "example": "106540352242922"
+          },
+          "name": {
+            "type": "string",
+            "description": "The business's name for its business email; the verified business name for a WhatsApp number.",
+            "nullable": true,
+            "example": null
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "True for the sender set in Reputation settings for the channel, which a create call without a sender uses. When settings name none, no sender is marked.",
+            "example": true
+          }
+        },
+        "required": [
+          "channel",
+          "name",
+          "isDefault"
+        ]
+      },
+      "ListReviewRequestSendersResponseDto": {
+        "type": "object",
+        "properties": {
+          "traceId": {
+            "type": "string",
+            "description": "The request's trace id. Quote it when contacting support.",
+            "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+          },
+          "senders": {
+            "description": "This page of senders. Empty when the channel has none, for example no WhatsApp number connected.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewRequestSenderDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Present when the page is full. Send it back as nextCursor to get the next page.",
+            "example": "eyJ2IjoxLCJ0IjoiMTk3MC0wMS0wMVQwMDowMDowMC4wMDBaIiwiaSI6IisxNTEyNTU1MDE2MiIsInMiOiI0YTFiIn0"
+          },
+          "total": {
+            "type": "number",
+            "description": "How many senders the channel has. Returned only on the first page.",
+            "example": 2
+          }
+        },
+        "required": [
+          "traceId",
+          "senders"
+        ]
+      },
+      "GetReviewRequestResponseDto": {
+        "type": "object",
+        "properties": {
+          "traceId": {
+            "type": "string",
+            "description": "The request's trace id. Quote it when contacting support.",
+            "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+          },
+          "reviewRequest": {
+            "description": "The review request.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewRequestDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "traceId",
+          "reviewRequest"
+        ]
+      },
+      "IntegrationDto": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "description": "The page's id. Reviews carry the same value in pageId.",
+            "example": "accounts/1180/locations/5521"
+          },
+          "platform": {
+            "type": "string",
+            "description": "Same values as Review platform. New platforms are added without a new version, so accept values you do not know.",
+            "enum": [
+              "AGODA",
+              "AIRBNB",
+              "ALIEXPRESS",
+              "AMAZON",
+              "ANGIES_LIST",
+              "APP_STORE",
+              "AVVO",
+              "BBB",
+              "BOOKING_COM",
+              "CAPTERRA",
+              "CAR_GURUS",
+              "CARING_COM",
+              "CARS_COM",
+              "CITYSEARCH",
+              "CONSUMER_AFFAIRS",
+              "DEALERRATER",
+              "DOORDASH",
+              "EBAY",
+              "ETSY",
+              "EXPEDIA",
+              "FACEBOOK",
+              "FINDLAW",
+              "FOURSQUARE",
+              "GLASSDOOR",
+              "GOODREADS",
+              "GOOGLE",
+              "GOOGLE_PLAY",
+              "GOOGLE_SHOPPING",
+              "HEALTHGRADES",
+              "HOMEADVISOR",
+              "HOTELS_COM",
+              "HOUZZ",
+              "IMDB",
+              "INDEED",
+              "LAWYERS_COM",
+              "OPENTABLE",
+              "PRODUCT_HUNT",
+              "PRODUCT_REVIEW",
+              "RATE_MD",
+              "THE_KNOT",
+              "THUMBTACK",
+              "TRIPADVISOR",
+              "TRUSTPILOT",
+              "TRUSTRADIUS",
+              "UBEREATS",
+              "VRBO",
+              "WEBMD",
+              "WEDDINGWIRE",
+              "YELL",
+              "YELLOW_PAGES",
+              "YELP",
+              "ZILLOW",
+              "ZOCDOC",
+              "ZOMATO",
+              "CUSTOM"
+            ],
+            "example": "GOOGLE"
+          },
+          "name": {
+            "type": "string",
+            "description": "The page or business name on the platform.",
+            "example": "Harbor Street Dental"
+          },
+          "reviewLink": {
+            "type": "string",
+            "description": "Where customers leave a review. Null when the platform has no direct link.",
+            "example": "https://search.google.com/local/writereview?placeid=ChIJN1t_tDeuEmsRUsoyG83frY4",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "CONNECTED, or NEEDS_RECONNECT when reviews cannot be fetched until someone reconnects the page. Can gain values later, so accept values you do not know.",
+            "enum": [
+              "CONNECTED",
+              "NEEDS_RECONNECT"
+            ],
+            "example": "CONNECTED"
+          },
+          "lastSyncedAt": {
+            "type": "string",
+            "description": "When reviews were last fetched from the platform, in RFC 3339. Null before the first fetch.",
+            "example": "2026-12-01T06:00:00.000Z",
+            "nullable": true
+          }
+        },
+        "required": [
+          "pageId",
+          "platform",
+          "name",
+          "reviewLink",
+          "status",
+          "lastSyncedAt"
+        ]
+      },
+      "ListIntegrationsResponseDto": {
+        "type": "object",
+        "properties": {
+          "traceId": {
+            "type": "string",
+            "description": "The request's trace id. Quote it when contacting support.",
+            "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+          },
+          "integrations": {
+            "description": "Every page the sub-account collects reviews from. Empty when none is connected.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrationDto"
+            }
+          }
+        },
+        "required": [
+          "traceId",
+          "integrations"
+        ]
+      },
+      "ReviewerDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Reviewer's display name on the platform.",
+            "example": "Jordan P.",
+            "nullable": true
+          },
+          "photoUrl": {
+            "type": "string",
+            "description": "Reviewer's photo.",
+            "example": "https://lh3.googleusercontent.com/a/example",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "photoUrl"
+        ]
+      },
+      "ReplierDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Who wrote the reply, as HighLevel shows it: the business name for Google replies, the page name for the business own Facebook replies, otherwise the name the platform gives.",
+            "example": "Harbor Street Dental",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "ReplyDto": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": "string",
+            "description": "Reply text.",
+            "example": "Thanks, Jordan! See you at your next visit.",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the reply was posted, in RFC 3339.",
+            "example": "2026-11-29T10:04:00.000Z",
+            "nullable": true
+          },
+          "replier": {
+            "description": "Who wrote the reply.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReplierDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "comment",
+          "createdAt",
+          "replier"
+        ]
+      },
+      "ReviewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Review id. Also the path id for GET /reputation/reviews/{reviewId}.",
+            "example": "kq3Yb2xT9mWc"
+          },
+          "platform": {
+            "type": "string",
+            "description": "Where it was posted: one of 54 platforms, or CUSTOM for a review added without one. New platforms are added without a new version, so accept values you do not know.",
+            "enum": [
+              "AGODA",
+              "AIRBNB",
+              "ALIEXPRESS",
+              "AMAZON",
+              "ANGIES_LIST",
+              "APP_STORE",
+              "AVVO",
+              "BBB",
+              "BOOKING_COM",
+              "CAPTERRA",
+              "CAR_GURUS",
+              "CARING_COM",
+              "CARS_COM",
+              "CITYSEARCH",
+              "CONSUMER_AFFAIRS",
+              "DEALERRATER",
+              "DOORDASH",
+              "EBAY",
+              "ETSY",
+              "EXPEDIA",
+              "FACEBOOK",
+              "FINDLAW",
+              "FOURSQUARE",
+              "GLASSDOOR",
+              "GOODREADS",
+              "GOOGLE",
+              "GOOGLE_PLAY",
+              "GOOGLE_SHOPPING",
+              "HEALTHGRADES",
+              "HOMEADVISOR",
+              "HOTELS_COM",
+              "HOUZZ",
+              "IMDB",
+              "INDEED",
+              "LAWYERS_COM",
+              "OPENTABLE",
+              "PRODUCT_HUNT",
+              "PRODUCT_REVIEW",
+              "RATE_MD",
+              "THE_KNOT",
+              "THUMBTACK",
+              "TRIPADVISOR",
+              "TRUSTPILOT",
+              "TRUSTRADIUS",
+              "UBEREATS",
+              "VRBO",
+              "WEBMD",
+              "WEDDINGWIRE",
+              "YELL",
+              "YELLOW_PAGES",
+              "YELP",
+              "ZILLOW",
+              "ZOCDOC",
+              "ZOMATO",
+              "CUSTOM"
+            ],
+            "example": "GOOGLE"
+          },
+          "pageId": {
+            "type": "string",
+            "description": "The connected page it belongs to. Matches integrations[].pageId. Null for a review added by hand without a page.",
+            "example": "accounts/1180/locations/5521",
+            "nullable": true
+          },
+          "rating": {
+            "type": "number",
+            "description": "Star rating from 1 to 5. A Facebook recommendation counts as 5 (recommended) or 1 (not recommended). Null when the platform gave no rating.",
+            "example": 4,
+            "minimum": 1,
+            "maximum": 5,
+            "nullable": true
+          },
+          "comment": {
+            "type": "string",
+            "description": "Review text. Null when only a rating was left.",
+            "example": "Fast service and friendly staff.",
+            "nullable": true
+          },
+          "reviewer": {
+            "description": "Who wrote the review.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewerDto"
+              }
+            ]
+          },
+          "images": {
+            "description": "Image URLs attached to the review.",
+            "example": [
+              "https://lh3.googleusercontent.com/p/example-review-photo"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "replies": {
+            "description": "Replies, oldest first. Facebook comment threads are flattened into this one list.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReplyDto"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "The review date on the platform, the same date HighLevel shows: when it was posted, or for Google when the reviewer last edited it. sort, createdAfter and createdBefore use this time.",
+            "example": "2026-11-28T18:22:10.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the review last changed in HighLevel, for example a new reply.",
+            "example": "2026-11-29T10:04:03.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "pageId",
+          "rating",
+          "comment",
+          "reviewer",
+          "images",
+          "replies",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ListReviewsResponseDto": {
+        "type": "object",
+        "properties": {
+          "traceId": {
+            "type": "string",
+            "description": "The request's trace id. Quote it when contacting support.",
+            "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+          },
+          "reviews": {
+            "description": "This page of reviews. Empty when nothing matches.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Present when the page is full. Send it back as nextCursor to get the next page.",
+            "example": "eyJ2IjoxLCJ0IjoiMjAyNi0xMS0yOFQxODoyMjoxMC4wMDBaIiwiaSI6ImtxM1liMnhUOW1XYyIsInMiOiI5ZjJjIn0"
+          },
+          "total": {
+            "type": "number",
+            "description": "How many reviews match the filters. Returned only on the first page, the request without nextCursor.",
+            "example": 214
+          }
+        },
+        "required": [
+          "traceId",
+          "reviews"
+        ]
+      },
+      "ReviewSummaryTagDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "A topic customers mention.",
+            "example": "Friendly staff",
+            "maxLength": 200
+          },
+          "sentiment": {
+            "type": "string",
+            "description": "How customers feel about the topic.",
+            "enum": [
+              "POSITIVE",
+              "NEGATIVE",
+              "NEUTRAL"
+            ],
+            "example": "POSITIVE"
+          }
+        },
+        "required": [
+          "name",
+          "sentiment"
+        ]
+      },
+      "ReviewSummaryDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "What customers say, in a few sentences of plain text. Empty when the summary was made from no reviews.",
+            "example": "Customers praise the friendly front desk and short waits. A few mention billing surprises after visits.",
+            "maxLength": 20000
+          },
+          "tags": {
+            "description": "The main topics customers mention. May be empty.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewSummaryTagDto"
+            }
+          },
+          "recommendations": {
+            "description": "Suggested improvements drawn from the reviews, in plain text. May be empty.",
+            "example": [
+              "Explain likely costs before treatment starts."
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reviewCount": {
+            "type": "number",
+            "description": "How many reviews the summary read: the sub-account's most recent reviews, 100 at most.",
+            "example": 100
+          },
+          "averageRating": {
+            "type": "number",
+            "description": "The average star rating of the reviews read. Absent when reviewCount is 0.",
+            "example": 4.6
+          },
+          "reviewsFrom": {
+            "type": "string",
+            "description": "Date of the oldest review read, in RFC 3339. Absent when reviewCount is 0.",
+            "example": "2026-06-02T09:14:00.000Z"
+          },
+          "reviewsTo": {
+            "type": "string",
+            "description": "Date of the newest review read, in RFC 3339. Absent when reviewCount is 0.",
+            "example": "2026-12-12T17:41:00.000Z"
+          },
+          "generatedAt": {
+            "type": "string",
+            "description": "When this summary finished, in RFC 3339. Summaries are refreshed only from the Reputation app, so use this to tell how current it is.",
+            "example": "2026-12-13T08:15:22.000Z"
+          }
+        },
+        "required": [
+          "text",
+          "tags",
+          "recommendations",
+          "reviewCount",
+          "generatedAt"
+        ]
+      },
+      "GetReviewSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "traceId": {
+            "type": "string",
+            "description": "The request's trace id. Quote it when contacting support.",
+            "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+          },
+          "summary": {
+            "description": "The latest finished summary.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewSummaryDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "traceId",
+          "summary"
+        ]
+      },
+      "GetReviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "traceId": {
+            "type": "string",
+            "description": "The request's trace id. Quote it when contacting support.",
+            "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+          },
+          "review": {
+            "description": "The review.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "traceId",
+          "review"
+        ]
+      },
+      "CreateReviewReplyBodyDto": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": "string",
+            "description": "The reply text, posted as is. Up to 4,096 characters, Google's limit, for both platforms.",
+            "example": "Thanks, Jordan! See you at your next visit.",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "comment"
+        ]
+      },
+      "CreateReviewReplyResponseDto": {
+        "type": "object",
+        "properties": {
+          "traceId": {
+            "type": "string",
+            "description": "The request's trace id. Quote it when contacting support.",
+            "example": "4bf92f3577b34da6a3ce929d0e0e4736"
+          },
+          "reply": {
+            "description": "The new reply, as it now appears in the replies of List reviews and Get review.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReplyDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "traceId",
+          "reply"
+        ]
+      }
+    }
+  },
+  "x-tagGroups": {
+    "name": "Reputation",
+    "tags": [
+      "reputation",
+      "Review Requests",
+      "Integrations",
+      "Reviews"
+    ]
+  }
+}

@@ -6,20 +6,7 @@
         "operationId": "import-courses",
         "summary": "Import Courses",
         "description": "Import Courses through public channels",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "2021-07-28"
-              ]
-            }
-          }
-        ],
+        "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -31,27 +18,36 @@
           }
         },
         "responses": {
-          "201": {
-            "description": ""
+          "default": {
+            "description": "Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicExporterResponseDTO"
+                }
+              }
+            }
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
+        "tags": [
+          "Course Import"
         ]
       }
     }
   },
   "info": {
-    "title": "MEMBERSHIPS API",
+    "title": "Courses API",
     "description": "API Service for Courses and Memberships",
     "version": "1.0",
     "contact": {}
   },
   "tags": [
     {
-      "name": "Courses",
+      "name": "courses",
+      "description": "API Service for Courses and Memberships"
+    },
+    {
+      "name": "Course Import",
       "description": "API Service for Courses and Memberships"
     }
   ],
@@ -78,12 +74,28 @@
         "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
         "type": "http"
       },
+      "Location-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account.",
+        "type": "http"
+      },
       "Agency-Access": {
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "name": "Authorization",
         "in": "header",
         "description": "Use the Access Token generated with user type as Agency (OR) Private Integration Token of Agency.",
+        "type": "http"
+      },
+      "Agency-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Agency.",
         "type": "http"
       }
     },
@@ -100,7 +112,8 @@
         "enum": [
           "video",
           "assignment",
-          "quiz"
+          "quiz",
+          "funnel"
         ]
       },
       "type": {
@@ -332,11 +345,53 @@
           "locationId",
           "products"
         ]
+      },
+      "ProductSkeletonResponseDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "url"
+        ]
+      },
+      "PublicExporterResponseDTO": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "processingCourses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductSkeletonResponseDTO"
+            }
+          }
+        },
+        "required": [
+          "message"
+        ]
       }
     }
   },
   "x-tagGroups": {
     "name": "Courses",
-    "tags": ["Courses"]
+    "tags": [
+      "courses",
+      "Course Import"
+    ]
   }
 }

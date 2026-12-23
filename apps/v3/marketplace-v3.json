@@ -753,6 +753,11 @@
     "/marketplace/app/{appId}/rebilling-config/location/{locationId}": {
       "get": {
         "operationId": "get-rebilling-config-for-app",
+        "x-version-deprecated-in": [
+          "2021-04-15",
+          "v3"
+        ],
+        "x-version-removed": "v4",
         "summary": "Get rebilling config for an app subscription and usage plans",
         "description": "Get rebilling config for an app subscription and usage plans for the authenticated sub-account. This endpoint returns the subscription and usage plans for an app.",
         "parameters": [
@@ -817,7 +822,9 @@
         ],
         "tags": [
           "App Billing Management"
-        ]
+        ],
+        "deprecated": true,
+        "x-deprecation-notice": "This endpoint is deprecated in versions 2021-04-15, v3."
       }
     },
     "/marketplace/external-auth/migration": {
@@ -911,12 +918,66 @@
           }
         ]
       }
+    },
+    "/marketplace/webhook/verification-key/{kid}": {
+      "get": {
+        "operationId": "getVerificationKey",
+        "summary": "Get webhook verification key",
+        "description": "Returns the Ed25519 public key for the key id sent in the webhook signature key id header. Use it to verify the webhook signature header. Keys are immutable, so cache them by kid.",
+        "parameters": [
+          {
+            "name": "kid",
+            "required": true,
+            "in": "path",
+            "description": "Key id from the signature key id header of the webhook",
+            "schema": {
+              "example": "Xw3n1f8QeVZb2K0d",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookVerificationKeyResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No key has this kid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookVerificationKeyNotFoundDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The kid is not in the expected format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Webhooks"
+        ]
+      }
     }
   },
   "info": {
-    "title": "Developer marketplace API",
-    "description": "Documentation for Marketplace API",
-    "version": "1.0",
+    "title": "Developer marketplace API v3",
+    "description": "Documentation for Marketplace API\n\n## API Version v3\n\nAll APIs available via `/v3` route prefix with AIP-compliant responses.",
+    "version": "v3",
     "contact": {}
   },
   "tags": [
@@ -939,11 +1000,16 @@
     {
       "name": "External Auth Migration",
       "description": "Documentation for Marketplace API"
+    },
+    {
+      "name": "Webhooks",
+      "description": "Documentation for Marketplace API"
     }
   ],
   "servers": [
     {
-      "url": "https://services.leadconnectorhq.com"
+      "url": "https://services.leadconnectorhq.com",
+      "description": "Developer marketplace API v3"
     }
   ],
   "components": {
@@ -1495,7 +1561,7 @@
           "refreshToken": {
             "type": "string",
             "example": "1//0gHq5F...",
-            "description": "Refresh token (required when type is oauth2)"
+            "description": "Refresh token. Omit only when the provider issues long-lived, non-refreshable tokens (e.g. TikTok Marketing API, ClickUp) and therefore never returns one. Callers are responsible for supplying it whenever their app has a refresh endpoint configured: the migration stores exactly what it is given and replaces any previously stored secret, so omitting a refresh token the connection needs will leave it unable to refresh once the access token expires. Must be a non-empty string when supplied — null is rejected."
           },
           "expiryIn": {
             "type": "number",
@@ -1522,6 +1588,20 @@
             "type": "string",
             "example": "My Connection Display Name",
             "description": "Display name for the connection (optional, defaults to accountId)"
+          },
+          "email": {
+            "type": "string",
+            "example": "user@example.com",
+            "description": "Account email metadata for the migrated connection"
+          },
+          "identitySource": {
+            "type": "string",
+            "enum": [
+              "provider",
+              "manual"
+            ],
+            "example": "manual",
+            "description": "Source of the account identity metadata"
           },
           "isDefault": {
             "type": "boolean",
@@ -1575,6 +1655,56 @@
             "example": "Internal Server Error"
           }
         }
+      },
+      "WebhookVerificationKeyResponseDto": {
+        "type": "object",
+        "properties": {
+          "kid": {
+            "type": "string",
+            "description": "Key id the public key belongs to",
+            "example": "Xw3n1f8QeVZb2K0d"
+          },
+          "algorithm": {
+            "type": "string",
+            "description": "Signature algorithm",
+            "example": "Ed25519"
+          },
+          "publicKey": {
+            "type": "string",
+            "description": "PEM-encoded (SPKI) public key used to verify the webhook signature header",
+            "example": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA...\n-----END PUBLIC KEY-----\n"
+          }
+        },
+        "required": [
+          "kid",
+          "algorithm",
+          "publicKey"
+        ]
+      },
+      "WebhookVerificationKeyNotFoundDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Error message",
+            "example": "Webhook verification key not found"
+          },
+          "error": {
+            "type": "string",
+            "description": "HTTP error name",
+            "example": "Not Found"
+          },
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code",
+            "example": 404
+          }
+        },
+        "required": [
+          "message",
+          "error",
+          "statusCode"
+        ]
       }
     }
   },
@@ -1585,7 +1715,8 @@
       "App Management",
       "Wallet Charges",
       "App Billing Management",
-      "External Auth Migration"
+      "External Auth Migration",
+      "Webhooks"
     ]
   }
 }

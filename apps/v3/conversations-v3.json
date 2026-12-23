@@ -5,12 +5,12 @@
       "get": {
         "operationId": "search-conversation",
         "summary": "Search Conversations",
-        "description": "Returns a list of all conversations matching the search criteria along with the sort and filter options selected.",
+        "description": "Search conversations by location or contact. Provide at least one of `locationId` or `contactId`. If you supply both, the contact must belong to that location.",
         "parameters": [
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -18,13 +18,14 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           },
           {
             "name": "locationId",
-            "required": true,
+            "required": false,
             "in": "query",
-            "description": "Location Id",
+            "description": "Location ID. Required when `contactId` is omitted.",
             "schema": {
               "example": "ABCHkzuJQ8ZMd4Te84GK",
               "type": "string"
@@ -34,7 +35,7 @@
             "name": "contactId",
             "required": false,
             "in": "query",
-            "description": "Contact Id",
+            "description": "Contact ID. Required when `locationId` is omitted.",
             "schema": {
               "example": "9VEmS0si86GW6gXWU89b",
               "type": "string"
@@ -98,18 +99,24 @@
             "name": "startAfterDate",
             "required": false,
             "in": "query",
-            "description": "Search to begin after the specified date - should contain the sort value of the last document",
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/StartAfterNumberSchema"
-              },
-              {
-                "$ref": "#/components/schemas/StartAfterArrayNumberSchema"
-              }
-            ],
+            "description": "Pass the last conversation\u2019s `sort` value from the previous page. For multiple sort fields, pass the full array in the same order, with one non-null value per field.",
             "schema": {
-              "example": 1600854,
-              "type": "any"
+              "oneOf": [
+                {
+                  "type": "number",
+                  "example": 1600854
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "example": [
+                    1600854,
+                    1600851
+                  ]
+                }
+              ]
             }
           },
           {
@@ -129,7 +136,10 @@
             "description": "Limit of conversations - Default is 20",
             "schema": {
               "example": 20,
-              "type": "number"
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
             }
           },
           {
@@ -142,7 +152,6 @@
               "enum": [
                 "TYPE_CALL",
                 "TYPE_SMS",
-                "TYPE_RCS",
                 "TYPE_EMAIL",
                 "TYPE_SMS_REVIEW_REQUEST",
                 "TYPE_WEBCHAT",
@@ -177,11 +186,16 @@
                 "TYPE_CUSTOM_CALL",
                 "TYPE_INTERNAL_COMMENT",
                 "TYPE_ACTIVITY_EMPLOYEE_ACTION_LOG",
+                "TYPE_EXTERNAL_HUBSPOT_EMAIL",
                 "TYPE_TIKTOK",
                 "TYPE_TIKTOK_COMMENT",
+                "TYPE_RCS",
                 "TYPE_ACTIVITY_WHATSAPP",
+                "TYPE_FACEBOOK_MARKETING_MESSAGE",
+                "TYPE_FACEBOOK_INFO_MESSAGE",
+                "TYPE_SMS_REACTION",
                 "TYPE_FORM_SUBMISSION",
-                "TYPE_SMS_REACTION"
+                "TYPE_ACTIVITY_SLA"
               ],
               "type": "string"
             }
@@ -218,7 +232,7 @@
             "name": "status",
             "required": false,
             "in": "query",
-            "description": "The status of the conversation to be filtered - all, read, unread, starred ",
+            "description": "The status of the conversation to be filtered - all, read, unread, starred, recents (conversations that are not archived)",
             "schema": {
               "example": "all",
               "enum": [
@@ -274,7 +288,7 @@
             "in": "query",
             "description": "Minimum value for score",
             "schema": {
-              "example": "ABCHkzuJQ8ZMd4Te84GK",
+              "example": 0,
               "type": "number"
             }
           },
@@ -284,7 +298,7 @@
             "in": "query",
             "description": "Maximum value for score",
             "schema": {
-              "example": "ABCHkzuJQ8ZMd4Te84GK",
+              "example": 100,
               "type": "number"
             }
           },
@@ -307,6 +321,26 @@
               "example": 1672531199000,
               "type": "number"
             }
+          },
+          {
+            "name": "lastMessageDateStart",
+            "required": false,
+            "in": "query",
+            "description": "Filter conversations whose last message was sent on or after this time (Unix timestamp in milliseconds)",
+            "schema": {
+              "example": 1727000000000,
+              "type": "number"
+            }
+          },
+          {
+            "name": "lastMessageDateEnd",
+            "required": false,
+            "in": "query",
+            "description": "Filter conversations whose last message was sent on or before this time (Unix timestamp in milliseconds)",
+            "schema": {
+              "example": 1759536000000,
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -321,7 +355,7 @@
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Provide a valid location or contact ID. If you supply a cursor, its values must match the selected sort fields.",
             "content": {
               "application/json": {
                 "schema": {
@@ -331,11 +365,21 @@
             }
           },
           "401": {
-            "description": "Unauthorized",
+            "description": "Access denied or the contact does not belong to the specified location.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A query parameter failed validation, for example a `limit` outside 1\u2013100.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -362,7 +406,7 @@
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -370,7 +414,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           },
           {
             "name": "conversationId",
@@ -434,7 +479,7 @@
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -442,7 +487,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           },
           {
             "name": "conversationId",
@@ -495,6 +541,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Unprocessable Entity - the body failed validation, for example an unknown field or an `unreadCount` outside 0-1000",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -511,12 +567,12 @@
       "delete": {
         "operationId": "delete-conversation",
         "summary": "Delete Conversation",
-        "description": "Delete the conversation details based on the conversation ID",
+        "description": "Delete the conversation details based on the conversation ID. Deleting a conversation does not delete its messages: they are kept so the conversation can be restored with its contact.",
         "parameters": [
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -524,7 +580,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           },
           {
             "name": "conversationId",
@@ -586,14 +643,59 @@
         "operationId": "get-email-by-id",
         "summary": "Get email by Id",
         "description": "Get email by Id",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v3`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            },
+            "example": "v3"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Email message Id",
+            "schema": {
+              "type": "string",
+              "example": "ve9EPM428h8vShlRW1KT"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Email object for the id given.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetEmailMessageResponseDto"
+                  "$ref": "#/components/schemas/GetEmailMessageEnvelopeDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No email exists with the supplied ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "You do not have permission to read this email or the account\u2019s data access policy restricts access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -615,7 +717,7 @@
       "delete": {
         "operationId": "cancel-scheduled-email-message",
         "summary": "Cancel a scheduled email message.",
-        "description": "Post the messageId for the API to delete a scheduled email message. <br />",
+        "description": "Cancel a scheduled email using its email message ID.",
         "parameters": [
           {
             "name": "emailMessageId",
@@ -626,6 +728,20 @@
               "example": "ve9EPM428h8vShlRW1KT",
               "type": "string"
             }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v3`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            },
+            "example": "v3"
           }
         ],
         "responses": {
@@ -634,77 +750,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CancelScheduledResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Email"
-        ],
-        "security": [
-          {
-            "bearer": [
-              "conversations/message.write"
-            ]
-          }
-        ]
-      }
-    },
-    "/conversations/messages/email/{id}/status": {
-      "put": {
-        "operationId": "update-email-message-status",
-        "summary": "Update email message status",
-        "description": "Update delivery events, per-recipient statuses, and the overall message status for an email sent via a custom conversation provider.\n\n### Authorization\n- Requires the `conversations/message.write` OAuth scope.\n- The calling OAuth app must own the conversation provider that originally sent the email.\n- Attempts to update emails sent via LC Email or Mailgun will return `403 Forbidden`.\n\n### Updatable Fields\n**`status`** is required on every request. You may also include **`events`** and/or **`recipients`**.\n\n**`events`** — Aggregate delivery event counters (integers). Counters are merged into the existing values (not replaced). Setting a counter to `0` is treated as no-op and will **not** reset the stored value.\n\n**`recipients`** — Per-recipient delivery statuses. Each entry maps a recipient email address to a `MessageStatus` value. Use `failReason` to capture bounce or rejection details when the status is `failed`.\n\n**`status`** — The overall message status. Accepts any `MessageStatus` enum value.\n\n### Event Inference\nThe API automatically infers related events to maintain data consistency:\n- **`clicked`, `complained`, `unsubscribed`, or `replied`** → implies `opened` (set to 1 if not already provided and open tracking is enabled) and `delivered` (set to 1).\n- **`opened`** → implies `delivered` (set to 1 if not provided).\n- **`delivered`, `permanent_fail`, or `temporary_fail`** → implies `accepted` (set to 1 if not provided).\n\n### Timestamps\nThe API automatically records server-side timestamps on first occurrence for `delivered`, `opened`, and `clicked` events. Subsequent updates to these counters do not overwrite the original timestamp.",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ],
-              "example": "v3"
-            }
-          },
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Email message id",
-            "schema": {
-              "example": "ve9EPM428h8vShlRW1KT",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateEmailMessageStatusDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Email message status updated successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UpdateEmailMessageStatusResponseDto"
+                  "$ref": "#/components/schemas/CancelScheduledEmailResponseDto"
                 }
               }
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "The email is no longer scheduled for a future time, was never scheduled, or was already cancelled.",
             "content": {
               "application/json": {
                 "schema": {
@@ -723,12 +775,12 @@
               }
             }
           },
-          "403": {
-            "description": "Forbidden - status updates are only supported for custom conversation provider emails",
+          "404": {
+            "description": "Not Found - no email exists with this id",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/ForbiddenDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/NotFoundDTO"
                 }
               }
             }
@@ -750,12 +802,12 @@
       "get": {
         "operationId": "export-messages-by-location",
         "summary": "Export messages by location ID",
-        "description": "Export messages for a specific location with cursor-based pagination support. Response includes messageType (string), source, and subType fields. The channel parameter is optional - if not provided, all non-email message types will be returned including activity messages (opportunity updates, appointments, etc.).",
+        "description": "Export messages for a location using cursor-based pagination.\n\nOmit `channel` to export supported non-email messages. Set `channel=Email` to export emails. For conversation activity, use `GET /conversations/{conversationId}/messages`. Other channel filters return only messages from the selected channel.\n\nGroup Chat and SMS Review Request messages are unsupported. Each cursor expires two minutes after it is issued.",
         "parameters": [
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -763,7 +815,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           },
           {
             "name": "locationId",
@@ -776,14 +829,32 @@
             }
           },
           {
+            "name": "channel",
+            "required": false,
+            "in": "query",
+            "description": "Omit `channel` to export supported non-email messages. Set `channel=Email` to export emails. For conversation activity, use `GET /conversations/{conversationId}/messages`.",
+            "schema": {
+              "enum": [
+                "Call",
+                "SMS",
+                "Email",
+                "WhatsApp",
+                "Instagram",
+                "Facebook"
+              ],
+              "type": "string",
+              "example": "SMS"
+            }
+          },
+          {
             "name": "limit",
             "required": false,
             "in": "query",
             "description": "Number of messages to return per page",
             "schema": {
-              "minimum": 10,
-              "maximum": 500,
               "default": 100,
+              "minimum": 10,
+              "maximum": 1000,
               "type": "number",
               "example": 100
             }
@@ -849,24 +920,6 @@
             }
           },
           {
-            "name": "channel",
-            "required": false,
-            "in": "query",
-            "description": "Filter by message channel. Optional - when not provided, all non-email message types will be returned including activity messages (opportunity updates, appointments, etc.). To fetch email messages, you must explicitly set channel=Email.",
-            "schema": {
-              "enum": [
-                "Call",
-                "SMS",
-                "Email",
-                "WhatsApp",
-                "Instagram",
-                "Facebook"
-              ],
-              "type": "string",
-              "example": "SMS"
-            }
-          },
-          {
             "name": "startDate",
             "required": false,
             "in": "query",
@@ -885,6 +938,21 @@
               "type": "string",
               "example": "2024-03-28T00:00:00.000Z"
             }
+          },
+          {
+            "name": "userIds",
+            "required": false,
+            "in": "query",
+            "description": "Filter messages by one or more user IDs",
+            "schema": {
+              "example": [
+                "ve9EPM428h8vShlRW1KT"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         ],
         "responses": {
@@ -899,7 +967,7 @@
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "The location ID is missing or invalid, a filter or date range is invalid, the cursor expired, or `limit` exceeds 1000. This also applies when the specified conversation does not exist.",
             "content": {
               "application/json": {
                 "schema": {
@@ -909,11 +977,21 @@
             }
           },
           "401": {
-            "description": "Unauthorized",
+            "description": "You do not have permission to export messages for this location.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity - a query parameter failed validation, for example `limit` below 10 or an unsupported `sortBy` or `sortOrder`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -940,7 +1018,7 @@
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -948,6 +1026,17 @@
                 "v3"
               ],
               "example": "v3"
+            },
+            "example": "v3"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Message Id",
+            "schema": {
+              "type": "string",
+              "example": "ve9EPM428h8vShlRW1KT"
             }
           }
         ],
@@ -957,13 +1046,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetMessageResponseDto"
+                  "$ref": "#/components/schemas/GetMessageByIdEnvelopeDto"
                 }
               }
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "The message ID is invalid or the message is missing or deleted.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1004,7 +1093,7 @@
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1012,7 +1101,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           },
           {
             "name": "conversationId",
@@ -1028,7 +1118,7 @@
             "name": "lastMessageId",
             "required": false,
             "in": "query",
-            "description": "Message ID of the last message in the list as a string",
+            "description": "Message ID to fetch messages before (older than). Use for \"load more\" when scrolling up. Mutually exclusive with afterMessageId.",
             "schema": {
               "example": "tDtDnQdgm2LXpyiqYvZ6",
               "type": "string"
@@ -1041,7 +1131,10 @@
             "description": "Number of messages to be fetched from the conversation. Default limit is 20",
             "schema": {
               "example": 20,
-              "type": "number"
+              "type": "number",
+              "minimum": 1,
+              "maximum": 300,
+              "default": 20
             }
           },
           {
@@ -1054,11 +1147,13 @@
               "enum": [
                 "TYPE_CALL",
                 "TYPE_SMS",
-                "TYPE_RCS",
                 "TYPE_EMAIL",
+                "TYPE_EXTERNAL_HUBSPOT_EMAIL",
                 "TYPE_FACEBOOK",
+                "TYPE_FACEBOOK_COMMENT",
                 "TYPE_GMB",
                 "TYPE_INSTAGRAM",
+                "TYPE_INSTAGRAM_COMMENT",
                 "TYPE_WHATSAPP",
                 "TYPE_ACTIVITY_APPOINTMENT",
                 "TYPE_ACTIVITY_CONTACT",
@@ -1069,9 +1164,22 @@
                 "TYPE_INTERNAL_COMMENTS",
                 "TYPE_ACTIVITY_EMPLOYEE_ACTION_LOG",
                 "TYPE_TIKTOK",
+                "TYPE_TIKTOK_COMMENT",
+                "TYPE_RCS",
                 "TYPE_ACTIVITY_WHATSAPP",
-                "TYPE_FORM_SUBMISSION"
+                "TYPE_FORM_SUBMISSION",
+                "TYPE_ACTIVITY_SLA"
               ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "afterMessageId",
+            "required": false,
+            "in": "query",
+            "description": "Message ID to fetch messages after (newer than). Use to load messages including and above a given message (first unread). Mutually exclusive with lastMessageId.",
+            "schema": {
+              "example": "tuwRkiySXyr6N5Y81OUZ",
               "type": "string"
             }
           }
@@ -1082,13 +1190,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetMessagesByConversationResponseDto"
+                  "$ref": "#/components/schemas/GetMessagesByConversationEnvelopeDto"
                 }
               }
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "The conversation ID is invalid, the conversation is missing or deleted, the message type is unsupported, or both `lastMessageId` and `afterMessageId` were supplied.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1103,6 +1211,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity - a query parameter failed validation, for example `limit` outside 1-300",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -1129,7 +1247,7 @@
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1137,7 +1255,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           }
         ],
         "requestBody": {
@@ -1151,7 +1270,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "Created the message",
             "content": {
               "application/json": {
@@ -1162,7 +1281,7 @@
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "The contact ID is invalid, the contact does not exist, a `Custom` message is missing `conversationProviderId`, or a non-OAuth caller supplied `status`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1177,6 +1296,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The specified custom or SMS provider is unavailable for this location. Omitting `contactId` also returns HTTP 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request failed validation, for example because `scheduledTimestamp` is negative. Other causes include scheduling more than 730 days ahead, an email with no sendable content, a missing template, no phone number for SMS, or no supported WhatsApp destination. `message` can be a string or an array of validation messages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationUnprocessableEntityDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. You exceeded the sending rate limit or the service is handling concurrent requests for this contact. If the response includes `Retry-After`, wait the specified number of seconds before retrying. Otherwise, retry after a few seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "When present, the number of seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -1198,12 +1348,12 @@
       "post": {
         "operationId": "add-an-inbound-message",
         "summary": "Add an inbound message",
-        "description": "Post the necessary fields for the API to add a new inbound message. <br />",
+        "description": "Post the necessary fields for the API to add a new inbound message. <br /><br />**Note:** Either `conversationId` or `contactId` is required",
         "parameters": [
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1211,7 +1361,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           }
         ],
         "requestBody": {
@@ -1225,7 +1376,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "Created the message",
             "content": {
               "application/json": {
@@ -1236,7 +1387,7 @@
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Check the conversation or contact ID, required provider ID, recipient email address and call details. An invalid provider or a provider that does not match the message type also returns HTTP 400.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1246,11 +1397,21 @@
             }
           },
           "401": {
-            "description": "Unauthorized",
+            "description": "Access denied. Check location access, OAuth app ownership of the provider and the provider\u2019s connection to the location. These checks precede provider type matching.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "One or more fields failed validation. When provided, `attachments` must be a non-empty array of valid URLs. Use HTTP or HTTPS URLs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -1272,12 +1433,12 @@
       "post": {
         "operationId": "add-an-outbound-message",
         "summary": "Add an external outbound call",
-        "description": "Post the necessary fields for the API to add a new outbound call.",
+        "description": "Record an outbound call. Provide `conversationId` or `contactId` together with `conversationProviderId`. OAuth apps must also provide the `call` object. If the contact has no conversation yet, `call.to` must match one of the contact\u2019s phone numbers.",
         "parameters": [
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1285,7 +1446,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           }
         ],
         "requestBody": {
@@ -1299,7 +1461,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "Created the message",
             "content": {
               "application/json": {
@@ -1310,7 +1472,7 @@
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "A required identifier or call detail is missing or invalid, or the conversation or contact could not be found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1320,11 +1482,31 @@
             }
           },
           "401": {
-            "description": "Unauthorized",
+            "description": "Access denied. Check location access, OAuth app ownership of the provider and the provider\u2019s connection to the location.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No active provider exists with the supplied ID, or the specified conversation was deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "One or more fields failed validation. When provided, `attachments` must be a non-empty array of valid URLs. Use HTTP or HTTPS URLs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -1346,12 +1528,12 @@
       "delete": {
         "operationId": "cancel-scheduled-message",
         "summary": "Cancel a scheduled message.",
-        "description": "Post the messageId for the API to delete a scheduled message. <br />",
+        "description": "Cancel a scheduled message using its message ID.",
         "parameters": [
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1359,7 +1541,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           },
           {
             "name": "messageId",
@@ -1374,7 +1557,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The scheduled message was cancelled successfully",
+            "description": "Check `message` to see whether cancellation succeeded. An already sent message also returns HTTP 200 and cannot be cancelled.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1384,7 +1567,7 @@
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "The message ID is invalid or the message is missing or deleted.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1420,12 +1603,12 @@
       "post": {
         "operationId": "upload-file-attachments",
         "summary": "Upload file attachments",
-        "description": "Post the necessary fields for the API to upload files. The files need to be a buffer with the key \"fileAttachment\". <br /><br /> The allowed file types are: <br/> <ul><li>JPG</li><li>JPEG</li><li>PNG</li><li>MP4</li><li>MPEG</li><li>ZIP</li><li>RAR</li><li>PDF</li><li>DOC</li><li>DOCX</li><li>TXT</li><li>MP3</li><li>WAV</li></ul> <br /><br /> The API will return an object with the URLs",
+        "description": "Upload multipart files in `fileAttachment` or provide `attachmentUrls`. Supply `conversationId` or `contactId`. For supported workflow or campaign uploads, you can instead supply `workflowId` or `campaignId` together with `locationId`.\n\n<b>File Size Limits:</b><ul><li>Maximum file size: 5 MB</li><li>Maximum files per upload: 5</li></ul> <br /> <b>Allowed file types:</b> <br /><br /> <b>Images:</b> JPG, JPEG, PNG, GIF, SVG, HEIC, AI <br /><br /> <b>Videos:</b> MP4, MPEG, 3GP <br /><br /> <b>Audio:</b> MP3, WAV, WAVE, AIFF, AIF, AIFC, GSM, ULAW, OGG, AAC, M4A, AMR <br /><br /> <b>Documents:</b> PDF, DOC, DOCX, TXT, CSV, XLS, XLSX, PPT, PPTX, ODT <br /><br /> <b>Archives:</b> ZIP, RAR <br /><br /> <b>Other:</b> VCF, VCARD (contact files), ICS (calendar files) <br /><br />\n\nFor email attachments, set `isSecureAttachment` to `true` to request secure storage. Before 20 January 2027, uploads without secure storage return permanently accessible URLs. From that date all uploads use secure storage and the flag is ignored. In production, anyone with a secure attachment link can access it for one hour after upload. After that, use the slug from `/files/d/{slug}` to call [`GET /files/d/{slug}`](https://marketplace.gohighlevel.com/docs/ghl/files/get-file-by-slug) with a bearer token carrying the `files.readonly` scope. The Files API returns a short-lived signed download URL.",
         "parameters": [
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1433,7 +1616,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           }
         ],
         "requestBody": {
@@ -1447,7 +1631,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "Uploaded the file successfully",
             "content": {
               "application/json": {
@@ -1458,7 +1642,7 @@
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "The upload request is invalid or a required location ID is missing.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1473,6 +1657,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A required upload context identifier was not provided.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/NotFoundDTO"
                 }
               }
             }
@@ -1496,6 +1690,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Unprocessable Entity - the form fields failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1514,12 +1718,12 @@
       "put": {
         "operationId": "update-message-status",
         "summary": "Update message status",
-        "description": "Post the necessary fields for the API to update message status.",
+        "description": "Update the delivery or call status of a message. For `failed`, include an `error` object.",
         "parameters": [
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1527,7 +1731,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           },
           {
             "name": "messageId",
@@ -1552,11 +1757,11 @@
         },
         "responses": {
           "200": {
-            "description": "Created the message",
+            "description": "The status update was processed. Check `success`: a failed update also returns 200, with `success: false`.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SendMessageResponseDto"
+                  "$ref": "#/components/schemas/UpdateMessageStatusResponseDto"
                 }
               }
             }
@@ -1572,11 +1777,31 @@
             }
           },
           "401": {
-            "description": "Unauthorized",
+            "description": "Access denied, the associated provider could not be found, or the OAuth app does not own the provider. A missing message also returns HTTP 401.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The message has no associated conversation provider.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity - the body failed validation, for example `error` missing when `status` is `failed`, or a `recipients` entry that is not an object with `emailId` and `status`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -1603,7 +1828,7 @@
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1611,7 +1836,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           },
           {
             "name": "messageId",
@@ -1636,7 +1862,14 @@
         },
         "responses": {
           "200": {
-            "description": "Successfully set message attachments"
+            "description": "Successfully set message attachments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddMessageAttachmentsResponseDto"
+                }
+              }
+            }
           },
           "400": {
             "description": "Bad Request",
@@ -1649,7 +1882,7 @@
             }
           },
           "401": {
-            "description": "Unauthorized",
+            "description": "Unauthorized - also returned when the message does not exist",
             "content": {
               "application/json": {
                 "schema": {
@@ -1659,10 +1892,24 @@
             }
           },
           "403": {
-            "description": "Message type does not support attachment updates"
+            "description": "The message type does not support attachment updates or a custom call has no associated conversation provider.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
           },
-          "404": {
-            "description": "Message not found"
+          "422": {
+            "description": "Provide one to five valid URLs in `attachments`. Use HTTP or HTTPS URLs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1686,7 +1933,7 @@
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1694,7 +1941,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           },
           {
             "name": "locationId",
@@ -1715,22 +1963,33 @@
               "example": "tDtDnQdgm2LXpyiqYvZ6",
               "type": "string"
             }
+          },
+          {
+            "name": "index",
+            "required": false,
+            "in": "query",
+            "description": "Zero-based position of the recording associated with the message. Defaults to the first recording.",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "example": 0
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Gives the attached recording to the message",
-            "headers": {
-              "Content-Type": {
-                "description": "audio/x-wav"
-              },
-              "Content-Disposition": {
-                "description": "Attachment; filename=audio.wav"
+            "description": "Audio for the selected recording. The media type depends on the recording and defaults to `audio/x-wav`.",
+            "content": {
+              "audio/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
               }
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "The location or message ID is invalid. A missing message also returns HTTP 400.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1745,6 +2004,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The recording index could not be parsed as an integer, the requested recording is unavailable, or its stored reference is invalid. `message` can be a string or an array of validation messages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationUnprocessableEntityDto"
                 }
               }
             }
@@ -1776,7 +2045,7 @@
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1784,7 +2053,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           },
           {
             "name": "locationId",
@@ -1805,21 +2075,35 @@
               "example": "tDtDnQdgm2LXpyiqYvZ6",
               "type": "string"
             }
+          },
+          {
+            "name": "index",
+            "required": false,
+            "in": "query",
+            "description": "Zero-based position of the recording associated with the message. Defaults to the first recording.",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "example": 0
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Gives the attached recording transcription to the message",
+            "description": "Transcription entries for the selected recording.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetMessageTranscriptionResponseDto"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GetMessageTranscriptionResponseDto"
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad Request - the message does not exist, or it has no recording with a transcription at `index`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1865,7 +2149,7 @@
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1873,7 +2157,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           },
           {
             "name": "locationId",
@@ -1894,22 +2179,41 @@
               "example": "tDtDnQdgm2LXpyiqYvZ6",
               "type": "string"
             }
+          },
+          {
+            "name": "index",
+            "required": false,
+            "in": "query",
+            "description": "Zero-based position of the recording associated with the message. Defaults to the first recording.",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "example": 0
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "Downloads the attached transcription of the message",
             "headers": {
-              "Content-Type": {
-                "description": "text/plain"
-              },
               "Content-Disposition": {
-                "description": "Attachment; filename=\"transcription.txt\""
+                "description": "Attachment filename for the transcription download.",
+                "schema": {
+                  "type": "string",
+                  "example": "attachment; filename=\"transcription.txt\""
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad Request - the message does not exist, or it has no recording with a transcription at `index`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1955,7 +2259,7 @@
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1963,7 +2267,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           }
         ],
         "requestBody": {
@@ -2039,7 +2344,7 @@
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -2047,7 +2352,8 @@
                 "v3"
               ],
               "example": "v3"
-            }
+            },
+            "example": "v3"
           }
         ],
         "requestBody": {
@@ -2072,7 +2378,7 @@
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "The contact ID is missing or invalid, the contact does not exist, the location ID is invalid, or the conversation already exists.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2082,11 +2388,21 @@
             }
           },
           "401": {
-            "description": "Unauthorized",
+            "description": "Access denied or the contact does not belong to the specified location.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body failed validation. For example, `locationId` is missing from a request with a valid, accessible contact.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -2104,16 +2420,16 @@
         ]
       }
     },
-    "/conversations/messages/review-reply": {
-      "post": {
-        "operationId": "send-review-reply",
-        "summary": "Send a review reply to Google My Business",
-        "description": "Post a reply to a customer review on Google My Business\n\nThis endpoint is internal-only and is not supported for OAuth or public API integrations. It will be removed from the public OpenAPI specification in a future release.",
+    "/conversations/messages/email/{id}/status": {
+      "put": {
+        "operationId": "update-email-message-status",
+        "summary": "Update email message status",
+        "description": "Update delivery events, recipient statuses or the overall status of an email sent through a custom conversation provider or external SMTP.\n\n### Authorization\nRequires the `conversations/message.write` OAuth scope and access to the location. For custom provider emails, the calling OAuth app must own the provider. For external SMTP emails, location access is sufficient with this scope.\n\n### Updatable fields\n`status`, `events` and `recipients` are optional. Supply the fields relevant to the update.\n\n- `status` sets the overall delivery status.\n- `recipients` updates individual recipients by email address. Use `failReason` for a failed delivery.\n- `events` updates delivery counters. Non-zero event counters replace the corresponding stored values. Omitted counters are preserved unless inferred from another event. Sending zero does not reset a stored counter.\n\n### Event inference\n- `clicked`, `complained`, `unsubscribed` or `replied` sets `delivered` to 1. If open tracking is enabled and no non-zero `opened` count was supplied, it also sets `opened` to 1.\n- `opened` sets `delivered` to 1 if no non-zero delivery count was supplied.\n- `delivered`, `permanent_fail` or `temporary_fail` sets `accepted` to 1 if no non-zero acceptance count was supplied.\n\nThe first `delivered`, `opened` and `clicked` timestamps are preserved on subsequent updates.",
         "parameters": [
           {
             "name": "Version",
             "in": "header",
-            "description": "API Version",
+            "description": "API Version. Send `v3`.",
             "required": true,
             "schema": {
               "type": "string",
@@ -2121,6 +2437,17 @@
                 "v3"
               ],
               "example": "v3"
+            },
+            "example": "v3"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Email message id",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
             }
           }
         ],
@@ -2129,24 +2456,31 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SendReviewReplyDto"
+                "$ref": "#/components/schemas/UpdateEmailMessageStatusDto"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Review reply sent successfully",
+            "description": "A successful update returns `success: true` and a confirmation message. A failed update can also return HTTP 200 with `status` and `message` in the response body.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SendMessageResponseDto"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/UpdateEmailMessageStatusResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UpdateEmailMessageStatusFailureDto"
+                    }
+                  ]
                 }
               }
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "The email was deleted or the request is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2156,75 +2490,7 @@
             }
           },
           "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Messages"
-        ],
-        "security": [
-          {
-            "bearer": [
-              "conversations/message.write"
-            ]
-          }
-        ],
-        "deprecated": true
-      }
-    },
-    "/conversations/messages/upload/initiate": {
-      "post": {
-        "operationId": "initiate-file-upload",
-        "summary": "Initiate file upload to GCS",
-        "description": "Generates a signed URL for direct file upload to Google Cloud Storage. Returns a signed URL valid for 15 minutes. Upload file via PUT request, then call /complete to finalize.\n\nThis endpoint is internal-only and is not supported for OAuth or public API integrations. It will be removed from the public OpenAPI specification in a future release.",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ],
-              "example": "v3"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InitiateFileUploadDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Signed URL generated successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InitiateFileUploadResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request - Invalid parameters"
-          },
-          "401": {
-            "description": "Unauthorized",
+            "description": "The caller lacks location access, the provider could not be found, or the OAuth app does not own the applicable provider.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2233,99 +2499,59 @@
               }
             }
           },
-          "413": {
-            "description": "File size exceeds maximum allowed limit"
-          }
-        },
-        "tags": [
-          "Messages"
-        ],
-        "security": [
-          {
-            "bearer": [
-              "conversations/message.write"
-            ]
-          }
-        ],
-        "deprecated": true
-      }
-    },
-    "/conversations/messages/upload/complete": {
-      "post": {
-        "operationId": "complete-file-upload",
-        "summary": "Complete file upload",
-        "description": "Validates the uploaded file in GCS and returns the public URL. Call this endpoint after successfully uploading the file to the signed URL.\n\nThis endpoint is internal-only and is not supported for OAuth or public API integrations. It will be removed from the public OpenAPI specification in a future release.",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ],
-              "example": "v3"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CompleteFileUploadDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Upload completed successfully",
+          "403": {
+            "description": "OAuth status updates are supported only for custom conversation provider emails and external SMTP emails.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CompleteFileUploadResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request - Invalid parameters"
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/ForbiddenDTO"
                 }
               }
             }
           },
           "404": {
-            "description": "File not found in storage - upload may have failed or URL expired"
+            "description": "No email exists with the supplied ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity - the body failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
           }
         },
         "tags": [
-          "Messages"
+          "Email"
         ],
         "security": [
           {
             "bearer": [
               "conversations/message.write"
             ]
+          },
+          {
+            "Location-Access": [
+              "conversations/message.write"
+            ]
           }
-        ],
-        "deprecated": true
+        ]
       }
     }
   },
   "info": {
     "title": "Conversations API",
     "description": "Documentation for Conversations API",
-    "version": "v3",
+    "version": "1.0",
     "contact": {}
   },
   "tags": [
@@ -2335,10 +2561,6 @@
     },
     {
       "name": "Search",
-      "description": "Documentation for Conversations API"
-    },
-    {
-      "name": "Preference Management",
       "description": "Documentation for Conversations API"
     },
     {
@@ -2364,71 +2586,35 @@
       "bearer": {
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "name": "Authorization",
-        "in": "header",
         "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
         "type": "http"
       },
       "Location-Access": {
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "name": "Authorization",
-        "in": "header",
         "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
         "type": "http"
       },
       "Location-Access-Only": {
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "name": "Authorization",
-        "in": "header",
         "description": "Use the Access Token generated with user type as Sub-Account.",
         "type": "http"
       },
       "Agency-Access": {
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "name": "Authorization",
-        "in": "header",
         "description": "Use the Access Token generated with user type as Agency (OR) Private Integration Token of Agency.",
         "type": "http"
       },
       "Agency-Access-Only": {
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "name": "Authorization",
-        "in": "header",
         "description": "Use the Access Token generated with user type as Agency.",
         "type": "http"
       }
     },
     "schemas": {
-      "StartAfterNumberSchema": {
-        "type": "object",
-        "properties": {
-          "startAfterDate": {
-            "type": "number",
-            "description": "Search to begin after the specified date - should contain the sort value of the last document",
-            "example": 1600854
-          }
-        }
-      },
-      "StartAfterArrayNumberSchema": {
-        "type": "object",
-        "properties": {
-          "startAfterDate": {
-            "description": "Search to begin after the specified date - should contain the sort value of the last document",
-            "example": [
-              1600854,
-              1600851
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
       "ConversationSchema": {
         "type": "object",
         "properties": {
@@ -2459,7 +2645,6 @@
             "enum": [
               "TYPE_CALL",
               "TYPE_SMS",
-              "TYPE_RCS",
               "TYPE_EMAIL",
               "TYPE_SMS_REVIEW_REQUEST",
               "TYPE_WEBCHAT",
@@ -2494,11 +2679,16 @@
               "TYPE_CUSTOM_CALL",
               "TYPE_INTERNAL_COMMENT",
               "TYPE_ACTIVITY_EMPLOYEE_ACTION_LOG",
+              "TYPE_EXTERNAL_HUBSPOT_EMAIL",
               "TYPE_TIKTOK",
               "TYPE_TIKTOK_COMMENT",
+              "TYPE_RCS",
               "TYPE_ACTIVITY_WHATSAPP",
+              "TYPE_FACEBOOK_MARKETING_MESSAGE",
+              "TYPE_FACEBOOK_INFO_MESSAGE",
+              "TYPE_SMS_REACTION",
               "TYPE_FORM_SUBMISSION",
-              "TYPE_SMS_REACTION"
+              "TYPE_ACTIVITY_SLA"
             ]
           },
           "type": {
@@ -2531,12 +2721,124 @@
           "email": {
             "type": "string",
             "description": "Primary email address of the contact",
-            "example": "johndoe@mailingdomain.com"
+            "example": "contact@example.com"
           },
           "phone": {
             "type": "string",
             "description": "Primary phone number of the contact",
             "example": "+15550001234"
+          },
+          "dateAdded": {
+            "type": "number",
+            "description": "When the conversation was created (Unix timestamp in milliseconds)",
+            "example": 1727000000000
+          },
+          "dateUpdated": {
+            "type": "number",
+            "description": "When the conversation was last updated (Unix timestamp in milliseconds)",
+            "example": 1727000500000
+          },
+          "lastMessageDate": {
+            "type": "number",
+            "description": "When the most recent message was added (Unix timestamp in milliseconds). This is the default sort key",
+            "example": 1727000500000
+          },
+          "lastManualMessageDate": {
+            "type": "number",
+            "description": "When the most recent manually sent message was added (Unix timestamp in milliseconds)",
+            "example": 1727000400000
+          },
+          "lastMessageDirection": {
+            "type": "string",
+            "description": "Direction of the most recent message",
+            "example": "inbound",
+            "enum": [
+              "inbound",
+              "outbound"
+            ]
+          },
+          "lastOutboundMessageAction": {
+            "type": "string",
+            "description": "Whether the most recent outbound message was sent manually or by automation. Filter on it with the lastMessageAction query parameter",
+            "example": "manual",
+            "enum": [
+              "automated",
+              "manual"
+            ]
+          },
+          "inbox": {
+            "type": "boolean",
+            "description": "false when the conversation is archived",
+            "example": true
+          },
+          "starred": {
+            "type": "boolean",
+            "description": "Whether the conversation is starred",
+            "example": false
+          },
+          "assignedTo": {
+            "type": "string",
+            "description": "Id of the user the conversation is assigned to. Mirrors the assigned user of the contact",
+            "example": "fGiae4CHkzoskh8thsik"
+          },
+          "followers": {
+            "description": "Ids of the users following the conversation. Mirrors the followers of the contact",
+            "example": [
+              "fGiae4CHkzoskh8thsik"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "description": "Tags of the contact",
+            "example": [
+              "lead",
+              "newsletter"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "companyName": {
+            "type": "string",
+            "description": "Company name of the contact",
+            "example": "John Doe Company"
+          },
+          "profilePhoto": {
+            "type": "string",
+            "description": "Profile photo URL of the contact",
+            "example": "https://example.com/photo.png"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Subject of the conversation, when it has one",
+            "example": "Order #1234"
+          },
+          "scoring": {
+            "description": "Scores of the contact, one entry per score profile",
+            "example": [
+              {
+                "id": "ABCHkzuJQ8ZMd4Te84GK",
+                "score": 42
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConversationScoreSchema"
+            }
+          },
+          "sort": {
+            "description": "Sort values of this conversation. Pass the sort value of the last conversation of a page as startAfterDate to fetch the next page",
+            "example": [
+              1727000500000
+            ],
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
           }
         },
         "required": [
@@ -2562,11 +2864,20 @@
             "items": {
               "$ref": "#/components/schemas/ConversationSchema"
             },
-            "example": []
+            "example": [
+              {
+                "id": "ABCHkzuJQ8ZMd4Te84GK",
+                "contactId": "ABCHkzuJQ8ZMd4Te84GK",
+                "locationId": "ABCHkzuJQ8ZMd4Te84GK",
+                "lastMessageBody": "This is a sample message body",
+                "lastMessageType": "TYPE_SMS",
+                "type": "TYPE_PHONE"
+              }
+            ]
           },
           "total": {
             "type": "number",
-            "description": "Total Number of results found for the given query",
+            "description": "Total number of results found for the given query, capped at 10000 (a value of 10000 means 10,000 or more)",
             "example": 100
           }
         },
@@ -2727,6 +3038,35 @@
             "type": "boolean",
             "description": "Flag indicating if this conversation has been marked as important/starred by the user",
             "example": true
+          },
+          "lastMessageBody": {
+            "type": "string",
+            "description": "Content of the most recent message in the conversation",
+            "example": "This is a sample message body"
+          },
+          "lastMessageType": {
+            "type": "number",
+            "description": "Numeric type of the most recent message, for example 1 (Call), 2 (SMS), 3 (Email). GET /conversations/search returns the same value as a TYPE_* name",
+            "example": 2
+          },
+          "lastMessageDirection": {
+            "type": "string",
+            "description": "Direction of the most recent message",
+            "example": "inbound",
+            "enum": [
+              "inbound",
+              "outbound"
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "description": "Subject of the conversation, when it has one",
+            "example": "Order #1234"
+          },
+          "firstUnreadInboundMessageId": {
+            "type": "string",
+            "description": "Id of the oldest unread inbound message. Absent when the conversation has no unread messages",
+            "example": "tDtDnQdgm2LXpyiqYvZ6"
           }
         },
         "required": [
@@ -2750,7 +3090,9 @@
           "unreadCount": {
             "type": "number",
             "description": "Count of unread messages in the conversation",
-            "example": 1
+            "example": 1,
+            "minimum": 0,
+            "maximum": 1000
           },
           "starred": {
             "type": "boolean",
@@ -2760,16 +3102,18 @@
           "feedback": {
             "type": "string",
             "description": "Live chat feedback value for the conversation",
+            "example": "positive",
             "enum": [
               "positive",
               "negative"
-            ],
-            "example": "positive"
+            ]
+          },
+          "inbox": {
+            "type": "boolean",
+            "description": "Set to false to archive the conversation, true to move it back to the inbox.",
+            "example": false
           }
-        },
-        "required": [
-          "locationId"
-        ]
+        }
       },
       "ConversationDto": {
         "type": "object",
@@ -2815,7 +3159,6 @@
             "enum": [
               "TYPE_CALL",
               "TYPE_SMS",
-              "TYPE_RCS",
               "TYPE_EMAIL",
               "TYPE_SMS_REVIEW_REQUEST",
               "TYPE_WEBCHAT",
@@ -2850,11 +3193,16 @@
               "TYPE_CUSTOM_CALL",
               "TYPE_INTERNAL_COMMENT",
               "TYPE_ACTIVITY_EMPLOYEE_ACTION_LOG",
+              "TYPE_EXTERNAL_HUBSPOT_EMAIL",
               "TYPE_TIKTOK",
               "TYPE_TIKTOK_COMMENT",
+              "TYPE_RCS",
               "TYPE_ACTIVITY_WHATSAPP",
+              "TYPE_FACEBOOK_MARKETING_MESSAGE",
+              "TYPE_FACEBOOK_INFO_MESSAGE",
+              "TYPE_SMS_REACTION",
               "TYPE_FORM_SUBMISSION",
-              "TYPE_SMS_REACTION"
+              "TYPE_ACTIVITY_SLA"
             ],
             "example": "TYPE_CALL"
           },
@@ -3002,7 +3350,8 @@
               "undelivered",
               "connected",
               "failed",
-              "opened"
+              "opened",
+              "clicked"
             ],
             "description": "Delivery status of the email message",
             "example": "delivered"
@@ -3029,11 +3378,11 @@
           },
           "from": {
             "type": "string",
-            "description": "Name and Email Id of the sender",
+            "description": "Name and email ID of the sender",
             "example": "Support Team <support@example.com>"
           },
           "to": {
-            "description": "List of email Ids of the receivers",
+            "description": "List of email IDs of the receivers",
             "type": "array",
             "items": {
               "type": "string"
@@ -3043,7 +3392,7 @@
             ]
           },
           "cc": {
-            "description": "List of email Ids of the people in the cc field",
+            "description": "List of email IDs of the people in the cc field",
             "type": "array",
             "items": {
               "type": "string"
@@ -3053,7 +3402,7 @@
             ]
           },
           "bcc": {
-            "description": "List of email Ids of the people in the bcc field",
+            "description": "List of email IDs of the people in the bcc field",
             "type": "array",
             "items": {
               "type": "string"
@@ -3064,7 +3413,7 @@
           },
           "replyToMessageId": {
             "type": "string",
-            "description": "In case of reply, email message Id of the reply to email",
+            "description": "In case of reply, email message ID of the replied-to email",
             "example": "rnGyqh2F6uBrIkfhFo9A"
           },
           "source": {
@@ -3074,7 +3423,9 @@
               "bulk_actions",
               "campaign",
               "api",
-              "app"
+              "app",
+              "mobile",
+              "ai"
             ],
             "description": "Email source",
             "example": "api"
@@ -3083,6 +3434,21 @@
             "type": "string",
             "example": "cI08i1Bls3iTB9bKgF01",
             "description": "Conversation provider ID"
+          },
+          "error": {
+            "type": "string",
+            "description": "Why the email failed, in words. Present only on emails that have an error",
+            "example": "The recipient address was rejected by the mail server"
+          },
+          "dateUpdated": {
+            "type": "string",
+            "description": "Date and time when the email was last updated",
+            "example": "2024-03-27T18:14:25.000Z"
+          },
+          "userId": {
+            "type": "string",
+            "description": "Id of the user who sent the email",
+            "example": "ve9EPM428kjkvShlRW1KT"
           }
         },
         "required": [
@@ -3104,13 +3470,13 @@
         "properties": {
           "status": {
             "type": "number",
-            "description": "HTTP Status code of the request",
-            "example": 404
+            "description": "HTTP status code of the result. 200 when the request is handled",
+            "example": 200
           },
           "message": {
             "type": "string",
-            "description": "Error message of the request",
-            "example": "Failed cancel the scheduled message"
+            "description": "Result of the request. When the message was already sent, the status is still 200 and this says it could not be cancelled",
+            "example": "Cancelled the scheduled message successfully!"
           }
         },
         "required": [
@@ -3123,15 +3489,19 @@
         "properties": {
           "callDuration": {
             "type": "string",
-            "description": "Call duration in seconds",
-            "example": 120
+            "description": "Not returned. Call duration is returned as meta.call.duration",
+            "example": "120",
+            "deprecated": true
           },
           "callStatus": {
             "type": "string",
-            "description": "Call status - can be pending, completed, answered, busy, no-answer, failed, canceled, or voicemail",
+            "description": "Not returned. Call status is returned as meta.call.status",
             "example": "completed",
             "enum": [
               "pending",
+              "initiated",
+              "ringing",
+              "in-progress",
               "completed",
               "answered",
               "busy",
@@ -3139,19 +3509,83 @@
               "failed",
               "canceled",
               "voicemail"
-            ]
+            ],
+            "deprecated": true
           },
           "email": {
-            "type": "object",
-            "description": "meta will contain email, for message type 3 (email). messageIds is list of all email message ids under the message thread",
+            "description": "Present on email messages (message type 3)",
             "example": {
-              "email": {
-                "messageIds": [
-                  "ve9EPM428kjkvShlRW1KT",
-                  "ve9EPs1028kjkvShlRW1KT"
-                ]
+              "messageIds": [
+                "ve9EPM428kjkvShlRW1KT",
+                "ve9EPs1028kjkvShlRW1KT"
+              ],
+              "subject": "Order confirmed",
+              "from": "support@example.com",
+              "to": [
+                "john@example.com"
+              ],
+              "cc": [
+                "jane@example.com"
+              ],
+              "bcc": [
+                "audit@example.com"
+              ]
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageMetaEmail"
               }
-            }
+            ]
+          },
+          "ig": {
+            "description": "Present on Instagram messages and comments",
+            "example": {
+              "postUrl": "https://www.instagram.com/p/C1a2B3c4D5e/",
+              "pageId": "17841400000000000",
+              "pageName": "Acme Dental"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageMetaSocial"
+              }
+            ]
+          },
+          "fb": {
+            "description": "Present on Facebook messages and comments",
+            "example": {
+              "postUrl": "https://www.facebook.com/1234/posts/5678",
+              "pageId": "104857362514",
+              "pageName": "Acme Dental"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageMetaSocial"
+              }
+            ]
+          },
+          "call": {
+            "description": "Present on call messages",
+            "example": {
+              "duration": 120,
+              "status": "completed"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageMetaCall"
+              }
+            ]
+          },
+          "marketplace": {
+            "description": "Present when the message was sent by a marketplace app",
+            "example": {
+              "appId": "66a0cc8cf14b19d85ace7s35",
+              "appName": "Acme Dialer"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageMetaMarketplace"
+              }
+            ]
           }
         }
       },
@@ -3163,6 +3597,11 @@
             "example": "ve9EPM428h8vShlRW1KT",
             "description": "Unique identifier for the message"
           },
+          "altId": {
+            "type": "string",
+            "description": "Id of the message in the system that delivered it (the provider message id)",
+            "example": "SM8a1b2c3d4e5f60718293a4b5c6d7e8f9"
+          },
           "type": {
             "type": "number",
             "example": 1,
@@ -3171,11 +3610,10 @@
           "messageType": {
             "type": "string",
             "description": "Type of the message as a string",
-            "example": "SMS",
+            "example": "TYPE_SMS",
             "enum": [
               "TYPE_CALL",
               "TYPE_SMS",
-              "TYPE_RCS",
               "TYPE_EMAIL",
               "TYPE_SMS_REVIEW_REQUEST",
               "TYPE_WEBCHAT",
@@ -3210,11 +3648,16 @@
               "TYPE_CUSTOM_CALL",
               "TYPE_INTERNAL_COMMENT",
               "TYPE_ACTIVITY_EMPLOYEE_ACTION_LOG",
+              "TYPE_EXTERNAL_HUBSPOT_EMAIL",
               "TYPE_TIKTOK",
               "TYPE_TIKTOK_COMMENT",
+              "TYPE_RCS",
               "TYPE_ACTIVITY_WHATSAPP",
+              "TYPE_FACEBOOK_MARKETING_MESSAGE",
+              "TYPE_FACEBOOK_INFO_MESSAGE",
+              "TYPE_SMS_REACTION",
               "TYPE_FORM_SUBMISSION",
-              "TYPE_SMS_REACTION"
+              "TYPE_ACTIVITY_SLA"
             ]
           },
           "locationId": {
@@ -3265,7 +3708,12 @@
               "undelivered",
               "clicked",
               "opt_out",
-              "queued"
+              "queued",
+              "submitted",
+              "initiated",
+              "ringing",
+              "in-progress",
+              "ai-review-pending"
             ],
             "description": "Delivery status of the message",
             "example": "delivered"
@@ -3286,7 +3734,6 @@
             ]
           },
           "meta": {
-            "$ref": "#/components/schemas/MessageMeta",
             "description": "Additional metadata associated with the message",
             "example": {
               "email": {
@@ -3294,7 +3741,12 @@
                   "ve9EPM428kjkvShlRW1KT"
                 ]
               }
-            }
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageMeta"
+              }
+            ]
           },
           "source": {
             "type": "string",
@@ -3303,14 +3755,16 @@
               "bulk_actions",
               "campaign",
               "api",
-              "app"
+              "app",
+              "mobile",
+              "ai"
             ],
-            "description": "Message source",
-            "example": "api"
+            "description": "How an outbound message was created: `workflow`, `campaign` or `bulk_actions` for automations, `api` for messages sent through a custom conversation provider, and `app` for all other outbound messages, including messages sent via POST /conversations/messages on the default provider. Not returned for inbound messages. Do not use this field to tell API-sent messages from messages sent by users.",
+            "example": "app"
           },
           "userId": {
             "type": "string",
-            "description": "User Id",
+            "description": "User associated with the message. For messages sent via the API this may be the user passed in the request or the contact's assigned user, so it does not indicate who or what sent the message.",
             "example": "ve9EPM428kjkvShlRW1KT"
           },
           "conversationProviderId": {
@@ -3322,6 +3776,31 @@
             "type": "string",
             "description": "Chat Widget Id",
             "example": "67b0cc8cf14b19d85ace7s35"
+          },
+          "from": {
+            "type": "string",
+            "description": "Sender of the message: a phone number, or a page or account id for social channels. Not set for email, where it is meta.email.from",
+            "example": "+15550001234"
+          },
+          "to": {
+            "type": "string",
+            "description": "Recipient of the message: a phone number, or a page or account id for social channels. Not set for email, where it is meta.email.to",
+            "example": "+15550005678"
+          },
+          "error": {
+            "type": "string",
+            "description": "Why the message failed, in words. Present only on messages that have an error",
+            "example": "The recipient has opted out of receiving messages"
+          },
+          "dateUpdated": {
+            "type": "string",
+            "description": "Date and time when the message was last updated",
+            "example": "2024-03-27T18:14:25.000Z"
+          },
+          "subType": {
+            "type": "string",
+            "description": "Sub type of a call message as a string. Not set for other message types",
+            "example": "EXTERNAL_CALL"
           }
         },
         "required": [
@@ -3350,7 +3829,8 @@
           "nextCursor": {
             "type": "string",
             "description": "Cursor for fetching next page. Null if no more results.",
-            "example": "a748514c-f49e-4fa8-9954-b53afc78d81d"
+            "example": "a748514c-f49e-4fa8-9954-b53afc78d81d",
+            "nullable": true
           },
           "total": {
             "type": "number",
@@ -3363,17 +3843,39 @@
           "total"
         ]
       },
+      "GetMessagesByConversationEnvelopeDto": {
+        "type": "object",
+        "properties": {
+          "messages": {
+            "description": "One page of messages for the conversation",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GetMessagesByConversationResponseDto"
+              }
+            ],
+            "example": {
+              "lastMessageId": "p1mRSHeLDhAms5q0LMr4",
+              "nextPage": true,
+              "messages": []
+            }
+          }
+        },
+        "required": [
+          "messages"
+        ]
+      },
       "GetMessagesByConversationResponseDto": {
         "type": "object",
         "properties": {
           "lastMessageId": {
             "type": "string",
-            "description": "Id of the last message in the messages array",
-            "example": "p1mRSHeLDhAms5q0LMr4"
+            "description": "Pagination cursor for this page. May be null when no messages are returned.",
+            "example": "p1mRSHeLDhAms5q0LMr4",
+            "nullable": true
           },
           "nextPage": {
             "type": "boolean",
-            "description": "Next page value true indicates only 20 message is in the response. Rest of the messages are in the next page. Please use the lastMessageId value in the query to get the next page messages",
+            "description": "True when this page is full (it holds `limit` messages, default 20), so more messages may exist. Pass lastMessageId as the `lastMessageId` query parameter to get the next page.",
             "example": true
           },
           "messages": {
@@ -3389,59 +3891,6 @@
           "lastMessageId",
           "nextPage",
           "messages"
-        ]
-      },
-      "ForwardConfigDto": {
-        "type": "object",
-        "properties": {
-          "isForwarded": {
-            "type": "boolean",
-            "description": "Specify if this is a forwarded email",
-            "example": true
-          },
-          "forwardWholeThread": {
-            "type": "boolean",
-            "description": "Specify if forwarding the whole thread or just a single email",
-            "example": false
-          },
-          "messageId": {
-            "type": "string",
-            "description": "Message ID of the email thread being forwarded (source) - REQUIRED for forwarding",
-            "example": "t22c6DQcTDf3MjRhwf77"
-          },
-          "emailMessageId": {
-            "type": "string",
-            "description": "Email Message ID of the specific email being forwarded (source) - Required for single email forward, ignored for thread forward",
-            "example": "rnGyqh2F6uBrIkfhFo9A"
-          },
-          "sourceContactId": {
-            "type": "string",
-            "description": "Contact ID where the forwarded email originated from (source) - Auto-populated if not provided",
-            "example": "ABC12h2F6uBrIkfXYazb"
-          },
-          "sourceConversationId": {
-            "type": "string",
-            "description": "Conversation ID where the forwarded email originated from (source) - Auto-populated if not provided",
-            "example": "XYZ12h2F6uBrIkfXYacd"
-          },
-          "toEmail": {
-            "type": "string",
-            "description": "Email address to forward to (destination)",
-            "example": "forward@example.com"
-          },
-          "recipientContactId": {
-            "type": "string",
-            "description": "Contact ID of recipient when forwarding (destination)",
-            "example": "DEF56h2F6uBrIkfXYacd"
-          },
-          "recipientConversationId": {
-            "type": "string",
-            "description": "Conversation ID of recipient when forwarding (destination)",
-            "example": "GHI78h2F6uBrIkfXYefg"
-          }
-        },
-        "required": [
-          "isForwarded"
         ]
       },
       "SendMessageBodyDto": {
@@ -3460,11 +3909,6 @@
               "Live_Chat",
               "TIKTOK"
             ],
-            "description": "Type of message being sent",
-            "example": "Email"
-          },
-          "subType": {
-            "type": "object",
             "description": "Type of message being sent",
             "example": "Email"
           },
@@ -3492,13 +3936,13 @@
           "emailFrom": {
             "type": "string",
             "description": "Email address to send from",
-            "example": "sender@company.com"
+            "example": "sender@example.com"
           },
           "emailCc": {
             "description": "Array of CC email addresses",
             "example": [
-              "cc1@company.com",
-              "cc2@company.com"
+              "cc1@example.com",
+              "cc2@example.com"
             ],
             "type": "array",
             "items": {
@@ -3508,8 +3952,8 @@
           "emailBcc": {
             "description": "Array of BCC email addresses",
             "example": [
-              "bcc1@company.com",
-              "bcc2@company.com"
+              "bcc1@example.com",
+              "bcc2@example.com"
             ],
             "type": "array",
             "items": {
@@ -3518,12 +3962,12 @@
           },
           "html": {
             "type": "string",
-            "description": "HTML content of the message",
+            "description": "HTML body of an email. Provide content through `html`, attachments, a template, or a forwarded email containing content. An email with no sendable content can return HTTP 422.",
             "example": "<p>Hello World</p>"
           },
           "message": {
             "type": "string",
-            "description": "Text content of the message",
+            "description": "Text content of the message. For Email, provide the body using `html`.",
             "example": "Hello, how can I help you today?"
           },
           "subject": {
@@ -3548,23 +3992,18 @@
           },
           "scheduledTimestamp": {
             "type": "number",
-            "description": "UTC Timestamp (in seconds) at which the message should be scheduled",
-            "example": 1669287863
+            "description": "Unix timestamp in seconds. Omit to send immediately. Schedule at most 730 days ahead.",
+            "minimum": 0
           },
           "conversationProviderId": {
             "type": "string",
-            "description": "ID of conversation provider",
+            "description": "Required for `Custom` messages. For SMS, supply this ID to select a custom SMS provider. The provider must be connected to the contact\u2019s location.",
             "example": "provider123"
           },
           "emailTo": {
             "type": "string",
             "description": "Email address to send to, if different from contact's primary email. This should be a valid email address associated with the contact.",
-            "example": "recipient@company.com"
-          },
-          "customSubtypeId": {
-            "type": "string",
-            "description": "Custom subtype ID for email unsubscription preferences. Only applies to email messages.",
-            "example": "507f1f77bcf86cd799439011"
+            "example": "recipient@example.com"
           },
           "emailReplyMode": {
             "type": "string",
@@ -3585,6 +4024,74 @@
             "description": "Recipient phone number for outbound messages",
             "example": "+1439499299"
           },
+          "status": {
+            "type": "string",
+            "description": "Message status. Only OAuth callers can supply this field.",
+            "example": "delivered",
+            "enum": [
+              "delivered",
+              "failed",
+              "pending",
+              "read"
+            ]
+          },
+          "mentions": {
+            "description": "Array of user IDs mentioned in the message. Required for InternalComment type. User IDs correspond to team members tagged with `@username<userId>id</userId>` format in the message text.",
+            "example": [
+              "userId123",
+              "userId456"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "userId": {
+            "type": "string",
+            "description": "Use this field to specify the user who is making the internal comment when type is 'InternalComment'. If not provided, the comment will be attributed to the system or default user.",
+            "example": "user123"
+          },
+          "whatsapp": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WhatsappPayloadDto"
+              }
+            ],
+            "description": "WhatsApp specific payload. Use this to send media (image, video, audio, document) on a WhatsApp message. Only applies when `type` is `WhatsApp`.",
+            "example": {
+              "type": "media",
+              "media": {
+                "type": "image",
+                "url": "https://static-assets.internal.usercontent.site/conversations-assets/location/<locationId>/conversations/contact/<contactId>/<uuid>.png",
+                "name": "sample.png"
+              }
+            }
+          },
+          "subType": {
+            "type": "string",
+            "description": "Type of message being sent",
+            "example": "Email"
+          },
+          "opportunityId": {
+            "type": "string",
+            "description": "ID of the associated opportunity",
+            "example": "opp123"
+          },
+          "autoMarkAsRead": {
+            "type": "boolean",
+            "description": "Controls whether sending this message marks the conversation as read for SMS, WhatsApp, RCS, Email, Live Chat, Custom Provider SMS/Email, Instagram, Facebook, and TikTok. For those channels, omitted/true clears unread (existing default); set to false to preserve existing unread inbound messages so the conversation stays in the Unread view. Other channel types only clear unread when this is explicitly true.",
+            "example": true
+          },
+          "customSubtypeId": {
+            "type": "string",
+            "description": "Custom subtype ID for email unsubscription preferences. Only applies to email messages.",
+            "example": "507f1f77bcf86cd799439011"
+          },
+          "followId": {
+            "type": "string",
+            "description": "Instagram follow ID received from the follow webhook, used for Follow-to-DM private reply",
+            "example": "17841405822304914"
+          },
           "forward": {
             "description": "Forwarding configuration for emails",
             "example": {
@@ -3600,85 +4107,12 @@
                 "$ref": "#/components/schemas/ForwardConfigDto"
               }
             ]
-          },
-          "status": {
-            "type": "string",
-            "description": "Message status",
-            "example": "delivered",
-            "enum": [
-              "delivered",
-              "failed",
-              "pending",
-              "read"
-            ]
-          },
-          "usesNativeSchedulingAi": {
-            "type": "boolean",
-            "description": "Whether the scheduled email uses native AI for the email scheduling ",
-            "example": false
-          },
-          "optimizationPeriod": {
-            "type": "string",
-            "description": "Optimization period in hours (24h, 48h, or 72h)",
-            "example": "24h",
-            "enum": [
-              "24h",
-              "48h",
-              "72h"
-            ]
           }
         },
         "required": [
           "type",
-          "subType",
-          "contactId",
-          "status"
+          "contactId"
         ]
-      },
-      "ForwardResponseDto": {
-        "type": "object",
-        "properties": {
-          "forwardWholeThread": {
-            "type": "boolean",
-            "description": "Whether the entire thread was forwarded",
-            "example": false
-          },
-          "messageId": {
-            "type": "string",
-            "description": "Message ID of the forwarded message (source)",
-            "example": "t22c6DQcTDf3MjRhwf77"
-          },
-          "emailMessageId": {
-            "type": "string",
-            "description": "Email Message ID of the forwarded email (source)",
-            "example": "rnGyqh2F6uBrIkfhFo9A"
-          },
-          "sourceContactId": {
-            "type": "string",
-            "description": "Contact ID where the forwarded email originated from (source)",
-            "example": "ABC12h2F6uBrIkfXYazb"
-          },
-          "sourceConversationId": {
-            "type": "string",
-            "description": "Conversation ID where the forwarded email originated from (source)",
-            "example": "XYZ12h2F6uBrIkfXYacd"
-          },
-          "forwardToEmail": {
-            "type": "string",
-            "description": "Email address the message was forwarded to (destination)",
-            "example": "recipient@example.com"
-          },
-          "recipientContactId": {
-            "type": "string",
-            "description": "Contact ID of the recipient of the forwarded email (destination)",
-            "example": "DEF56h2F6uBrIkfXYacd"
-          },
-          "recipientConversationId": {
-            "type": "string",
-            "description": "Conversation ID of the recipient of the forwarded email (destination)",
-            "example": "GHI78h2F6uBrIkfXYefg"
-          }
-        }
       },
       "SendMessageResponseDto": {
         "type": "object",
@@ -3691,12 +4125,12 @@
           "emailMessageId": {
             "type": "string",
             "description": "This contains the email message ID (only for Email type). Use this ID to send inbound replies through this API to create a threaded email.",
-            "example": "rnGyqh2F6uBrIkfhFo9A"
+            "example": "m8R4yFg3Qn7Kp2Xw9Ls6"
           },
           "messageId": {
             "type": "string",
-            "description": "This is the main Message ID",
-            "example": "t22c6DQcTDf3MjRhwf77"
+            "description": "Message ID. For Email, this is the same as `emailMessageId`. Use `threadId` for the parent message ID.",
+            "example": "m8R4yFg3Qn7Kp2Xw9Ls6"
           },
           "messageIds": {
             "description": "When sending via the GMB channel, we will be returning list of `messageIds` instead of single `messageId`.",
@@ -3707,6 +4141,11 @@
             "example": [
               "t22c6DQcTDf3MjRhwf77"
             ]
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Returned for Email only. The main Message ID of the message that holds this email in the conversation.",
+            "example": "t22c6DQcTDf3MjRhwf77"
           },
           "msg": {
             "type": "string",
@@ -3742,8 +4181,7 @@
         },
         "required": [
           "conversationId",
-          "messageId",
-          "status"
+          "messageId"
         ]
       },
       "CallDataDTO": {
@@ -3765,6 +4203,9 @@
             "example": "completed",
             "enum": [
               "pending",
+              "initiated",
+              "ringing",
+              "in-progress",
               "completed",
               "answered",
               "busy",
@@ -3804,60 +4245,61 @@
             ]
           },
           "attachments": {
-            "description": "Array of attachments",
+            "description": "If supplied, provide at least one attachment URL. Use HTTP or HTTPS URLs.",
             "type": "array",
             "items": {
               "type": "string"
             },
             "example": [
               "https://example.com/files/image.png"
-            ]
+            ],
+            "minItems": 1
           },
           "message": {
             "type": "string",
-            "description": "Message Body",
+            "description": "Message body",
             "example": "Hello from the contact."
           },
           "conversationId": {
             "type": "string",
-            "description": "Conversation Id",
+            "description": "Conversation Id. Either conversationId or contactId is required",
             "example": "ve9EPM428h8vShlRW1KT"
           },
           "contactId": {
             "type": "string",
-            "description": "Contact Id",
+            "description": "Contact Id. Either conversationId or contactId is required",
             "example": "ve9EPM428h8vShlRW1KT"
           },
           "conversationProviderId": {
             "type": "string",
-            "description": "Conversation Provider Id",
+            "description": "Required for `Custom` messages and for `Call` messages submitted by OAuth apps. The provider must exist and be connected to the conversation\u2019s location. OAuth apps must own the provider. Use a custom provider for `Custom` and a matching non-custom provider for other message types.",
             "example": "61d6d1f9cdac7612faf80753"
           },
           "html": {
             "type": "string",
-            "description": "HTML Body of Email",
+            "description": "HTML body of the email",
             "example": "<p>Hello from the contact.</p>"
           },
           "subject": {
             "type": "string",
-            "description": "Subject of the Email",
+            "description": "Subject of the email",
             "example": "Welcome email"
           },
           "emailFrom": {
             "type": "string",
-            "description": "Email address to send from. This field is associated with the contact record and cannot be dynamically changed.",
-            "example": "sender@company.com"
+            "description": "Sender email address of the inbound email.",
+            "example": "sender@example.com"
           },
           "emailTo": {
             "type": "string",
-            "description": "Recipient email address. This field is associated with the contact record and cannot be dynamically changed.",
+            "description": "Recipient email address. Required for Email messages and custom email providers. Omitting it returns HTTP 400.",
             "example": "recipient@example.com"
           },
           "emailCc": {
             "description": "List of email address to CC",
             "example": [
-              "john1@doe.com",
-              "john2@doe.com"
+              "cc1@example.com",
+              "cc2@example.com"
             ],
             "type": "array",
             "items": {
@@ -3867,8 +4309,8 @@
           "emailBcc": {
             "description": "List of email address to BCC",
             "example": [
-              "john1@doe.com",
-              "john2@doe.com"
+              "bcc1@example.com",
+              "bcc2@example.com"
             ],
             "type": "array",
             "items": {
@@ -3877,7 +4319,7 @@
           },
           "emailMessageId": {
             "type": "string",
-            "description": "Send the email message id for which this email should be threaded. This is for replying to a specific email",
+            "description": "Send the email message ID for which this email should be threaded. This is for replying to a specific email",
             "example": "rnGyqh2F6uBrIkfhFo9A"
           },
           "altId": {
@@ -3886,12 +4328,13 @@
             "example": "61d6d1f9cdac7612faf80753"
           },
           "direction": {
-            "type": "object",
+            "type": "string",
             "description": "Message direction, if required can be set manually, default is outbound",
             "default": "outbound",
-            "example": [
-              "outbound",
-              "inbound"
+            "example": "inbound",
+            "enum": [
+              "inbound",
+              "outbound"
             ]
           },
           "date": {
@@ -3901,7 +4344,7 @@
             "example": "2024-03-27T18:13:49.000Z"
           },
           "call": {
-            "description": "Phone call dialer and receiver information",
+            "description": "Call details. Required for OAuth apps submitting a `Call` message. Use the outbound message endpoint for outbound calls.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/CallDataDTO"
@@ -3915,10 +4358,7 @@
           }
         },
         "required": [
-          "type",
-          "conversationId",
-          "contactId",
-          "conversationProviderId"
+          "type"
         ]
       },
       "ProcessMessageResponseDto": {
@@ -3941,8 +4381,8 @@
           },
           "message": {
             "type": "string",
-            "description": "Result message returned after processing",
-            "example": "Message queued successfully."
+            "description": "Result message. Returned when processing failed",
+            "example": "Contact not found"
           },
           "contactId": {
             "type": "string",
@@ -3964,8 +4404,7 @@
         "required": [
           "success",
           "conversationId",
-          "messageId",
-          "message"
+          "messageId"
         ]
       },
       "ProcessOutboundMessageBodyDto": {
@@ -3980,18 +4419,24 @@
             ]
           },
           "attachments": {
-            "description": "Array of attachments",
+            "description": "If supplied, provide at least one attachment URL. Use HTTP or HTTPS URLs.",
             "type": "array",
             "items": {
               "type": "string"
             },
             "example": [
               "https://example.com/files/recording.mp3"
-            ]
+            ],
+            "minItems": 1
           },
           "conversationId": {
             "type": "string",
             "description": "Conversation Id",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "contactId": {
+            "type": "string",
+            "description": "Contact Id",
             "example": "ve9EPM428h8vShlRW1KT"
           },
           "conversationProviderId": {
@@ -4011,7 +4456,7 @@
             "example": "2024-03-27T18:13:49.000Z"
           },
           "call": {
-            "description": "Phone call dialer and receiver information",
+            "description": "Call details. Required for OAuth apps recording an outbound call.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/CallDataDTO"
@@ -4026,7 +4471,6 @@
         },
         "required": [
           "type",
-          "conversationId",
           "conversationProviderId"
         ]
       },
@@ -4041,6 +4485,16 @@
           "contactId": {
             "type": "string",
             "description": "Contact Id",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "workflowId": {
+            "type": "string",
+            "description": "Workflow Id",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "campaignId": {
+            "type": "string",
+            "description": "Campaign Id",
             "example": "ve9EPM428h8vShlRW1KT"
           },
           "locationId": {
@@ -4058,6 +4512,20 @@
               "https://example.com/files/invoice.pdf"
             ]
           },
+          "isSecureAttachment": {
+            "type": "string",
+            "default": "false",
+            "description": "Set to `true` to request secure storage for email attachments. Defaults to `false`. From 20 January 2027 all uploads use secure storage and this flag is ignored. In production, anyone with a secure attachment link can access it for one hour after upload. After that, use the slug from `/files/d/{slug}` to call [`GET /files/d/{slug}`](https://marketplace.gohighlevel.com/docs/ghl/files/get-file-by-slug) with a bearer token carrying the `files.readonly` scope. The Files API returns a short-lived signed download URL.",
+            "example": "false"
+          },
+          "fileAttachment": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            },
+            "description": "The file(s) to upload, as multipart file parts. Send either files or attachmentUrls. The location is taken from the contact or conversation when locationId is not given."
+          },
           "chatServiceSid": {
             "type": "string",
             "description": "Twilio chat service SID for group SMS uploads",
@@ -4067,14 +4535,13 @@
             "type": "string",
             "description": "Flag to indicate group SMS upload flow. When true, only 1 file upload is allowed per request.",
             "example": "true"
+          },
+          "messageId": {
+            "type": "string",
+            "description": "ID of the message associated with the uploaded attachment.",
+            "example": "ve9EPM428h8vShlRW1KT"
           }
-        },
-        "required": [
-          "conversationId",
-          "contactId",
-          "locationId",
-          "attachmentUrls"
-        ]
+        }
       },
       "UploadFilesResponseDto": {
         "type": "object",
@@ -4084,6 +4551,21 @@
             "description": "Map of uploaded file names to their accessible URLs",
             "example": {
               "invoice.pdf": "https://example.com/files/invoice.pdf"
+            }
+          },
+          "uploadedFileDetails": {
+            "description": "Per-file metadata for secure attachment uploads. Before 20 January 2027, set `isSecureAttachment` to `true` to request secure storage. Other uploads omit this field. From that date all uploads use secure storage.",
+            "example": [
+              {
+                "name": "report.pdf",
+                "url": "https://services.leadconnectorhq.com/files/d/k3Jq9XwP2vLm",
+                "assetId": "9f1c2a3b-7d4e-4a8b-9c1f-2e3d4a5b6c7d",
+                "size": 184320
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UploadedFileDetailDto"
             }
           },
           "twilioMediaSids": {
@@ -4143,29 +4625,18 @@
             "description": "Error Message",
             "example": "There was an error from the provider"
           }
-        },
-        "required": [
-          "code",
-          "type",
-          "message"
-        ]
+        }
       },
       "UpdateMessageStatusDto": {
         "type": "object",
         "properties": {
           "status": {
             "type": "string",
-            "description": "Message status",
-            "example": "read",
-            "enum": [
-              "delivered",
-              "failed",
-              "pending",
-              "read"
-            ]
+            "description": "Message or call status. Examples include `delivered`, `failed`, `pending`, `read`.",
+            "example": "read"
           },
           "error": {
-            "description": "Error object from the conversation provider",
+            "description": "Error details from the conversation provider. Required when `status` is `failed`. The object may include `code`, `type` and `message`.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ErrorDto"
@@ -4182,14 +4653,14 @@
             "example": "ve9EPM428h8vShlRW1KT"
           },
           "recipients": {
-            "description": "Email delivery status for additional email recipients.",
+            "description": "Email delivery status for additional email recipients. Applied only together with an `emailMessageId` that belongs to this message; otherwise ignored.",
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/UpdateMessageRecipientStatusDto"
             },
             "example": [
               {
-                "emailId": "john@doe.com",
+                "emailId": "recipient@example.com",
                 "status": "delivered"
               }
             ]
@@ -4197,24 +4668,24 @@
         },
         "required": [
           "status"
-        ]
-      },
-      "AddMessageAttachmentsDto": {
-        "type": "object",
-        "properties": {
-          "attachments": {
-            "description": "Array of attachment URLs to set on the message (replaces existing). Maximum 5 URLs.",
-            "example": [
-              "https://provider.com/recordings/call-123.mp3"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "error"
+            ]
+          },
+          {
+            "not": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "failed"
+                  ]
+                }
+              }
             }
           }
-        },
-        "required": [
-          "attachments"
         ]
       },
       "GetMessageTranscriptionResponseDto": {
@@ -4223,22 +4694,22 @@
           "mediaChannel": {
             "type": "number",
             "description": "Media channel describes the user interaction channel",
-            "example": "1"
+            "example": 1
           },
           "sentenceIndex": {
             "type": "number",
             "description": "Index of the sentence in the transcription",
-            "example": "1"
+            "example": 1
           },
           "startTime": {
             "type": "number",
             "description": "Start time of the sentence in milliseconds",
-            "example": "34"
+            "example": 34
           },
           "endTime": {
             "type": "number",
             "description": "End time of the sentence in milliseconds",
-            "example": "45"
+            "example": 45
           },
           "transcript": {
             "type": "string",
@@ -4248,7 +4719,7 @@
           "confidence": {
             "type": "number",
             "description": "Confidence of the transcription",
-            "example": "0.5"
+            "example": 0.5
           }
         },
         "required": [
@@ -4271,7 +4742,7 @@
           "isTyping": {
             "type": "string",
             "description": "Typing status",
-            "example": true
+            "example": "true"
           },
           "visitorId": {
             "type": "string",
@@ -4296,40 +4767,90 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "description": "Whether the live chat feedback was recorded successfully",
+            "description": "Whether the typing event was sent successfully.",
             "example": true
+          },
+          "message": {
+            "type": "string",
+            "description": "Confirmation that the typing event was sent."
           }
         },
         "required": [
-          "success"
+          "success",
+          "message"
+        ]
+      },
+      "AddMessageAttachmentsDto": {
+        "type": "object",
+        "properties": {
+          "attachments": {
+            "type": "array",
+            "description": "One to five attachment URLs. Replaces the existing attachments. Use HTTP or HTTPS URLs.",
+            "example": [
+              "https://provider.com/recordings/call-123.mp3"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "attachments"
+        ]
+      },
+      "AddMessageAttachmentsResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Whether the attachments were updated successfully",
+            "example": true
+          },
+          "messageId": {
+            "type": "string",
+            "description": "Message Id",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "attachments": {
+            "type": "array",
+            "description": "Updated attachment URLs",
+            "example": [
+              "https://provider.com/recordings/call-123.mp3"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "messageId",
+          "attachments"
         ]
       },
       "EmailEventsDto": {
         "type": "object",
-        "description": "Aggregate delivery event counters for the email message. Values are merged into existing stored counters (additive update, not replacement). A value of `0` is treated as a no-op and will not reset the stored counter. Only include fields you want to update. Provider-specific counters such as `permanent_fail`, `temporary_fail`, and `esp_isp_block` may be sent using those snake_case keys.",
-        "additionalProperties": {
-          "type": "integer",
-          "description": "Additional provider event counter (merged into stored values)."
-        },
         "properties": {
           "delivered": {
             "type": "integer",
-            "description": "Number of successful deliveries — the recipient mail server accepted the message. Automatically inferred (set to 1) when `opened`, `clicked`, `complained`, `unsubscribed`, or `replied` events are reported.",
+            "description": "Number of successful deliveries. An open implies delivery if no non-zero delivery count was supplied. A click, reply, unsubscribe or complaint sets this value to 1.",
             "example": 1
           },
           "opened": {
             "type": "integer",
-            "description": "Number of unique open events (typically tracked via a tracking pixel). Automatically inferred (set to 1) when `clicked`, `complained`, `unsubscribed`, or `replied` events are reported, provided open tracking is enabled on the email.",
+            "description": "Number of opens. When open tracking is enabled, a click, reply, unsubscribe or complaint sets this to 1 if no non-zero open count was supplied.",
             "example": 3
           },
           "clicked": {
             "type": "integer",
-            "description": "Number of link click events within the email body. Triggers automatic inference of both `opened` and `delivered`.",
+            "description": "Number of link clicks. A non-zero value sets `delivered` to 1 and infers `opened` when open tracking is enabled and no non-zero open count was supplied.",
             "example": 1
           },
           "replied": {
             "type": "integer",
-            "description": "Number of reply events. Triggers automatic inference of both `opened` (if open tracking is enabled) and `delivered`.",
+            "description": "Number of replies. A non-zero value sets `delivered` to 1 and infers `opened` when open tracking is enabled and no non-zero open count was supplied.",
             "example": 1
           },
           "failed": {
@@ -4339,7 +4860,7 @@
           },
           "accepted": {
             "type": "integer",
-            "description": "Number of messages accepted by the receiving mail server for delivery. Automatically inferred (set to 1) when `delivered`, `permanent_fail`, or `temporary_fail` events are reported.",
+            "description": "Number of messages accepted for delivery. Delivery or a permanent or temporary failure sets this to 1 if no non-zero acceptance count was supplied.",
             "example": 1
           },
           "rejected": {
@@ -4349,12 +4870,12 @@
           },
           "unsubscribed": {
             "type": "integer",
-            "description": "Number of unsubscribe events triggered by the recipient. Triggers automatic inference of `opened` and `delivered`.",
+            "description": "Number of unsubscribes. A non-zero value sets `delivered` to 1 and infers `opened` when open tracking is enabled and no non-zero open count was supplied.",
             "example": 0
           },
           "complained": {
             "type": "integer",
-            "description": "Number of spam complaint events (e.g., recipient marked the email as spam). Triggers automatic inference of `opened` and `delivered`.",
+            "description": "Number of spam complaints. A non-zero value sets `delivered` to 1 and infers `opened` when open tracking is enabled and no non-zero open count was supplied.",
             "example": 0
           },
           "stored": {
@@ -4366,16 +4887,15 @@
       },
       "UpdateRecipientMessageStatusDto": {
         "type": "object",
-        "description": "Delivery status for an individual recipient of a multi-recipient email. Each entry is keyed by the recipient's email address and tracks their specific delivery outcome independently from the aggregate event counters.",
         "properties": {
           "emailId": {
             "type": "string",
             "description": "The recipient's email address. This is used as the key to store and update the per-recipient status. Must match one of the original recipients of the email.",
-            "example": "john@doe.com"
+            "example": "recipient@example.com"
           },
           "status": {
             "type": "string",
-            "description": "The delivery status for this specific recipient. Common values for status updates: `delivered` (successfully delivered), `failed` (delivery failed — provide `failReason`), `opened` (recipient opened the email), `clicked` (recipient clicked a link).",
+            "description": "The delivery status for this specific recipient. Common values for status updates: `delivered` (successfully delivered), `failed` (delivery failed \u2014 provide `failReason`), `opened` (recipient opened the email), `clicked` (recipient clicked a link).",
             "enum": [
               "pending",
               "scheduled",
@@ -4403,13 +4923,9 @@
       },
       "UpdateEmailMessageStatusDto": {
         "type": "object",
-        "description": "Request body to update the delivery status of an email message. `status` is required. `events` and `recipients` are optional and may be included together with `status`.\n\n- Use `events` to report aggregate delivery metrics (delivered count, open count, etc.).\n- Use `recipients` to track per-recipient delivery outcomes for multi-recipient emails.\n- Use `status` to set the overall message status.\n\nMultiple calls are additive — event counters are merged, recipient statuses are upserted, and the message status is overwritten.",
-        "required": [
-          "status"
-        ],
         "properties": {
           "events": {
-            "description": "Aggregate delivery event counters. Counters are merged into existing values. The API automatically infers related events (e.g., reporting `clicked` will also set `opened` and `delivered` if not already present). See the endpoint description for the full inference rules.",
+            "description": "Non-zero event counters replace the corresponding stored values. Omitted counters are preserved unless inferred from another event. Sending zero does not reset a stored counter. Related delivery events may be inferred automatically.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/EmailEventsDto"
@@ -4422,20 +4938,20 @@
           },
           "recipients": {
             "type": "array",
-            "description": "Per-recipient delivery statuses. Each entry maps a recipient email address to a delivery status. Entries are upserted — if a recipient already has a status, it will be overwritten with the new value.",
+            "description": "Per-recipient delivery statuses. Each entry maps a recipient email address to a delivery status. Entries are upserted \u2014 if a recipient already has a status, it will be overwritten with the new value.",
             "items": {
               "$ref": "#/components/schemas/UpdateRecipientMessageStatusDto"
             },
             "example": [
               {
-                "emailId": "john@example.com",
+                "emailId": "recipient@example.com",
                 "status": "delivered"
               }
             ]
           },
           "status": {
             "type": "string",
-            "description": "The overall status of the email message. Required on every request. For emails with multiple recipients, consider using the `recipients` array for granular tracking and this field for the aggregate status.",
+            "description": "Optional overall delivery status of the email. For individual recipient statuses, use `recipients`.",
             "enum": [
               "pending",
               "scheduled",
@@ -4454,7 +4970,6 @@
       },
       "UpdateEmailMessageStatusResponseDto": {
         "type": "object",
-        "description": "Response returned after successfully updating the email message status.",
         "properties": {
           "success": {
             "type": "boolean",
@@ -4472,169 +4987,501 @@
           "message"
         ]
       },
-      "SendReviewReplyDto": {
+      "WhatsAppAttachment": {
         "type": "object",
         "properties": {
-          "conversationId": {
+          "type": {
             "type": "string",
-            "description": "Conversation ID (must have reviewId)",
-            "example": "conv123"
+            "enum": [
+              "image",
+              "video",
+              "audio",
+              "document"
+            ],
+            "description": "Kind of media being sent.",
+            "example": "image"
           },
-          "locationId": {
+          "url": {
             "type": "string",
-            "description": "Location ID",
-            "example": "loc123"
+            "description": "Publicly reachable URL of the file. Upload via POST /conversations/messages/upload and use the returned URL.",
+            "example": "https://static-assets.internal.usercontent.site/conversations-assets/location/<locationId>/conversations/contact/<contactId>/<uuid>.png"
           },
-          "message": {
+          "name": {
             "type": "string",
-            "description": "Review reply message text",
-            "example": "Thank you for your review!"
+            "description": "File name shown to the recipient.",
+            "example": "sample.png"
           }
         },
         "required": [
-          "conversationId",
-          "locationId",
+          "name",
+          "type",
+          "url"
+        ]
+      },
+      "WhatsappPayloadDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "media"
+            ],
+            "description": "Send `media` to deliver an image, video, audio or document. Omit the `whatsapp` object entirely for a text-only message.",
+            "example": "media"
+          },
+          "media": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WhatsAppAttachment"
+              }
+            ],
+            "description": "Media to send. Required when `type` is `media`."
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "ConversationScoreSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Score profile Id",
+            "example": "ABCHkzuJQ8ZMd4Te84GK"
+          },
+          "score": {
+            "type": "number",
+            "description": "Score of the contact on that profile",
+            "example": 42
+          }
+        },
+        "required": [
+          "id",
+          "score"
+        ]
+      },
+      "GetEmailMessageEnvelopeDto": {
+        "type": "object",
+        "properties": {
+          "emailMessage": {
+            "description": "The email message",
+            "example": {
+              "id": "ve9EPM428h8vShlRW1KT",
+              "altId": "ve9EPM428h8vShlRW1KT",
+              "threadId": "ve9EPM428h8vShlRW1KT",
+              "locationId": "ve9EPM428h8vShlRW1KT",
+              "contactId": "ve9EPM428h8vShlRW1KT",
+              "conversationId": "ve9EPM428h8vShlRW1KT"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GetEmailMessageResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "emailMessage"
+        ]
+      },
+      "MessageMetaCall": {
+        "type": "object",
+        "properties": {
+          "duration": {
+            "type": "number",
+            "description": "Call duration in seconds",
+            "example": 120
+          },
+          "status": {
+            "type": "string",
+            "description": "Call status - can be pending, completed, answered, busy, no-answer, failed, canceled, or voicemail",
+            "example": "completed",
+            "enum": [
+              "pending",
+              "initiated",
+              "ringing",
+              "in-progress",
+              "completed",
+              "answered",
+              "busy",
+              "no-answer",
+              "failed",
+              "canceled",
+              "voicemail"
+            ]
+          }
+        }
+      },
+      "MessageMetaEmail": {
+        "type": "object",
+        "properties": {
+          "messageIds": {
+            "description": "Ids of all email messages under the message thread. Read each one with GET /conversations/messages/email/:id",
+            "example": [
+              "ve9EPM428kjkvShlRW1KT",
+              "ve9EPs1028kjkvShlRW1KT"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "type": "string",
+            "description": "Subject of the email",
+            "example": "Order confirmed"
+          },
+          "from": {
+            "type": "string",
+            "description": "Sender of the email",
+            "example": "support@example.com"
+          },
+          "to": {
+            "description": "Recipients of the email",
+            "example": [
+              "john@example.com"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cc": {
+            "description": "Cc recipients of the email",
+            "example": [
+              "jane@example.com"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bcc": {
+            "description": "Bcc recipients of the email",
+            "example": [
+              "audit@example.com"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "direction": {
+            "type": "string",
+            "description": "Direction of the email",
+            "example": "outbound",
+            "enum": [
+              "inbound",
+              "outbound"
+            ]
+          }
+        }
+      },
+      "MessageMetaSocial": {
+        "type": "object",
+        "properties": {
+          "postUrl": {
+            "type": "string",
+            "description": "URL of the post the message relates to",
+            "example": "https://www.facebook.com/1234/posts/5678"
+          },
+          "pageId": {
+            "type": "string",
+            "description": "Id of the page the message was sent to or from",
+            "example": "104857362514"
+          },
+          "pageName": {
+            "type": "string",
+            "description": "Name of the page the message was sent to or from",
+            "example": "Acme Dental"
+          }
+        }
+      },
+      "MessageMetaMarketplace": {
+        "type": "object",
+        "properties": {
+          "appId": {
+            "type": "string",
+            "description": "Id of the marketplace app that sent the message",
+            "example": "66a0cc8cf14b19d85ace7s35"
+          },
+          "appName": {
+            "type": "string",
+            "description": "Name of the marketplace app that sent the message",
+            "example": "Acme Dialer"
+          }
+        }
+      },
+      "GetMessageByIdEnvelopeDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "description": "The message",
+            "example": {
+              "id": "ve9EPM428h8vShlRW1KT",
+              "type": 1,
+              "messageType": "TYPE_SMS",
+              "locationId": "ve9EPM428h8vShlRW1KT",
+              "contactId": "ve9EPM428h8vShlRW1KT",
+              "conversationId": "ve9EPM428h8vShlRW1KT"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GetMessageResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
           "message"
         ]
       },
-      "InitiateFileUploadDto": {
+      "ForwardConfigDto": {
         "type": "object",
         "properties": {
-          "locationId": {
-            "type": "string",
-            "description": "Location ID",
-            "example": "ve9EPM428h8vShlRW1KT"
+          "isForwarded": {
+            "type": "boolean",
+            "description": "Specify if this is a forwarded email",
+            "example": true
           },
-          "conversationId": {
-            "type": "string",
-            "description": "Conversation ID",
-            "example": "ve9EPM428h8vShlRW1KT"
+          "forwardWholeThread": {
+            "type": "boolean",
+            "description": "Specify if forwarding the whole thread or just a single email",
+            "example": false
           },
-          "filename": {
+          "messageId": {
             "type": "string",
-            "description": "Original filename with extension",
-            "example": "video.mp4"
+            "description": "Message ID of the email thread being forwarded (source) - REQUIRED for forwarding",
+            "example": "t22c6DQcTDf3MjRhwf77"
           },
-          "contentType": {
+          "emailMessageId": {
             "type": "string",
-            "description": "MIME type of the file",
-            "example": "video/mp4"
+            "description": "Email Message ID of the specific email being forwarded (source) - Required for single email forward, ignored for thread forward",
+            "example": "rnGyqh2F6uBrIkfhFo9A"
           },
-          "fileSize": {
-            "type": "number",
-            "description": "File size in bytes (optional, for pre-validation)",
-            "example": 52428800
-          },
-          "channel": {
+          "sourceContactId": {
             "type": "string",
-            "description": "Channel type for size limits (WHATSAPP for 100MB limit, others for 5MB)",
-            "example": "WHATSAPP"
+            "description": "Contact ID where the forwarded email originated from (source) - Auto-populated if not provided",
+            "example": "ABC12h2F6uBrIkfXYazb"
+          },
+          "sourceConversationId": {
+            "type": "string",
+            "description": "Conversation ID where the forwarded email originated from (source) - Auto-populated if not provided",
+            "example": "XYZ12h2F6uBrIkfXYacd"
+          },
+          "toEmail": {
+            "type": "string",
+            "description": "Email address to forward to (destination)",
+            "example": "forward@example.com"
+          },
+          "recipientContactId": {
+            "type": "string",
+            "description": "Contact ID of recipient when forwarding (destination)",
+            "example": "DEF56h2F6uBrIkfXYacd"
+          },
+          "recipientConversationId": {
+            "type": "string",
+            "description": "Conversation ID of recipient when forwarding (destination)",
+            "example": "GHI78h2F6uBrIkfXYefg"
           }
         },
         "required": [
-          "locationId",
-          "conversationId",
-          "filename",
-          "contentType",
-          "channel"
+          "isForwarded"
         ]
       },
-      "InitiateFileUploadResponseDto": {
+      "ForwardResponseDto": {
         "type": "object",
         "properties": {
-          "uploadUrl": {
-            "type": "string",
-            "description": "Signed URL for direct upload to GCS. Use PUT request with file content.",
-            "example": "https://storage.googleapis.com/bucket/path?X-Goog-Algorithm=..."
+          "forwardWholeThread": {
+            "type": "boolean",
+            "description": "Whether the entire thread was forwarded",
+            "example": false
           },
-          "uploadId": {
+          "messageId": {
             "type": "string",
-            "description": "Unique upload ID for tracking and completing the upload",
-            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+            "description": "Message ID of the forwarded message (source)",
+            "example": "t22c6DQcTDf3MjRhwf77"
           },
-          "filePath": {
+          "emailMessageId": {
             "type": "string",
-            "description": "File path in GCS bucket (needed for confirmation endpoint)",
-            "example": "location/loc123/conversations/conv456/uuid.mp4"
+            "description": "Email Message ID of the forwarded email (source)",
+            "example": "rnGyqh2F6uBrIkfhFo9A"
           },
-          "expiresAt": {
+          "sourceContactId": {
+            "type": "string",
+            "description": "Contact ID where the forwarded email originated from (source)",
+            "example": "ABC12h2F6uBrIkfXYazb"
+          },
+          "sourceConversationId": {
+            "type": "string",
+            "description": "Conversation ID where the forwarded email originated from (source)",
+            "example": "XYZ12h2F6uBrIkfXYacd"
+          },
+          "forwardToEmail": {
+            "type": "string",
+            "description": "Email address the message was forwarded to (destination)",
+            "example": "recipient@example.com"
+          },
+          "recipientContactId": {
+            "type": "string",
+            "description": "Contact ID of the recipient of the forwarded email (destination)",
+            "example": "DEF56h2F6uBrIkfXYacd"
+          },
+          "recipientConversationId": {
+            "type": "string",
+            "description": "Conversation ID of the recipient of the forwarded email (destination)",
+            "example": "GHI78h2F6uBrIkfXYefg"
+          }
+        }
+      },
+      "UploadedFileDetailDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Original filename of the uploaded file",
+            "example": "report.pdf"
+          },
+          "url": {
+            "type": "string",
+            "description": "Public URL to access the uploaded file",
+            "example": "https://services.leadconnectorhq.com/files/d/k3Jq9XwP2vLm"
+          },
+          "assetId": {
+            "type": "string",
+            "description": "Asset identifier \u2014 stable reference to the underlying asset",
+            "example": "9f1c2a3b-7d4e-4a8b-9c1f-2e3d4a5b6c7d"
+          },
+          "size": {
             "type": "number",
-            "description": "URL expiration timestamp (Unix milliseconds)",
-            "example": 1701619200000
-          },
-          "maxFileSize": {
-            "type": "number",
-            "description": "Maximum allowed file size in bytes",
-            "example": 104857600
+            "description": "File size in bytes",
+            "example": 184320
           }
         },
         "required": [
-          "uploadUrl",
-          "uploadId",
-          "filePath",
-          "expiresAt",
-          "maxFileSize"
+          "name",
+          "url",
+          "assetId"
         ]
       },
-      "CompleteFileUploadDto": {
+      "CancelScheduledEmailResponseDto": {
         "type": "object",
         "properties": {
-          "uploadId": {
-            "type": "string",
-            "description": "Upload ID from request response",
-            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          "status": {
+            "type": "number",
+            "description": "Always 200 when the email was cancelled",
+            "example": 200
           },
-          "filePath": {
+          "message": {
             "type": "string",
-            "description": "File path from request response",
-            "example": "location/loc123/conversations/conv456/uuid.mp4"
-          },
-          "locationId": {
-            "type": "string",
-            "description": "Location ID",
-            "example": "ve9EPM428h8vShlRW1KT"
-          },
-          "conversationId": {
-            "type": "string",
-            "description": "Conversation ID",
-            "example": "ve9EPM428h8vShlRW1KT"
-          },
-          "filename": {
-            "type": "string",
-            "description": "Original filename (for response mapping)",
-            "example": "video.mp4"
+            "description": "Result of the request",
+            "example": "Cancelled the scheduled email successfully!"
           }
         },
         "required": [
-          "uploadId",
-          "filePath",
-          "locationId",
-          "conversationId",
-          "filename"
+          "status",
+          "message"
         ]
       },
-      "CompleteFileUploadResponseDto": {
+      "UpdateMessageStatusResponseDto": {
         "type": "object",
         "properties": {
-          "uploadedFiles": {
-            "type": "object",
-            "description": "Map of filename to public URL",
-            "example": {
-              "video.mp4": "https://your-domain.com/conversations-assets/location/.../video.mp4"
-            }
-          },
-          "metadata": {
-            "type": "object",
-            "description": "File metadata",
-            "example": {
-              "size": 52428800,
-              "contentType": "video/mp4"
-            }
+          "success": {
+            "type": "boolean",
+            "description": "true when the status was updated. A failed update also returns HTTP 200, with `success: false`.",
+            "example": true
           }
         },
         "required": [
-          "uploadedFiles",
-          "metadata"
+          "success"
+        ]
+      },
+      "UpdateMessageRecipientStatusDto": {
+        "type": "object",
+        "properties": {
+          "emailId": {
+            "type": "string",
+            "description": "Email address of the recipient",
+            "example": "recipient@example.com"
+          },
+          "status": {
+            "type": "string",
+            "description": "Delivery status of the email for this recipient",
+            "example": "delivered",
+            "enum": [
+              "connected",
+              "delivered",
+              "failed",
+              "opened",
+              "pending",
+              "read",
+              "scheduled",
+              "sent",
+              "undelivered",
+              "clicked",
+              "opt_out",
+              "queued",
+              "submitted",
+              "initiated",
+              "ringing",
+              "in-progress",
+              "ai-review-pending"
+            ]
+          },
+          "failReason": {
+            "type": "string",
+            "description": "Reason the email could not be delivered to this recipient. Stored only when `status` is `failed`.",
+            "example": "Failed to deliver the email to the recipient."
+          }
+        },
+        "required": [
+          "emailId",
+          "status"
+        ]
+      },
+      "ConversationUnprocessableEntityDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "example": 422
+          },
+          "message": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "error": {
+            "type": "string",
+            "example": "Unprocessable Entity"
+          }
+        }
+      },
+      "UpdateEmailMessageStatusFailureDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "description": "Error status returned in the response body.",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "description": "Reason the update failed."
+          }
+        },
+        "required": [
+          "status",
+          "message"
         ]
       }
     }
@@ -4644,7 +5491,6 @@
     "tags": [
       "Conversations",
       "Search",
-      "Preference Management",
       "Email",
       "Messages",
       "Providers"

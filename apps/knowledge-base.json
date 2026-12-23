@@ -5,18 +5,8 @@
       "get": {
         "operationId": "list",
         "summary": "Get all FAQs by knowledge base with pagination support",
-        "description": "Retrieves FAQs for a knowledge base. Supports pagination using limit and lastFaqId parameters.",
+        "description": "Retrieves Q&A entries for a knowledge base, with cursor or offset pagination and optional question search.\nWHEN TO USE: use this when you need to list existing FAQs; use create to add one; use update or delete to change or remove a single FAQ.\nRETURNS: the FAQ list, total count, lastFaqId for the next page, and whether more results exist.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "Version",
             "in": "header",
@@ -25,9 +15,11 @@
             "schema": {
               "type": "string",
               "enum": [
-                "2021-04-15"
-              ]
-            }
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
           },
           {
             "name": "knowledgeBaseId",
@@ -69,6 +61,27 @@
               "example": "3rzeElC1FOVY91veVBkp",
               "type": "string"
             }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Number of FAQs to skip (offset-based pagination)",
+            "schema": {
+              "default": 0,
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search query to filter FAQs by question (case-insensitive contains match)",
+            "schema": {
+              "example": "pricing",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -87,7 +100,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -97,7 +110,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -107,7 +120,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnprocessableDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -128,24 +141,17 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
           }
         ]
       },
       "post": {
         "operationId": "create",
         "summary": "Create a new FAQ inside knowledge base",
+        "description": "Creates a new question-and-answer entry in a knowledge base.\nWHEN TO USE: use this when you need to add a brand-new FAQ; use update to change an existing one; use list to see current FAQs.\nRETURNS: success and the created FAQ, including its server-assigned id.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "Version",
             "in": "header",
@@ -154,9 +160,11 @@
             "schema": {
               "type": "string",
               "enum": [
-                "2021-04-15"
-              ]
-            }
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
           }
         ],
         "requestBody": {
@@ -185,7 +193,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -195,7 +203,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -205,7 +213,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnprocessableDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -226,7 +234,9 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
           }
         ]
       }
@@ -235,17 +245,8 @@
       "put": {
         "operationId": "update",
         "summary": "Update an existing knowledge base FAQ",
+        "description": "Updates the question and/or answer of an existing FAQ.\nWHEN TO USE: use this when you need to change wording on a FAQ you already have; use create to add a new FAQ; use delete to remove one.\nRETURNS: whether the update succeeded.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "Version",
             "in": "header",
@@ -254,9 +255,11 @@
             "schema": {
               "type": "string",
               "enum": [
-                "2021-04-15"
-              ]
-            }
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
           },
           {
             "name": "id",
@@ -295,7 +298,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -305,7 +308,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -315,7 +318,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnprocessableDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -336,24 +339,17 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
           }
         ]
       },
       "delete": {
         "operationId": "delete",
         "summary": "Delete an existing knowledge base FAQ",
+        "description": "Permanently deletes one FAQ from a knowledge base.\nWHEN TO USE: use this when a canned answer is outdated; use update to revise it instead; use list to find the FAQ id.\nRETURNS: whether the delete succeeded.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "Version",
             "in": "header",
@@ -362,9 +358,11 @@
             "schema": {
               "type": "string",
               "enum": [
-                "2021-04-15"
-              ]
-            }
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
           },
           {
             "name": "id",
@@ -393,7 +391,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -403,7 +401,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -413,7 +411,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnprocessableDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -434,26 +432,19 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
           }
         ]
       }
     },
-    "/knowledge-bases/crawler": {
-      "get": {
-        "operationId": "getAllWebsiteUrlsDataByKnowledgeBase",
-        "summary": "Get all trained page links by knowledge base",
+    "/knowledge-bases/crawler/sitemap-preview": {
+      "post": {
+        "operationId": "getSitemapPreview",
+        "summary": "Preview Sitemap URLs",
+        "description": "Returns a paginated, searchable list of sitemap URLs without starting a crawl.\nWHEN TO USE: use this when you need to preview sitemap URLs before a crawl; use discoverWebsite to start discovery; use trainDiscoveredUrls after pages are found.\nRETURNS: a paginated list of sitemap URLs.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "Version",
             "in": "header",
@@ -462,9 +453,199 @@
             "schema": {
               "type": "string",
               "enum": [
-                "2021-04-15"
-              ]
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SitemapPreviewRequestDTO"
+              }
             }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sitemap preview fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapPreviewResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Web Crawler"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/knowledge-bases/crawler": {
+      "post": {
+        "operationId": "discoverWebsite",
+        "summary": "Start crawling and discover pages for training",
+        "description": "Starts a website crawl that discovers pages for later AI training.\nWHEN TO USE: use this when you need to scan a site before training; use trainDiscoveredUrls to ingest selected pages; use getCrawlingStatusForLatestOperation to poll progress.\nRETURNS: the discovery operation id, current status, and the URL being crawled.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscoverWebsiteRequestDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Crawling and discovery started successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoverWebsiteResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Web Crawler"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      },
+      "get": {
+        "operationId": "getAllWebsiteUrlsDataByKnowledgeBase",
+        "summary": "Get all trained page links by knowledge base",
+        "description": "Lists discovered and trained website pages for a knowledge base, with pagination and optional URL filter.\nWHEN TO USE: use this when you need to inspect crawled pages; use discoverWebsite to find new pages; use deleteTrainedUrlsForKnowledgeBase to remove pages the AI should stop using.\nRETURNS: a paginated list of crawled URLs with status, title, and identifiers.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
           },
           {
             "name": "knowledgeBaseId",
@@ -533,7 +714,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -543,7 +724,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -553,7 +734,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnprocessableDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -574,122 +755,17 @@
         ],
         "security": [
           {
-            "Location-Access": []
-          }
-        ]
-      },
-      "post": {
-        "operationId": "discoverWebsite",
-        "summary": "Start crawling and discover pages for training",
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "2021-04-15"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DiscoverWebsiteRequestDTO"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Crawling and discovery started successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DiscoverWebsiteResponseDTO"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnprocessableDTO"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Web Crawler"
-        ],
-        "security": [
-          {
-            "Location-Access": []
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
           }
         ]
       },
       "delete": {
         "operationId": "deleteTrainedUrlsForKnowledgeBase",
         "summary": "Delete trained pages",
+        "description": "Removes trained website pages from a knowledge base so the AI no longer references them.\nWHEN TO USE: use this when you need to drop specific or all trained URLs; use trainDiscoveredUrls to add pages; use getAllWebsiteUrlsDataByKnowledgeBase to list what is trained.\nRETURNS: whether the delete succeeded.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "Version",
             "in": "header",
@@ -698,9 +774,11 @@
             "schema": {
               "type": "string",
               "enum": [
-                "2021-04-15"
-              ]
-            }
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
           }
         ],
         "requestBody": {
@@ -708,7 +786,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DeleteWebsiteUrlRequestDTO"
+                "$ref": "#/components/schemas/BulkDeleteUrlsRequestBodyDTO"
               }
             }
           }
@@ -729,7 +807,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -739,7 +817,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -749,7 +827,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnprocessableDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -770,7 +848,9 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
           }
         ]
       }
@@ -779,17 +859,8 @@
       "get": {
         "operationId": "getCrawlingStatusForLatestOperation",
         "summary": "Get crawling status for the latest operation",
+        "description": "Fetches crawl/train progress for a specific operation, or the latest operation when operationId is omitted.\nWHEN TO USE: use this when you need to poll a discoverWebsite or trainDiscoveredUrls run; do not use it to start a crawl or train pages.\nRETURNS: aggregated counts by status plus detailed operation information.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "Version",
             "in": "header",
@@ -798,9 +869,11 @@
             "schema": {
               "type": "string",
               "enum": [
-                "2021-04-15"
-              ]
-            }
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
           },
           {
             "name": "locationId",
@@ -814,11 +887,11 @@
           },
           {
             "name": "operationId",
-            "required": true,
+            "required": false,
             "in": "query",
-            "description": "operation id as string",
+            "description": "operation id as string (optional - gets latest if not provided)",
             "schema": {
-              "example": 1,
+              "example": "688b640bcb02d498102a13f0",
               "type": "string"
             }
           },
@@ -828,7 +901,7 @@
             "in": "query",
             "description": "knowledge base id",
             "schema": {
-              "example": "jjkkxftgvbhjmn,",
+              "example": "RXzAdYGknD2phAoln3Jl",
               "type": "string"
             }
           }
@@ -849,7 +922,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -859,7 +932,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -869,7 +942,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnprocessableDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -890,7 +963,9 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
           }
         ]
       }
@@ -899,17 +974,8 @@
       "post": {
         "operationId": "trainDiscoveredUrls",
         "summary": "Train discovered website pages and ingest into the knowledge base",
+        "description": "Queues selected discovered pages so the AI ingests their content into the knowledge base.\nWHEN TO USE: use this when discoverWebsite has already found pages; use discoverWebsite to crawl first; use deleteTrainedUrlsForKnowledgeBase to untrain pages.\nRETURNS: whether training was queued, a status message, and the URL ids that were accepted.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "Version",
             "in": "header",
@@ -918,9 +984,11 @@
             "schema": {
               "type": "string",
               "enum": [
-                "2021-04-15"
-              ]
-            }
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
           }
         ],
         "requestBody": {
@@ -928,7 +996,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TrainDiscoveredUrlsDTO"
+                "$ref": "#/components/schemas/TrainSelectedUrlsPublicDTO"
               }
             }
           }
@@ -949,7 +1017,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -959,7 +1027,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -969,7 +1037,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnprocessableDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
                 }
               }
             }
@@ -990,26 +1058,19 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
           }
         ]
       }
     },
-    "/knowledge-bases/{knowledgeBaseId}": {
+    "/knowledge-bases/files": {
       "get": {
-        "operationId": "getKnowledgeBaseById",
-        "summary": "Get knowledge base by ID",
+        "operationId": "getFilesByKnowledgeBasePublic",
+        "summary": "Get all files by knowledge base",
+        "description": "Lists files uploaded to a knowledge base, with optional pagination and name search.\nWHEN TO USE: use this when you need to see uploaded documents; use uploadFile to add a file; use getFileById for one file; use deleteFile to remove one.\nRETURNS: the file list for the knowledge base.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "Version",
             "in": "header",
@@ -1018,15 +1079,460 @@
             "schema": {
               "type": "string",
               "enum": [
-                "2021-04-15"
-              ]
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "query",
+            "description": "knowledge base id",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
             }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of files to return",
+            "schema": {
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "lastFileId",
+            "required": false,
+            "in": "query",
+            "description": "Last file id, used for pagination",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Zero-based offset for search-mode pagination. Ignored when lastFileId is provided.",
+            "schema": {
+              "default": 0,
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Case-insensitive substring to match against the file name.",
+            "schema": {
+              "example": "invoice",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of files by knowledge base",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAllFilesResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Files"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "operationId": "uploadFile",
+        "summary": "Uploads a file to knowledge base (max file size: 10MB)",
+        "description": "Uploads a PDF, DOC, or DOCX file (max 10MB) into a knowledge base for training.\nWHEN TO USE: use this when you need to add a document source; use getFilesByKnowledgeBasePublic to list uploads; use deleteFile to remove a file. Do not use this for website pages \u2014 use discoverWebsite / trainDiscoveredUrls.\nRETURNS: success and the uploaded file url, fileId, and folder path.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "File upload with metadata",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "File to upload (max size: 10MB). Supported formats: PDF, DOC, DOCX"
+                  },
+                  "locationId": {
+                    "type": "string",
+                    "description": "location id",
+                    "example": "ocQHyuzHvysMo5N5VsXc"
+                  },
+                  "knowledgeBaseId": {
+                    "type": "string",
+                    "description": "knowledge base id",
+                    "example": "ocQHyuzHvysMo5N5VsXc"
+                  }
+                },
+                "required": [
+                  "file",
+                  "knowledgeBaseId"
+                ],
+                "$ref": "#/components/schemas/KnowledgeBaseFileUploadRequestDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Uploads a file to knowledge base",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateFileResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Files"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/knowledge-bases/files/{fileId}": {
+      "get": {
+        "operationId": "getFileById",
+        "summary": "Get file by id",
+        "description": "Retrieves one uploaded file by id for the authenticated location.\nWHEN TO USE: use this when you need to inspect a single file; use getFilesByKnowledgeBasePublic to list files; use deleteFile to remove it.\nRETURNS: uploaded file details for that file id.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
+          },
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "description": "File ID to retrieve",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns uploaded file details by file id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetFileByIdResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Files"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteFile",
+        "summary": "Delete a file from knowledge base",
+        "description": "Deletes one uploaded file from the authenticated location so the AI no longer uses it.\nWHEN TO USE: use this when you need to remove a document; use getFilesByKnowledgeBasePublic to find the file id; use deleteTrainedUrlsForKnowledgeBase for crawled pages instead.\nRETURNS: whether the delete succeeded.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
+          },
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "description": "File ID to delete",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deletes a file from knowledge base",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteFileResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Files"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/knowledge-bases/{knowledgeBaseId}": {
+      "get": {
+        "operationId": "getKnowledgeBaseById",
+        "summary": "Get knowledge base by ID",
+        "description": "Retrieves one knowledge base by id, including name, metadata, and timestamps.\nWHEN TO USE: use this when you need to inspect a single knowledge base; use listAllKnowledgeBasesPaginated to browse; use updateKnowledgeBase to rename it.\nRETURNS: success and the knowledge base record.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
           },
           {
             "name": "knowledgeBaseId",
             "required": true,
             "in": "path",
+            "description": "The unique identifier of the knowledge base",
             "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
               "type": "string"
             }
           }
@@ -1047,7 +1553,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -1057,7 +1563,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -1068,24 +1574,17 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
           }
         ]
       },
       "delete": {
         "operationId": "deleteKnowledgeBase",
         "summary": "Delete a knowledge base",
+        "description": "Permanently deletes a knowledge base and its associated trained content.\nWHEN TO USE: use this when the whole knowledge source is no longer needed; use deleteTrainedUrlsForKnowledgeBase or delete (FAQ) to remove only some content.\nRETURNS: whether the delete succeeded.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "Version",
             "in": "header",
@@ -1094,15 +1593,19 @@
             "schema": {
               "type": "string",
               "enum": [
-                "2021-04-15"
-              ]
-            }
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
           },
           {
             "name": "knowledgeBaseId",
             "required": true,
             "in": "path",
+            "description": "The unique identifier of the knowledge base to delete",
             "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
               "type": "string"
             }
           }
@@ -1123,7 +1626,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -1133,7 +1636,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -1144,7 +1647,9 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
           }
         ]
       }
@@ -1153,17 +1658,8 @@
       "put": {
         "operationId": "updateKnowledgeBase",
         "summary": "Update a knowledge base",
+        "description": "Updates the name and/or description of an existing knowledge base.\nWHEN TO USE: use this when you need to rename or re-describe a knowledge base; use createKnowledgeBase to add one; use deleteKnowledgeBase to remove one.\nRETURNS: whether the update succeeded.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "Version",
             "in": "header",
@@ -1172,15 +1668,19 @@
             "schema": {
               "type": "string",
               "enum": [
-                "2021-04-15"
-              ]
-            }
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
           },
           {
             "name": "id",
             "required": true,
             "in": "path",
+            "description": "The unique identifier of the knowledge base to update",
             "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
               "type": "string"
             }
           }
@@ -1211,7 +1711,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -1221,7 +1721,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -1232,7 +1732,9 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
           }
         ]
       }
@@ -1241,17 +1743,8 @@
       "get": {
         "operationId": "listAllKnowledgeBasesPaginated",
         "summary": "Get all knowledge bases for a location by location Id (paginated)",
+        "description": "Lists knowledge bases for a sub-account (location), with optional name search and cursor pagination.\nWHEN TO USE: use this when you need to see which knowledge bases exist; use getKnowledgeBaseById for one; use createKnowledgeBase to add one.\nRETURNS: a page of knowledge bases, activeCount, hasMore, and lastKnowledgeBaseId for the next page.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "Version",
             "in": "header",
@@ -1260,15 +1753,19 @@
             "schema": {
               "type": "string",
               "enum": [
-                "2021-04-15"
-              ]
-            }
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
           },
           {
             "name": "locationId",
             "required": true,
             "in": "query",
+            "description": "The location ID to retrieve knowledge bases for",
             "schema": {
+              "example": "qIyivCmsuEOSnyoFYEej",
               "type": "string"
             }
           },
@@ -1278,6 +1775,7 @@
             "in": "query",
             "description": "search query for knowledge base name",
             "schema": {
+              "example": "bot training",
               "type": "string"
             }
           },
@@ -1319,7 +1817,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -1329,7 +1827,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -1340,24 +1838,17 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
           }
         ]
       },
       "post": {
         "operationId": "createKnowledgeBase",
         "summary": "Create a new knowledge base (max 15 knowledge bases per location)",
+        "description": "Creates a new knowledge base for a location (maximum 15 per location).\nWHEN TO USE: use this when you need to add a brand-new knowledge source; use updateKnowledgeBase to rename one; use create (FAQs) or trainDiscoveredUrls to add content.\nRETURNS: success and the created knowledge base, including its server-assigned id.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "Version",
             "in": "header",
@@ -1366,9 +1857,11 @@
             "schema": {
               "type": "string",
               "enum": [
-                "2021-04-15"
-              ]
-            }
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            },
+            "example": "2021-07-28"
           }
         ],
         "requestBody": {
@@ -1397,7 +1890,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -1407,7 +1900,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -1418,7 +1911,9 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
           }
         ]
       }
@@ -1441,6 +1936,10 @@
     },
     {
       "name": "Faqs",
+      "description": "Documentation for Knowledge Base API"
+    },
+    {
+      "name": "Files",
       "description": "Documentation for Knowledge Base API"
     }
   ],
@@ -1467,6 +1966,14 @@
         "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
         "type": "http"
       },
+      "Location-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account.",
+        "type": "http"
+      },
       "Agency-Access": {
         "scheme": "bearer",
         "bearerFormat": "JWT",
@@ -1474,70 +1981,28 @@
         "in": "header",
         "description": "Use the Access Token generated with user type as Agency (OR) Private Integration Token of Agency.",
         "type": "http"
+      },
+      "Agency-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Agency.",
+        "type": "http"
       }
     },
     "schemas": {
-      "BadRequestDTO": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "example": 400
-          },
-          "message": {
-            "type": "string",
-            "example": "Bad Request"
-          }
-        }
-      },
-      "UnauthorizedDTO": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "example": 401
-          },
-          "message": {
-            "type": "string",
-            "example": "Invalid token: access token is invalid"
-          },
-          "error": {
-            "type": "string",
-            "example": "Unauthorized"
-          }
-        }
-      },
-      "UnprocessableDTO": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "example": 422
-          },
-          "message": {
-            "example": [
-              "Unprocessable Entity"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "error": {
-            "type": "string",
-            "example": "Unprocessable Entity"
-          }
-        }
-      },
       "InternalServerErrorDTO": {
         "type": "object",
         "properties": {
           "statusCode": {
             "type": "number",
+            "description": "HTTP status code",
             "example": 500
           },
           "message": {
             "type": "string",
+            "description": "Error message",
             "example": "Internal Server Error"
           }
         }
@@ -1619,6 +2084,19 @@
           },
           "faqs": {
             "description": "Array of FAQ objects",
+            "example": [
+              {
+                "id": "3rzeElC1FOVY91veVBkp",
+                "question": "What is the capital of France?",
+                "answer": "The capital of France is Paris.",
+                "knowledgeBaseId": "I1rITlYLJofFosIqC4Np",
+                "locationId": "qIyivCmsuEOSnyoFYEej",
+                "trainedUrlId": "688e6b6d8a1887e6d94d1475",
+                "deleted": false,
+                "createdAt": "2025-08-02T19:47:57.243Z",
+                "updatedAt": "2025-08-02T19:47:57.243Z"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FaqResponseDTO"
@@ -1681,6 +2159,7 @@
           },
           "faq": {
             "description": "Created FAQ details",
+            "example": {},
             "allOf": [
               {
                 "$ref": "#/components/schemas/FaqResponseDTO"
@@ -1736,6 +2215,223 @@
         },
         "required": [
           "success"
+        ]
+      },
+      "SitemapPreviewRequestDTO": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Location ID",
+            "example": "tDtDnQdgm2LXpyiqYvZ6"
+          },
+          "knowledgeBaseId": {
+            "type": "string",
+            "description": "Knowledge base ID",
+            "example": "tDtDnQdgm2LXpyiqYvZ6"
+          },
+          "url": {
+            "type": "string",
+            "description": "Website URL to preview sitemap for",
+            "example": "https://example.com"
+          },
+          "option": {
+            "type": "string",
+            "description": "Crawl mode",
+            "enum": [
+              "Exact",
+              "Path",
+              "Domain"
+            ],
+            "example": "Path"
+          },
+          "page": {
+            "type": "number",
+            "description": "Page number (1-based)",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "number",
+            "description": "Number of URLs per page (10\u2013200)",
+            "example": 100
+          },
+          "search": {
+            "type": "string",
+            "description": "Substring filter applied to URLs",
+            "example": "/blog"
+          }
+        },
+        "required": [
+          "locationId",
+          "url",
+          "option"
+        ]
+      },
+      "SitemapPreviewResponseDTO": {
+        "type": "object",
+        "properties": {
+          "hasSitemap": {
+            "type": "boolean",
+            "description": "Whether a sitemap was found for the URL",
+            "example": true
+          },
+          "reason": {
+            "type": "string",
+            "description": "Machine-readable reason when the preview is empty or degraded",
+            "enum": [
+              "NO_SITEMAP",
+              "FETCH_FAILED",
+              "FILTERED_EMPTY",
+              "SEARCH_EMPTY"
+            ],
+            "example": "NO_SITEMAP"
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the sitemap URL list came from",
+            "enum": [
+              "sitemap",
+              "cache"
+            ],
+            "example": "sitemap"
+          },
+          "cached": {
+            "type": "boolean",
+            "description": "Whether the raw sitemap URL list was served from preview cache",
+            "example": false
+          },
+          "urls": {
+            "description": "Paginated slice of matching URLs",
+            "example": [
+              "https://example.com/page-1",
+              "https://example.com/page-2"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Total number of URLs after mode-filter and search",
+            "example": 42
+          },
+          "page": {
+            "type": "number",
+            "description": "Current page number (1-based)",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "number",
+            "description": "Page size used",
+            "example": 100
+          },
+          "totalSitemapUrls": {
+            "type": "number",
+            "description": "Total URLs found in the raw sitemap before mode/search filtering",
+            "example": 150
+          },
+          "modeFilteredTotal": {
+            "type": "number",
+            "description": "Total URLs after Path/Domain mode filtering before search filtering",
+            "example": 80
+          }
+        },
+        "required": [
+          "hasSitemap",
+          "urls",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "DiscoverWebsiteRequestDTO": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Location ID as string",
+            "example": "tDtDnQdgm2LXpyiqYvZ6"
+          },
+          "url": {
+            "type": "string",
+            "description": "Website URL as string",
+            "example": "https://kubernetes.io/tDtDnQdgm2LXpyiqYvZ6"
+          },
+          "option": {
+            "type": "string",
+            "description": "Mode as string",
+            "example": "Exact",
+            "enum": [
+              "Exact",
+              "Path",
+              "Domain"
+            ]
+          },
+          "knowledgeBaseId": {
+            "type": "string",
+            "description": "knowledge base ID as string",
+            "example": "tDtDnQdgm2LXpyiqYvZ6"
+          },
+          "preSelectedUrls": {
+            "description": "Pre-selected URLs from sitemap preview \u2014 when provided, only these URLs are crawled",
+            "example": [
+              "https://example.com/page-1",
+              "https://example.com/page-2"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "autoTrain": {
+            "type": "boolean",
+            "description": "Automatically train the discovered URLs after crawling",
+            "example": false
+          }
+        },
+        "required": [
+          "locationId",
+          "url",
+          "option",
+          "knowledgeBaseId"
+        ]
+      },
+      "DiscoverWebsiteResponseDTO": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "description": "Operation ID for tracking the discovery process",
+            "example": "op_abc123xyz"
+          },
+          "status": {
+            "type": "string",
+            "description": "Current status of the website discovery operation",
+            "example": "Processing",
+            "enum": [
+              "Pending",
+              "Processing",
+              "Successful",
+              "Failed",
+              "Existing",
+              "Restricted",
+              "Cancelled",
+              "Aborted",
+              "Training"
+            ],
+            "readOnly": true
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL being discovered/crawled",
+            "example": "https://example.com"
+          }
+        },
+        "required": [
+          "operationId",
+          "status",
+          "url"
         ]
       },
       "CrawledUrlDTO": {
@@ -1820,6 +2516,19 @@
           },
           "urls": {
             "description": "Array of crawled URLs with their details",
+            "example": [
+              {
+                "id": "688c73a25275c513f5f3a7de",
+                "url": "https://developer.mozilla.org/en-US/blog",
+                "title": "MDN Blog",
+                "status": "Successful",
+                "locationId": "qIyivCmsuEOSnyoFYEej",
+                "knowledgeBaseId": "Arc9QRauPKkSuMJO8D0m",
+                "content": "https://storage.googleapis.com/example.txt",
+                "contentEditedByUser": false,
+                "updatedAt": "2025-08-01T07:58:29.858Z"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CrawledUrlDTO"
@@ -1829,48 +2538,6 @@
         "required": [
           "count",
           "urls"
-        ]
-      },
-      "ErrorDetailsDTO": {
-        "type": "object",
-        "properties": {
-          "stack": {
-            "type": "string",
-            "description": "Error stack trace",
-            "example": "HttpException: Failed to fetch HTML content\n    at getHtml (/app/dist/apps/conversations-ai/crm-conversations-ai-discover-worker.js:2531:15)"
-          },
-          "response": {
-            "type": "string",
-            "description": "Error response message",
-            "example": "Failed to fetch HTML content"
-          },
-          "status": {
-            "type": "number",
-            "description": "HTTP status code",
-            "example": 500
-          },
-          "options": {
-            "type": "object",
-            "description": "Additional options (nullable)",
-            "example": null
-          },
-          "message": {
-            "type": "string",
-            "description": "Error message",
-            "example": "Failed to fetch HTML content"
-          },
-          "name": {
-            "type": "string",
-            "description": "Error name/type",
-            "example": "HttpException"
-          }
-        },
-        "required": [
-          "stack",
-          "response",
-          "status",
-          "message",
-          "name"
         ]
       },
       "CrawlingRecordDTO": {
@@ -1892,12 +2559,9 @@
             "example": "JavaScript Temporal is coming | MDN Blog"
           },
           "error": {
-            "description": "Error details (for failed records)",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ErrorDetailsDTO"
-              }
-            ]
+            "type": "object",
+            "description": "Error details (supports both structured and legacy formats)",
+            "example": {}
           }
         },
         "required": [
@@ -1908,24 +2572,14 @@
       "CrawlingAggregateDTO": {
         "type": "object",
         "properties": {
-          "_id": {
-            "type": "string",
-            "description": "Status grouping identifier",
-            "example": "Failed",
-            "enum": [
-              "Pending",
-              "Processing",
-              "Successful",
-              "Failed",
-              "Existing",
-              "Restricted",
-              "Cancelled",
-              "Aborted",
-              "Training"
-            ]
-          },
           "records": {
             "description": "Array of records for this status",
+            "example": [
+              {
+                "url": "https://developer.mozilla.org/en-US/blog/rss.xml",
+                "id": "688e41118a188704914d13c0"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CrawlingRecordDTO"
@@ -1933,7 +2587,6 @@
           }
         },
         "required": [
-          "_id",
           "records"
         ]
       },
@@ -1945,15 +2598,15 @@
             "description": "Number of URLs discovered",
             "example": 66
           },
+          "selectedUrlsCount": {
+            "type": "number",
+            "description": "Number of URLs selected for sitemap training (0 or absent = discovery/link-following mode)",
+            "example": 4
+          },
           "trainedUrlsCount": {
             "type": "number",
             "description": "Number of URLs successfully trained",
             "example": 0
-          },
-          "_id": {
-            "type": "string",
-            "description": "Operation unique identifier",
-            "example": "688e410c8a18870ecf4d13bb"
           },
           "locationId": {
             "type": "string",
@@ -2006,36 +2659,65 @@
             "description": "Last update timestamp",
             "example": "2025-08-02T16:48:43.635Z"
           },
-          "__v": {
-            "type": "number",
-            "description": "Version field",
-            "example": 0
-          },
           "robotsFileData": {
             "type": "string",
             "description": "Robots.txt file content",
             "example": "User-agent: *\nSitemap: https://developer.mozilla.org/sitemap.xml\nDisallow: /api/"
+          },
+          "source": {
+            "type": "string",
+            "description": "Source of the operation (manual, automated, or snapshot)",
+            "example": "manual",
+            "enum": [
+              "manual",
+              "automated",
+              "snapshot"
+            ]
+          },
+          "parentOperationId": {
+            "type": "string",
+            "description": "Parent operation ID (for automated operations that refresh URLs from Domain/Path crawls)",
+            "example": "688e410c8a18870ecf4d13bb"
+          },
+          "totalSyncAttempts": {
+            "type": "number",
+            "description": "Total number of sync attempts for automated operations",
+            "example": 5
+          },
+          "lastSyncStartedAt": {
+            "type": "string",
+            "description": "Timestamp of last sync start for automated operations",
+            "example": "2026-01-28T10:00:00Z"
           }
         },
         "required": [
           "discoveredUrlsCount",
           "trainedUrlsCount",
-          "_id",
           "locationId",
           "status",
           "url",
           "mode",
           "knowledgeBaseId",
           "createdAt",
-          "updatedAt",
-          "__v"
+          "updatedAt"
         ]
       },
-      "CrawlingStatusDataDTO": {
+      "CrawlingStatusResponseDTO": {
         "type": "object",
         "properties": {
           "aggregate": {
             "description": "Aggregated crawling results by status",
+            "example": [
+              {
+                "_id": "Failed",
+                "records": [
+                  {
+                    "url": "https://developer.mozilla.org/en-US/blog/rss.xml",
+                    "id": "688e41118a188704914d13c0"
+                  }
+                ]
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CrawlingAggregateDTO"
@@ -2043,6 +2725,7 @@
           },
           "operationDetails": {
             "description": "Detailed operation information",
+            "example": {},
             "allOf": [
               {
                 "$ref": "#/components/schemas/OperationDetailsDTO"
@@ -2055,157 +2738,40 @@
           "operationDetails"
         ]
       },
-      "CrawlingStatusResponseDTO": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "description": "Indicates if the operation was successful",
-            "example": true
-          },
-          "data": {
-            "description": "Detailed crawling status data",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CrawlingStatusDataDTO"
-              }
-            ]
-          }
-        },
-        "required": [
-          "success",
-          "data"
-        ]
-      },
-      "DiscoverWebsiteRequestDTO": {
+      "TrainSelectedUrlsPublicDTO": {
         "type": "object",
         "properties": {
           "locationId": {
             "type": "string",
             "description": "Location ID as string",
-            "example": "tDtDnQdgm2LXpyiqYvZ6"
-          },
-          "url": {
-            "type": "string",
-            "description": "Website URL as string",
-            "example": "https://kubernetes.io/tDtDnQdgm2LXpyiqYvZ6"
-          },
-          "option": {
-            "type": "string",
-            "description": "Mode as string",
-            "example": "Exact",
-            "enum": [
-              "Exact",
-              "Path",
-              "Domain"
-            ]
+            "example": "jNtgzTfHnLKErAWswvVE"
           },
           "knowledgeBaseId": {
             "type": "string",
-            "description": "knowledge base ID as string",
-            "example": "tDtDnQdgm2LXpyiqYvZ6"
-          }
-        },
-        "required": [
-          "locationId",
-          "url",
-          "option",
-          "knowledgeBaseId"
-        ]
-      },
-      "DiscoverWebsiteDataDTO": {
-        "type": "object",
-        "properties": {
+            "description": "Knowledge base ID as string",
+            "example": "RXzAdYGknD2phAoln3Jl"
+          },
           "operationId": {
             "type": "string",
-            "description": "Operation ID for tracking the discovery process",
-            "example": "688e410c8a18870ecf4d13bb"
-          },
-          "status": {
-            "type": "string",
-            "description": "Current status of the website discovery operation",
-            "example": "Processing",
-            "enum": [
-              "Pending",
-              "Processing",
-              "Successful",
-              "Failed",
-              "Existing",
-              "Restricted",
-              "Cancelled",
-              "Aborted",
-              "Training"
-            ]
-          },
-          "url": {
-            "type": "string",
-            "description": "The URL being discovered/crawled",
-            "example": "https://developer.mozilla.org/en-US/blog/"
-          }
-        },
-        "required": [
-          "operationId",
-          "status",
-          "url"
-        ]
-      },
-      "DiscoverWebsiteResponseDTO": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "description": "Indicates if the operation was successful",
-            "example": true
-          },
-          "data": {
-            "description": "Data containing operation details",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DiscoverWebsiteDataDTO"
-              }
-            ]
-          }
-        },
-        "required": [
-          "success",
-          "data"
-        ]
-      },
-      "TrainDiscoveredUrlsDTO": {
-        "type": "object",
-        "properties": {
-          "locationId": {
-            "type": "string",
-            "description": "Location ID as string",
-            "example": "tDtDnQdgm2LXpyiqYvZ6"
+            "description": "Operation ID as string",
+            "example": "689267ba9d8d63ea160ee9c7"
           },
           "urlIds": {
-            "description": "List of Object ids of the discovered urls",
+            "description": "List of URL IDs to train",
             "example": [
-              "688b640bcb02d498102a13ec",
-              "688b640bcb02d498102a13ea"
+              "689267ccb27254d92da17b69"
             ],
             "type": "array",
             "items": {
               "type": "string"
             }
-          },
-          "knowledgeBaseId": {
-            "type": "string",
-            "description": "knowledge base id",
-            "example": "jjkkxftgvbhjmn,"
-          },
-          "operationId": {
-            "type": "string",
-            "description": "operation id as string",
-            "example": "688b640bcb02d498102a13f0,"
           }
         },
         "required": [
           "locationId",
-          "urlIds",
           "knowledgeBaseId",
-          "operationId"
+          "operationId",
+          "urlIds"
         ]
       },
       "TrainDiscoveredUrlsResponseDTO": {
@@ -2215,28 +2781,19 @@
             "type": "boolean",
             "description": "Indicates if the operation was successful",
             "example": true
-          }
-        },
-        "required": [
-          "success"
-        ]
-      },
-      "DeleteWebsiteUrlRequestDTO": {
-        "type": "object",
-        "properties": {
-          "knowledgeBaseId": {
-            "type": "string",
-            "description": "knowledge base ID as string",
-            "example": "tDtDnQdgm2LXpyiqYvZ6"
           },
-          "locationId": {
+          "message": {
             "type": "string",
-            "description": "location ID as string",
-            "example": "tDtDnQdgm2LXpyiqYvZ6"
+            "description": "Success message",
+            "example": "Training queued for 3 URLs"
           },
           "urlIds": {
-            "description": "List of trained urls ids ( fetched from the Get all trained page links by knowledge base endpoint)",
-            "example": "[tDtDnQdgm2LXpyiqYvZ6]",
+            "description": "Array of URL IDs that were queued for training",
+            "example": [
+              "url_123",
+              "url_456",
+              "url_789"
+            ],
             "type": "array",
             "items": {
               "type": "string"
@@ -2244,9 +2801,59 @@
           }
         },
         "required": [
-          "knowledgeBaseId",
-          "locationId",
+          "success",
+          "message",
           "urlIds"
+        ]
+      },
+      "BulkDeleteUrlsRequestBodyDTO": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Location ID as string",
+            "example": "qIyivCmsuEOSnyoFYEej"
+          },
+          "knowledgeBaseId": {
+            "type": "string",
+            "description": "Knowledge base ID as string (optional)",
+            "example": "I1rITlYLJofFosIqC4Np"
+          },
+          "urlIds": {
+            "description": "List of URL ids",
+            "example": [
+              "689268c7a64d801ef7bb44aa"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "deleteAll": {
+            "type": "boolean",
+            "description": "delete all flag",
+            "example": false
+          },
+          "excludeUrlIds": {
+            "description": "URL IDs to exclude from a deleteAll operation (select-all-minus-some flow)",
+            "example": [
+              "689268c7a64d801ef7bb44aa"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "search": {
+            "type": "string",
+            "description": "Substring filter (case-insensitive) matched against `url` or `title` to scope deleteAll to filtered rows only. Mirrors the search semantics of the list endpoint.",
+            "example": "blog"
+          }
+        },
+        "required": [
+          "locationId",
+          "urlIds",
+          "deleteAll"
         ]
       },
       "DeleteWebsiteUrlResponseDTO": {
@@ -2255,6 +2862,275 @@
           "success": {
             "type": "boolean",
             "description": "Indicates if the operation was successful",
+            "example": true
+          },
+          "deletedCount": {
+            "type": "number",
+            "description": "Number of URLs deleted",
+            "example": 2
+          },
+          "message": {
+            "type": "string",
+            "description": "Success message",
+            "example": "URLs deleted successfully"
+          }
+        },
+        "required": [
+          "success",
+          "deletedCount",
+          "message"
+        ]
+      },
+      "FileDetailsDTO": {
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "description": "File creation timestamp",
+            "example": "2025-08-25T11:44:29.904Z"
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Whether the file is deleted",
+            "example": false
+          },
+          "name": {
+            "type": "string",
+            "description": "Original file name",
+            "example": "test.docx"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location identifier",
+            "example": "qIyivCmsuEOSnyoFYEej"
+          },
+          "knowledgeBaseId": {
+            "type": "string",
+            "description": "Knowledge base identifier",
+            "example": "byP7JUyYiHC2EdbpSpdB"
+          },
+          "size": {
+            "type": "number",
+            "description": "File size in bytes",
+            "example": 6471
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "MIME type of the file",
+            "example": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          },
+          "encoding": {
+            "type": "string",
+            "description": "File encoding",
+            "example": "7bit"
+          },
+          "status": {
+            "type": "string",
+            "description": "File processing status",
+            "example": "PROCESSED",
+            "enum": [
+              "UPLOADED",
+              "DELETED",
+              "PROCESSING",
+              "CHUNKING",
+              "PROCESSED",
+              "FAILED",
+              "ABORTED",
+              "EXTRACTING_CONTENT"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "File last update timestamp",
+            "example": "2025-08-25T11:46:36.238Z"
+          },
+          "id": {
+            "type": "string",
+            "description": "File unique identifier",
+            "example": "iX0Ybt39yeZ7oEphewiM"
+          },
+          "importedFrom": {
+            "type": "string",
+            "description": "Source of the file import",
+            "enum": [
+              "LOCAL",
+              "GOOGLE_DRIVE"
+            ],
+            "example": "LOCAL"
+          },
+          "driveFileId": {
+            "type": "string",
+            "description": "Google Drive file ID (present for GOOGLE_DRIVE imports)",
+            "example": "1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms"
+          },
+          "driveConnectionId": {
+            "type": "string",
+            "description": "OAuth connection ID used for the Google Drive import",
+            "example": "ocQHyuzHvysMo5N5VsXc"
+          }
+        },
+        "required": [
+          "createdAt",
+          "deleted",
+          "name",
+          "locationId",
+          "knowledgeBaseId",
+          "size",
+          "mimeType",
+          "encoding",
+          "status",
+          "updatedAt",
+          "id"
+        ]
+      },
+      "GetAllFilesResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "success",
+            "example": true
+          },
+          "data": {
+            "description": "data",
+            "type": "object",
+            "example": {
+              "files": [],
+              "count": 0
+            },
+            "properties": {
+              "files": {
+                "description": "Uploaded files for the knowledge base",
+                "type": "array",
+                "example": [],
+                "items": {
+                  "$ref": "#/components/schemas/FileDetailsDTO"
+                }
+              },
+              "count": {
+                "type": "number",
+                "description": "Total number of files matching the query",
+                "example": 0
+              }
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "GetFileByIdResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "success",
+            "example": true
+          },
+          "data": {
+            "description": "data",
+            "example": {
+              "id": "iX0Ybt39yeZ7oEphewiM",
+              "name": "test.docx",
+              "locationId": "qIyivCmsuEOSnyoFYEej",
+              "knowledgeBaseId": "byP7JUyYiHC2EdbpSpdB",
+              "size": 6471,
+              "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "encoding": "7bit",
+              "status": "PROCESSED",
+              "deleted": false,
+              "createdAt": "2025-08-25T11:44:29.904Z",
+              "updatedAt": "2025-08-25T11:46:36.238Z"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FileDetailsDTO"
+              }
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "KnowledgeBaseFileUploadRequestDTO": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "location id",
+            "example": "ocQHyuzHvysMo5N5VsXc"
+          },
+          "knowledgeBaseId": {
+            "type": "string",
+            "description": "knowledge base id",
+            "example": "ocQHyuzHvysMo5N5VsXc"
+          }
+        },
+        "required": [
+          "knowledgeBaseId"
+        ]
+      },
+      "CreateFileResponseDataDTO": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "url of the uploaded file",
+            "example": "https://storage.googleapis.com/bucket/locations/abc123/file.pdf"
+          },
+          "fileId": {
+            "type": "string",
+            "description": "file id of the uploaded file",
+            "example": "ocQHyuzHvysMo5N5VsXc"
+          },
+          "folderPath": {
+            "type": "string",
+            "description": "folder path of the uploaded file",
+            "example": "locations/ocQHyuzHvysMo5N5VsXc"
+          }
+        },
+        "required": [
+          "url",
+          "fileId",
+          "folderPath"
+        ]
+      },
+      "CreateFileResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "success",
+            "example": true
+          },
+          "data": {
+            "description": "details of the uploaded file",
+            "example": {
+              "url": "https://storage.googleapis.com/bucket/locations/abc123/file.pdf",
+              "fileId": "ocQHyuzHvysMo5N5VsXc",
+              "folderPath": "locations/ocQHyuzHvysMo5N5VsXc"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CreateFileResponseDataDTO"
+              }
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "DeleteFileResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "success",
             "example": true
           }
         },
@@ -2279,6 +3155,11 @@
             "type": "string",
             "description": "Date when knowledge base was created",
             "example": "2025-08-02T20:26:57.057Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Date when knowledge base was last updated",
+            "example": "2025-08-02T20:26:57.057Z"
           }
         },
         "required": [
@@ -2292,6 +3173,13 @@
         "properties": {
           "knowledgeBases": {
             "description": "Array of knowledge bases",
+            "example": [
+              {
+                "id": "ZwTB8S0yo0FIBY6OPZTD",
+                "name": "My Knowledge Base",
+                "createdAt": "2025-08-02T20:26:57.057Z"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/KnowledgeBaseListItemDTO"
@@ -2329,6 +3217,7 @@
           },
           "data": {
             "description": "Paginated knowledge bases data",
+            "example": {},
             "allOf": [
               {
                 "$ref": "#/components/schemas/GetAllKnowledgeBasesPaginatedDataDTO"
@@ -2424,16 +3313,23 @@
           },
           "kbMetadata": {
             "description": "Knowledge base metadata with content counts",
+            "example": {},
             "allOf": [
               {
                 "$ref": "#/components/schemas/KnowledgeBaseMetadataDTO"
               }
-            ]
+            ],
+            "readOnly": true
           },
           "isDefault": {
             "type": "boolean",
             "description": "Whether the knowledge base is default or not",
             "example": false
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the knowledge base",
+            "example": "This is a knowledge base for bot training"
           }
         },
         "required": [
@@ -2457,6 +3353,7 @@
           },
           "data": {
             "description": "Knowledge base details",
+            "example": {},
             "allOf": [
               {
                 "$ref": "#/components/schemas/GetKnowledgeBaseByIdDataDTO"
@@ -2473,13 +3370,19 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "Name of the knowledge base",
+            "example": "My Knowledge Base"
           },
           "description": {
-            "type": "string"
+            "type": "string",
+            "description": "Optional description of the knowledge base",
+            "example": "A knowledge base for customer support FAQs"
           },
           "locationId": {
-            "type": "string"
+            "type": "string",
+            "description": "The location ID this knowledge base belongs to",
+            "example": "qIyivCmsuEOSnyoFYEej"
           }
         },
         "required": [
@@ -2513,7 +3416,8 @@
           "kbMetadata": {
             "type": "object",
             "description": "Knowledge base metadata",
-            "example": {}
+            "example": {},
+            "readOnly": true
           },
           "deleted": {
             "type": "boolean",
@@ -2552,6 +3456,7 @@
           },
           "data": {
             "description": "Created knowledge base details",
+            "example": {},
             "allOf": [
               {
                 "$ref": "#/components/schemas/KnowledgeBaseDataDTO"
@@ -2569,11 +3474,13 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "field to update the name of the knowledge base"
+            "description": "field to update the name of the knowledge base",
+            "example": "My Updated Knowledge Base"
           },
           "description": {
             "type": "string",
-            "description": "field to update the description of the knowledge base"
+            "description": "field to update the description of the knowledge base",
+            "example": "An updated description for this knowledge base"
           }
         }
       },
@@ -2581,7 +3488,9 @@
         "type": "object",
         "properties": {
           "success": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Indicates if the update operation was successful",
+            "example": true
           }
         },
         "required": [
@@ -2592,7 +3501,9 @@
         "type": "object",
         "properties": {
           "success": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Indicates if the delete operation was successful",
+            "example": true
           }
         },
         "required": [
@@ -2603,6 +3514,11 @@
   },
   "x-tagGroups": {
     "name": "Knowledge Base",
-    "tags": ["Knowledge Base", "Faqs", "Web Crawler"]
+    "tags": [
+      "Knowledge Base",
+      "Web Crawler",
+      "Faqs",
+      "Files"
+    ]
   }
 }

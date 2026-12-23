@@ -1,0 +1,4878 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/knowledge-bases/{knowledgeBaseId}": {
+      "get": {
+        "operationId": "getKnowledgeBaseById",
+        "summary": "Get knowledge base by ID",
+        "description": "Retrieves one knowledge base by id, including name, metadata, and timestamps.\nWHEN TO USE: use this when you need to inspect a single knowledge base; use listAllKnowledgeBasesPaginated to browse; use updateKnowledgeBase to change its name or description.\nRETURNS: success and the knowledge base record.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "The unique identifier of the knowledge base",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Knowledge base by ID retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetKnowledgeBaseByIdResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Knowledge base not found: the ID is unknown or the knowledge base is deleted. A missing knowledge base returns 400, not 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error. The message is \"Something went wrong. Please try again.\"",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Knowledge Base"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteKnowledgeBase",
+        "summary": "Delete a knowledge base",
+        "description": "Permanently deletes a knowledge base and its associated trained content.\nWHEN TO USE: use this when the whole knowledge source is no longer needed; use batchDeleteKnowledgeBaseCrawlerUrls or deleteKnowledgeBaseFaq to remove only some content.\nRETURNS: whether the delete succeeded.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "The unique identifier of the knowledge base to delete",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Knowledge base deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteKnowledgeBaseResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Knowledge Base"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "operationId": "updateKnowledgeBase",
+        "summary": "Update a knowledge base",
+        "description": "Updates the name and/or description of an existing knowledge base.\nWHEN TO USE: use this when you need to rename or re-describe a knowledge base; use createKnowledgeBase to add one; use deleteKnowledgeBase to remove one.\nRETURNS: whether the update succeeded.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "The unique identifier of the knowledge base to update",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateKnowledgeBaseDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Knowledge base updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateKnowledgeBaseResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Knowledge Base"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/knowledge-bases/": {
+      "get": {
+        "operationId": "listAllKnowledgeBasesPaginated",
+        "summary": "Get all knowledge bases for a location by location Id (paginated)",
+        "description": "Lists knowledge bases for a sub-account (location), with optional name search and cursor pagination.\nWHEN TO USE: use this when you need to see which knowledge bases exist; use getKnowledgeBaseById for one; use createKnowledgeBase to add one.\nRETURNS: a page of knowledge bases, activeCount, hasMore, and lastKnowledgeBaseId for the next page.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "query",
+            "description": "The location ID to retrieve knowledge bases for",
+            "schema": {
+              "example": "qIyivCmsuEOSnyoFYEej",
+              "type": "string"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "description": "search query for knowledge base name",
+            "schema": {
+              "example": "bot training",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of knowledge bases to return",
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "lastKnowledgeBaseId",
+            "required": false,
+            "in": "query",
+            "description": "ID of the last knowledge base from the previous page (for pagination)",
+            "schema": {
+              "example": "ZwTB8S0yo0FIBY6OPZTD",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated knowledge bases retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAllKnowledgeBasesPaginatedResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Knowledge Base"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createKnowledgeBase",
+        "summary": "Create a new knowledge base (max 15 knowledge bases per location)",
+        "description": "Creates a new knowledge base for a location (maximum 15 per location).\nWHEN TO USE: use this when you need to add a brand-new knowledge source; use updateKnowledgeBase to rename one; use createKnowledgeBaseFaq or discoverKnowledgeBaseWebsite to add content.\nRETURNS: success and the created knowledge base, including its server-assigned id.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateKnowledgeBaseDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Knowledge base created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateKnowledgeBaseResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Knowledge Base"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/knowledge-bases/{knowledgeBaseId}/files": {
+      "get": {
+        "operationId": "getFilesByKnowledgeBasePublic",
+        "summary": "Get all files by knowledge base",
+        "description": "Lists files uploaded to a knowledge base. Page with limit and lastFileId, or set query to search file names and page the matches with skip.\nWHEN TO USE: use this when you need to see uploaded documents; use uploadKnowledgeBaseFile to add a file; use getKnowledgeBaseFile for one file; use deleteKnowledgeBaseFile to remove one.\nRETURNS: the file list for the knowledge base.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of files to return. A whole number; values above 100 are reduced to 100.",
+            "schema": {
+              "default": 10,
+              "minimum": 1,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "lastFileId",
+            "required": false,
+            "in": "query",
+            "description": "Last file id, used for pagination",
+            "schema": {
+              "example": "Xr7tKp2mWq9LbN4vYc6d",
+              "type": "string"
+            }
+          },
+          {
+            "name": "skip",
+            "required": false,
+            "in": "query",
+            "description": "Number of matching files to skip when query is set. Without query the list pages with lastFileId and this is ignored. Replaces offset; a skip above 0 wins over offset.",
+            "schema": {
+              "minimum": 0,
+              "example": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "description": "Case-insensitive text to match against the file name. Replaces search; a non-blank query wins over search.",
+            "schema": {
+              "maxLength": 200,
+              "example": "invoice",
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Deprecated: use skip. Zero-based offset for search-mode pagination.",
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "example": 0,
+              "type": "number"
+            },
+            "deprecated": true
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Deprecated: use query. Case-insensitive substring to match against the file name.",
+            "schema": {
+              "maxLength": 200,
+              "example": "invoice",
+              "type": "string"
+            },
+            "deprecated": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of files by knowledge base",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAllFilesResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Files"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "operationId": "uploadKnowledgeBaseFile",
+        "summary": "Upload a file to a knowledge base (max file size: 30MB)",
+        "description": "Uploads a PDF, DOC, DOCX or Markdown file (max 30MB) into the knowledge base named by the path, for training. Send the document as the form part named file. A knowledgeBaseId, knowledgeBaseIds or id form field is refused with 400, and a locationId form field must name the location of the knowledge base (403 otherwise); any other form fields are ignored.\nWHEN TO USE: use this when you need to add a document source; use getFilesByKnowledgeBasePublic to list uploads; use deleteKnowledgeBaseFile to remove a file. Do not use this for website pages \u2014 use discoverKnowledgeBaseWebsite / trainKnowledgeBaseCrawlerUrls.\nRETURNS: success and the uploaded file url, fileId, and folder path.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The document to upload",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "File to upload (max size: 30MB). Supported formats: PDF, DOC, DOCX, MD",
+                    "example": "product-guide.pdf"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "File uploaded to the knowledge base",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateFileResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. The request has no file part, or the file is not a PDF, DOC, DOCX or MD document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The file is larger than 30MB"
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Files"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/knowledge-bases/{knowledgeBaseId}/files/{fileId}": {
+      "get": {
+        "operationId": "getKnowledgeBaseFile",
+        "summary": "Get a knowledge base file by id",
+        "description": "Retrieves one uploaded file from the knowledge base named by the path, including its processing status.\nWHEN TO USE: use this when you need to inspect a single file; use getFilesByKnowledgeBasePublic to list files; use deleteKnowledgeBaseFile to remove it.\nRETURNS: uploaded file details for that file id.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "description": "File in the knowledge base named by the path",
+            "schema": {
+              "example": "Xr7tKp2mWq9LbN4vYc6d",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns uploaded file details by file id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetFileByIdResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found, or the file does not exist in it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Files"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteKnowledgeBaseFile",
+        "summary": "Delete a file from a knowledge base",
+        "description": "Deletes one uploaded file from the knowledge base named by the path so the AI no longer uses it. It cannot be restored.\nWHEN TO USE: use this when you need to remove a document; use getFilesByKnowledgeBasePublic to find the file id; use batchDeleteKnowledgeBaseCrawlerUrls for crawled pages instead.\nRETURNS: whether the delete succeeded.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "description": "File in the knowledge base named by the path",
+            "schema": {
+              "example": "Xr7tKp2mWq9LbN4vYc6d",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deletes a file from knowledge base",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteFileResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found, or the file does not exist in it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Files"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/knowledge-bases/{knowledgeBaseId}/crawler": {
+      "get": {
+        "operationId": "getAllWebsiteUrlsDataByKnowledgeBase",
+        "summary": "Get all trained page links by knowledge base",
+        "description": "Lists discovered and trained website pages for a knowledge base, with pagination and optional URL filter.\nWHEN TO USE: use this when you need to inspect crawled pages; use discoverKnowledgeBaseWebsite to find new pages; use batchDeleteKnowledgeBaseCrawlerUrls to remove pages the AI should stop using.\nRETURNS: a paginated list of crawled URLs with status, title, and identifiers.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": false,
+            "in": "query",
+            "description": "Location of the knowledge base. Optional: the path already identifies it. When sent, it must match the location of the knowledge base, otherwise the request is refused with 403.",
+            "schema": {
+              "example": "tDtDnQdgm2LXpyiqYvZ6",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageLength",
+            "required": false,
+            "in": "query",
+            "description": "Records per page",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "description": "Text to match against the page URL or title, case-insensitively",
+            "schema": {
+              "example": "www.example.com/",
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trained page links retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAllUrlsByKnowledgeBaseResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Web Crawler"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/knowledge-bases/{knowledgeBaseId}/crawler/status": {
+      "get": {
+        "operationId": "getCrawlingStatusForLatestOperation",
+        "summary": "Get crawling status for the latest operation",
+        "description": "Fetches crawl/train progress for an operation of the knowledge base, or its latest operation when operationId is omitted.\nWHEN TO USE: use this when you need to poll a discoverKnowledgeBaseWebsite or trainKnowledgeBaseCrawlerUrls run; do not use it to start a crawl or train pages.\nRETURNS: aggregated counts by status plus detailed operation information.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": false,
+            "in": "query",
+            "description": "Location of the knowledge base. Optional: the path already identifies it. When sent, it must match the location of the knowledge base, otherwise the request is refused with 403.",
+            "schema": {
+              "example": "tDtDnQdgm2LXpyiqYvZ6",
+              "type": "string"
+            }
+          },
+          {
+            "name": "operationId",
+            "required": false,
+            "in": "query",
+            "description": "operation id as string (optional - gets latest if not provided)",
+            "schema": {
+              "example": "688b640bcb02d498102a13f0",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation status fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrawlingStatusResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found, or the crawl operation does not exist in it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Web Crawler"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/knowledge-bases/{knowledgeBaseId}/crawler/discover": {
+      "post": {
+        "operationId": "discoverKnowledgeBaseWebsite",
+        "summary": "Start crawling a website for knowledge base",
+        "description": "Starts a website crawl that discovers pages for later AI training in the knowledge base named by the path.\nWHEN TO USE: use this when you need to scan a site before training; use previewKnowledgeBaseSitemap to pick pages first; use trainKnowledgeBaseCrawlerUrls to ingest discovered pages; use getCrawlingStatusForLatestOperation to poll progress.\nRETURNS: the discovery operation id, its current status, and the URL being crawled.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScopedDiscoverWebsiteBodyDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Crawling and discovery started successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoverWebsiteResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Web Crawler"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/knowledge-bases/{knowledgeBaseId}/crawler/train": {
+      "post": {
+        "operationId": "trainKnowledgeBaseCrawlerUrls",
+        "summary": "Train discovered pages into knowledge base",
+        "description": "Queues discovered pages of a crawl operation so the AI ingests their content into the knowledge base named by the path.\nWHEN TO USE: use this when discoverKnowledgeBaseWebsite has found pages; use discoverKnowledgeBaseWebsite to crawl first; use batchDeleteKnowledgeBaseCrawlerUrls to remove trained pages.\nRETURNS: whether training was queued, a status message, and the URL ids that were queued.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScopedTrainCrawlerUrlsBodyDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pages queued for training",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainDiscoveredUrlsResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found, or the crawl operation does not exist in it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Web Crawler"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/knowledge-bases/{knowledgeBaseId}/crawler/sitemap-preview": {
+      "post": {
+        "operationId": "previewKnowledgeBaseSitemap",
+        "summary": "Preview sitemap pages for knowledge base",
+        "description": "Lists the pages a website sitemap names, paginated and searchable, without starting a crawl or saving anything.\nWHEN TO USE: use this when you need to choose pages before crawling; pass the chosen URLs as preSelectedUrls to discoverKnowledgeBaseWebsite.\nRETURNS: whether a sitemap was found, the page of matching URLs, and totals before and after filtering.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScopedSitemapPreviewBodyDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sitemap preview fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapPreviewResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Web Crawler"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/knowledge-bases/{knowledgeBaseId}/crawler/batch-delete": {
+      "post": {
+        "operationId": "batchDeleteKnowledgeBaseCrawlerUrls",
+        "summary": "Delete trained pages from knowledge base",
+        "description": "Removes trained website pages from the knowledge base named by the path so the AI no longer uses them: the listed pages, or every page when deleteAll is set.\nWHEN TO USE: use this when pages are outdated or should not be used; use getAllWebsiteUrlsDataByKnowledgeBase to find page ids; use trainKnowledgeBaseCrawlerUrls to add pages.\nRETURNS: whether the delete succeeded and how many pages were deleted.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScopedBatchDeleteCrawlerUrlsBodyDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Selected pages deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWebsiteUrlResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Web Crawler"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/knowledge-bases/{knowledgeBaseId}/faqs": {
+      "get": {
+        "operationId": "list",
+        "summary": "Get all FAQs by knowledge base with pagination support",
+        "description": "Retrieves Q&A entries for a knowledge base, a page at a time: pass the lastFaqId of one page to get the next.\nWHEN TO USE: use this when you need to list existing FAQs; use createKnowledgeBaseFaq to add one; use updateKnowledgeBaseFaq or deleteKnowledgeBaseFaq to change or remove a single FAQ.\nRETURNS: the FAQ list, total count, lastFaqId for the next page, and whether more results exist.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": false,
+            "in": "query",
+            "description": "Location of the knowledge base. Optional: the path already identifies it. When sent, it must match the location of the knowledge base, otherwise the request is refused with 403.",
+            "schema": {
+              "example": "qDZpF8GH3qvgJTmKCoL",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Limit the number of FAQs returned. A whole number; values above 100 are reduced to 100.",
+            "schema": {
+              "default": 10,
+              "minimum": 1,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "lastFaqId",
+            "required": false,
+            "in": "query",
+            "description": "Last FAQ ID for pagination (cursor-based)",
+            "schema": {
+              "example": "3rzeElC1FOVY91veVBkp",
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Deprecated. Number of FAQs to skip (offset-based pagination). Not supported for OAuth and private integration tokens, which page with lastFaqId: an offset above 0 from them is refused with 400.",
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "example": 0,
+              "type": "number"
+            },
+            "deprecated": true
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Deprecated. Case-insensitive text to match against FAQ questions and answers. Not supported for OAuth and private integration tokens: a non-blank search from them is refused with 400.",
+            "schema": {
+              "maxLength": 200,
+              "example": "pricing",
+              "type": "string"
+            },
+            "deprecated": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "FAQs retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListFaqsResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Faqs"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createKnowledgeBaseFaq",
+        "summary": "Create a new FAQ inside knowledge base",
+        "description": "Creates a new question-and-answer entry in the knowledge base named by the path.\nWHEN TO USE: use this when you need to add a brand-new FAQ; use updateKnowledgeBaseFaq to change an existing one; use list to see current FAQs.\nRETURNS: success and the created FAQ, including its server-assigned id.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScopedCreateFaqBodyDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "FAQ created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateFaqResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A FAQ with this question already exists in this knowledge base"
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Faqs"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/knowledge-bases/{knowledgeBaseId}/faqs/{faqId}": {
+      "put": {
+        "operationId": "updateKnowledgeBaseFaq",
+        "summary": "Update an existing knowledge base FAQ",
+        "description": "Replaces the question and answer of a FAQ in the knowledge base named by the path; send both fields.\nWHEN TO USE: use this when you need to change wording on a FAQ you already have; use createKnowledgeBaseFaq to add a new FAQ; use deleteKnowledgeBaseFaq to remove one.\nRETURNS: whether the update succeeded.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "faqId",
+            "required": true,
+            "in": "path",
+            "description": "FAQ in the knowledge base named by the path",
+            "schema": {
+              "example": "710KoEzy793Fxubft0bc",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScopedUpdateFaqBodyDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "FAQ updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateFaqResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found, or the FAQ does not exist in it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A FAQ with this question already exists in this knowledge base"
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Faqs"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteKnowledgeBaseFaq",
+        "summary": "Delete an existing knowledge base FAQ",
+        "description": "Deletes one FAQ from the knowledge base named by the path. It is no longer listed or used in answers, and it cannot be restored.\nWHEN TO USE: use this when a canned answer is outdated; use updateKnowledgeBaseFaq to revise it instead; use list to find the FAQ id.\nRETURNS: whether the delete succeeded.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "faqId",
+            "required": true,
+            "in": "path",
+            "description": "FAQ in the knowledge base named by the path",
+            "schema": {
+              "example": "710KoEzy793Fxubft0bc",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "FAQ deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteFaqResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found, or the FAQ does not exist in it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Faqs"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/knowledge-bases/{knowledgeBaseId}/rich-texts": {
+      "get": {
+        "operationId": "listKnowledgeBaseRichTexts",
+        "summary": "List rich text documents in a knowledge base",
+        "description": "Lists the rich text sources in the knowledge base named by the path. Pass `limit` to page, then send the `startAfter` from each response back as the next request `startAfter`.\nWHEN TO USE: use this when you need to find a document or its id; use getKnowledgeBaseRichText to read one document; use createKnowledgeBaseRichText to add one.\nRETURNS: the documents with their training status, and the `startAfter` cursor for the next page.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of rich text documents to return",
+            "schema": {
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "startAfter",
+            "required": false,
+            "in": "query",
+            "description": "Rich text document ID to start pagination after; pass the `startAfter` returned by the previous page",
+            "schema": {
+              "example": "HqDZpF8GH3qvgJTmKCoL",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rich texts retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RichTextListResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Rich Text"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createKnowledgeBaseRichText",
+        "summary": "Create a rich text document in a knowledge base",
+        "description": "Creates a rich text source (HTML or plain text) in the knowledge base named by the path and queues it for training. A knowledge base holds at most 20 rich text documents; creating beyond that limit responds 400.\nWHEN TO USE: use this when you need to add written content such as a policy or a guide; use updateKnowledgeBaseRichText to change an existing document; use listKnowledgeBaseRichTexts to see current documents.\nRETURNS: success and the created document, including its server-assigned id and training status.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScopedCreateRichTextBodyDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Rich text created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RichTextEnvelopeDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Serialized rich text content is too large. `content` may not exceed 512 KiB, and `content` plus the generated markdown may not exceed 900 KiB. Responds with code `RICH_TEXT_CONTENT_TOO_LARGE` and the offending `maxContentBytes`."
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Rich Text"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/knowledge-bases/{knowledgeBaseId}/rich-texts/{richTextId}": {
+      "get": {
+        "operationId": "getKnowledgeBaseRichText",
+        "summary": "Get a knowledge base rich text document",
+        "description": "Retrieves one rich text source from the knowledge base named by the path.\nWHEN TO USE: use this when you need the content or training status of a single document; use listKnowledgeBaseRichTexts to find its id; use updateKnowledgeBaseRichText to change it.\nRETURNS: the document with its title, content and training status.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "richTextId",
+            "required": true,
+            "in": "path",
+            "description": "Rich text document in the knowledge base named by the path",
+            "schema": {
+              "example": "HqDZpF8GH3qvgJTmKCoL",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rich text retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RichTextEnvelopeDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found, or the rich text document does not exist in it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Rich Text"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.readonly"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "updateKnowledgeBaseRichText",
+        "summary": "Update a knowledge base rich text document",
+        "description": "Updates the title or content of a rich text source in the knowledge base named by the path. Send at least one field; omitted fields are left unchanged. Changing `content` queues the document for training again.\nWHEN TO USE: use this when you need to revise a document you already have; use createKnowledgeBaseRichText to add a new one; use deleteKnowledgeBaseRichText to remove one.\nRETURNS: success and the updated document.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "richTextId",
+            "required": true,
+            "in": "path",
+            "description": "Rich text document in the knowledge base named by the path",
+            "schema": {
+              "example": "HqDZpF8GH3qvgJTmKCoL",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ScopedUpdateRichTextBodyDTO"
+                  }
+                ],
+                "minProperties": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rich text updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RichTextEnvelopeDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found, or the rich text document does not exist in it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Serialized rich text content is too large. `content` may not exceed 512 KiB, and `content` plus the generated markdown may not exceed 900 KiB. Responds with code `RICH_TEXT_CONTENT_TOO_LARGE` and the offending `maxContentBytes`."
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Rich Text"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteKnowledgeBaseRichText",
+        "summary": "Delete a knowledge base rich text document",
+        "description": "Deletes one rich text source from the knowledge base named by the path, along with its trained chunks, so the AI no longer uses it. It cannot be restored.\nWHEN TO USE: use this when a document is outdated or wrong; use updateKnowledgeBaseRichText to revise it instead; use listKnowledgeBaseRichTexts to find its id.\nRETURNS: whether the delete succeeded.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "knowledgeBaseId",
+            "required": true,
+            "in": "path",
+            "description": "Knowledge base the sub-resource belongs to",
+            "schema": {
+              "example": "ocQHyuzHvysMo5N5VsXc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "richTextId",
+            "required": true,
+            "in": "path",
+            "description": "Rich text document in the knowledge base named by the path",
+            "schema": {
+              "example": "HqDZpF8GH3qvgJTmKCoL",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rich text deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteRichTextResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access the location of this knowledge base, or the request sent a locationId that does not match it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForbiddenDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Knowledge base not found, or the rich text document does not exist in it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Rich Text"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "knowledge-bases.write"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Knowledge Base API",
+    "description": "Documentation for Knowledge Base API",
+    "version": "v4",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Knowledge Base",
+      "description": "Documentation for Knowledge Base API"
+    },
+    {
+      "name": "Web Crawler",
+      "description": "Documentation for Knowledge Base API"
+    },
+    {
+      "name": "Faqs",
+      "description": "Documentation for Knowledge Base API"
+    },
+    {
+      "name": "Files",
+      "description": "Documentation for Knowledge Base API"
+    },
+    {
+      "name": "Rich Text",
+      "description": "Documentation for Knowledge Base API"
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://services.leadconnectorhq.com"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
+        "type": "http"
+      },
+      "Location-Access": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
+        "type": "http"
+      },
+      "Location-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account.",
+        "type": "http"
+      },
+      "Agency-Access": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Agency (OR) Private Integration Token of Agency.",
+        "type": "http"
+      },
+      "Agency-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Agency.",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "InternalServerErrorDTO": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code",
+            "example": 500
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message",
+            "example": "Internal Server Error"
+          }
+        }
+      },
+      "FaqResponseDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "FAQ ID as string",
+            "example": "3rzeElC1FOVY91veVBkp"
+          },
+          "question": {
+            "type": "string",
+            "description": "FAQ question",
+            "example": "What is 1+2?"
+          },
+          "questionLowerCase": {
+            "type": "string",
+            "description": "FAQ question in lowercase",
+            "example": "what is 1+2?"
+          },
+          "answer": {
+            "type": "string",
+            "description": "FAQ answer",
+            "example": "3"
+          },
+          "knowledgeBaseId": {
+            "type": "string",
+            "description": "Knowledge base ID",
+            "example": "I1rITlYLJofFosIqC4Np"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location ID",
+            "example": "qIyivCmsuEOSnyoFYEej"
+          },
+          "trainedUrlId": {
+            "type": "string",
+            "description": "Trained URL ID",
+            "example": "688e6b6d8a1887e6d94d1475"
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Whether the FAQ is deleted",
+            "example": false
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Date when FAQ was created",
+            "example": "2025-08-02T19:47:57.243Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Date when FAQ was last updated",
+            "example": "2025-08-02T19:47:57.243Z"
+          }
+        },
+        "required": [
+          "id",
+          "question",
+          "questionLowerCase",
+          "answer",
+          "knowledgeBaseId",
+          "locationId",
+          "trainedUrlId",
+          "deleted",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ListFaqsResponseDTO": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "description": "Total count of all FAQs in the knowledge base",
+            "example": 150
+          },
+          "faqs": {
+            "description": "Array of FAQ objects",
+            "example": [
+              {
+                "id": "3rzeElC1FOVY91veVBkp",
+                "question": "What is the capital of France?",
+                "answer": "The capital of France is Paris.",
+                "knowledgeBaseId": "I1rITlYLJofFosIqC4Np",
+                "locationId": "qIyivCmsuEOSnyoFYEej",
+                "trainedUrlId": "688e6b6d8a1887e6d94d1475",
+                "deleted": false,
+                "createdAt": "2025-08-02T19:47:57.243Z",
+                "updatedAt": "2025-08-02T19:47:57.243Z"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FaqResponseDTO"
+            }
+          },
+          "lastFaqId": {
+            "type": "string",
+            "description": "Last FAQ ID for pagination (use as lastFaqId in next request)",
+            "example": "3rzeElC1FOVY91veVBkp"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Whether there are more FAQs available",
+            "example": true
+          }
+        },
+        "required": [
+          "count",
+          "faqs"
+        ]
+      },
+      "ScopedCreateFaqBodyDTO": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "faq question as a string",
+            "example": "What is the capital of France?"
+          },
+          "answer": {
+            "type": "string",
+            "description": "faq answer as a string",
+            "example": "The capital of France is Paris."
+          }
+        },
+        "required": [
+          "question",
+          "answer"
+        ]
+      },
+      "CreateFaqResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Success status of the operation",
+            "example": true
+          },
+          "faq": {
+            "description": "Created FAQ details",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FaqResponseDTO"
+              }
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "faq"
+        ]
+      },
+      "ScopedUpdateFaqBodyDTO": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "faq question as a string",
+            "example": "What is the capital of France?"
+          },
+          "answer": {
+            "type": "string",
+            "description": "faq answer as a string",
+            "example": "The capital of France is Paris."
+          }
+        },
+        "required": [
+          "question",
+          "answer"
+        ]
+      },
+      "UpdateFaqResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Success status of the update operation",
+            "example": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "DeleteFaqResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Success status of the delete operation",
+            "example": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ScopedSitemapPreviewBodyDTO": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Website URL to preview the sitemap for",
+            "example": "https://example.com",
+            "maxLength": 2048
+          },
+          "option": {
+            "type": "string",
+            "description": "Crawl mode",
+            "enum": [
+              "Exact",
+              "Path",
+              "Domain"
+            ],
+            "example": "Path"
+          },
+          "page": {
+            "type": "number",
+            "description": "Page number (1-based)",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "number",
+            "description": "Number of URLs per page (10\u2013200)",
+            "example": 100
+          },
+          "search": {
+            "type": "string",
+            "description": "Substring filter applied to URLs",
+            "example": "/blog",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "url",
+          "option"
+        ]
+      },
+      "SitemapPreviewResponseDTO": {
+        "type": "object",
+        "properties": {
+          "hasSitemap": {
+            "type": "boolean",
+            "description": "Whether a sitemap was found for the URL",
+            "example": true
+          },
+          "reason": {
+            "type": "string",
+            "description": "Machine-readable reason when the preview is empty or degraded",
+            "enum": [
+              "NO_SITEMAP",
+              "FETCH_FAILED",
+              "FILTERED_EMPTY",
+              "SEARCH_EMPTY"
+            ],
+            "example": "NO_SITEMAP"
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the sitemap URL list came from",
+            "enum": [
+              "sitemap",
+              "cache"
+            ],
+            "example": "sitemap"
+          },
+          "cached": {
+            "type": "boolean",
+            "description": "Whether the raw sitemap URL list was served from preview cache",
+            "example": false
+          },
+          "urls": {
+            "description": "Paginated slice of matching URLs",
+            "example": [
+              "https://example.com/page-1",
+              "https://example.com/page-2"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Total number of URLs after mode-filter and search",
+            "example": 42
+          },
+          "page": {
+            "type": "number",
+            "description": "Current page number (1-based)",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "number",
+            "description": "Page size used",
+            "example": 100
+          },
+          "totalSitemapUrls": {
+            "type": "number",
+            "description": "Total URLs found in the raw sitemap before mode/search filtering",
+            "example": 150
+          },
+          "modeFilteredTotal": {
+            "type": "number",
+            "description": "Total URLs after Path/Domain mode filtering before search filtering",
+            "example": 80
+          }
+        },
+        "required": [
+          "hasSitemap",
+          "urls",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "ScopedDiscoverWebsiteBodyDTO": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Website URL to crawl",
+            "example": "https://example.com/docs",
+            "maxLength": 2048
+          },
+          "option": {
+            "type": "string",
+            "description": "Mode as string",
+            "example": "Exact",
+            "enum": [
+              "Exact",
+              "Path",
+              "Domain"
+            ]
+          },
+          "autoTrain": {
+            "type": "boolean",
+            "description": "Automatically train the discovered URLs after crawling",
+            "example": false
+          },
+          "preSelectedUrls": {
+            "description": "Pre-selected URLs from the sitemap preview. When provided, only these URLs are crawled. At most 7000; URLs beyond the remaining training quota are dropped.",
+            "maxItems": 7000,
+            "example": [
+              "https://example.com/page-1",
+              "https://example.com/page-2"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          }
+        },
+        "required": [
+          "url",
+          "option"
+        ]
+      },
+      "DiscoverWebsiteResponseDTO": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "description": "Operation ID for tracking the discovery process",
+            "example": "op_abc123xyz"
+          },
+          "status": {
+            "type": "string",
+            "description": "Current status of the website discovery operation",
+            "example": "Processing",
+            "enum": [
+              "Pending",
+              "Processing",
+              "Successful",
+              "Failed",
+              "Existing",
+              "Restricted",
+              "Cancelled",
+              "Aborted",
+              "Training"
+            ],
+            "readOnly": true
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL being discovered/crawled",
+            "example": "https://example.com"
+          }
+        },
+        "required": [
+          "operationId",
+          "status",
+          "url"
+        ]
+      },
+      "CrawledUrlDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the URL",
+            "example": "688c73a25275c513f5f3a7de"
+          },
+          "url": {
+            "type": "string",
+            "description": "The actual URL that was crawled",
+            "example": "https://developer.mozilla.org/en-US/blog"
+          },
+          "title": {
+            "type": "string",
+            "description": "Title of the webpage",
+            "example": "MDN Blog"
+          },
+          "status": {
+            "type": "string",
+            "description": "Current processing status of the URL",
+            "example": "Successful",
+            "enum": [
+              "Pending",
+              "Processing",
+              "Successful",
+              "Failed",
+              "Existing",
+              "Restricted",
+              "Cancelled",
+              "Aborted",
+              "Training"
+            ]
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location ID associated with this URL",
+            "example": "qIyivCmsuEOSnyoFYEej"
+          },
+          "knowledgeBaseId": {
+            "type": "string",
+            "description": "Knowledge base ID this URL belongs to",
+            "example": "Arc9QRauPKkSuMJO8D0m"
+          },
+          "content": {
+            "type": "string",
+            "description": "URL to the stored content file",
+            "example": "https://storage.googleapis.com/crm-conversations-ai-staging/conversationAI/2025/8/1/locations/qIyivCmsuEOSnyoFYEej/688c739c88c89f21ad30f63e-4IseusbZ3vDXMT8WNw9M.txt"
+          },
+          "contentEditedByUser": {
+            "type": "boolean",
+            "description": "Whether the content was edited by user",
+            "example": false
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last updated timestamp",
+            "example": "2025-08-01T07:58:29.858Z"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "title",
+          "status",
+          "locationId",
+          "knowledgeBaseId",
+          "content",
+          "contentEditedByUser",
+          "updatedAt"
+        ]
+      },
+      "GetAllUrlsByKnowledgeBaseResponseDTO": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "description": "Total count of URLs in the knowledge base",
+            "example": 64
+          },
+          "urls": {
+            "description": "Array of crawled URLs with their details",
+            "example": [
+              {
+                "id": "688c73a25275c513f5f3a7de",
+                "url": "https://developer.mozilla.org/en-US/blog",
+                "title": "MDN Blog",
+                "status": "Successful",
+                "locationId": "qIyivCmsuEOSnyoFYEej",
+                "knowledgeBaseId": "Arc9QRauPKkSuMJO8D0m",
+                "content": "https://storage.googleapis.com/example.txt",
+                "contentEditedByUser": false,
+                "updatedAt": "2025-08-01T07:58:29.858Z"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CrawledUrlDTO"
+            }
+          }
+        },
+        "required": [
+          "count",
+          "urls"
+        ]
+      },
+      "CrawlingRecordDTO": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL being crawled",
+            "example": "https://developer.mozilla.org/en-US/blog/rss.xml"
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique record identifier",
+            "example": "688e41118a188704914d13c0"
+          },
+          "title": {
+            "type": "string",
+            "description": "Page title (for successful/pending records)",
+            "example": "JavaScript Temporal is coming | MDN Blog"
+          },
+          "error": {
+            "description": "Why the page failed. Absent for a page that did not fail",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CrawledUrlErrorDTO"
+              }
+            ]
+          }
+        },
+        "required": [
+          "url",
+          "id"
+        ]
+      },
+      "CrawlingAggregateDTO": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "description": "Array of records for this status",
+            "example": [
+              {
+                "url": "https://developer.mozilla.org/en-US/blog/rss.xml",
+                "id": "688e41118a188704914d13c0"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CrawlingRecordDTO"
+            }
+          }
+        },
+        "required": [
+          "records"
+        ]
+      },
+      "OperationDetailsDTO": {
+        "type": "object",
+        "properties": {
+          "discoveredUrlsCount": {
+            "type": "number",
+            "description": "Number of URLs discovered",
+            "example": 66
+          },
+          "selectedUrlsCount": {
+            "type": "number",
+            "description": "Number of URLs selected for sitemap training (0 or absent = discovery/link-following mode)",
+            "example": 4
+          },
+          "trainedUrlsCount": {
+            "type": "number",
+            "description": "Number of URLs successfully trained",
+            "example": 0
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Associated location ID",
+            "example": "nnAzVJqSv6PJ1p6zrhvC"
+          },
+          "status": {
+            "type": "string",
+            "description": "Current operation status",
+            "example": "Pending",
+            "enum": [
+              "Pending",
+              "Processing",
+              "Successful",
+              "Failed",
+              "Existing",
+              "Restricted",
+              "Cancelled",
+              "Aborted",
+              "Training"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "Base URL being crawled",
+            "example": "https://developer.mozilla.org/en-US/blog/"
+          },
+          "mode": {
+            "type": "string",
+            "description": "Crawling mode used",
+            "example": "Path",
+            "enum": [
+              "Exact",
+              "Path",
+              "Domain"
+            ]
+          },
+          "knowledgeBaseId": {
+            "type": "string",
+            "description": "Knowledge base ID",
+            "example": "CCNPhKqSCkTOG8O7dtbq"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Operation creation timestamp",
+            "example": "2025-08-02T16:47:08.182Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last update timestamp",
+            "example": "2025-08-02T16:48:43.635Z"
+          },
+          "robotsFileData": {
+            "type": "string",
+            "description": "Robots.txt file content",
+            "example": "User-agent: *\nSitemap: https://developer.mozilla.org/sitemap.xml\nDisallow: /api/"
+          },
+          "source": {
+            "type": "string",
+            "description": "Source of the operation (manual, automated, or snapshot)",
+            "example": "manual",
+            "enum": [
+              "manual",
+              "automated",
+              "snapshot"
+            ]
+          },
+          "parentOperationId": {
+            "type": "string",
+            "description": "Parent operation ID (for automated operations that refresh URLs from Domain/Path crawls)",
+            "example": "688e410c8a18870ecf4d13bb"
+          },
+          "totalSyncAttempts": {
+            "type": "number",
+            "description": "Total number of sync attempts for automated operations",
+            "example": 5
+          },
+          "lastSyncStartedAt": {
+            "type": "string",
+            "description": "Timestamp of last sync start for automated operations",
+            "example": "2026-01-28T10:00:00Z"
+          }
+        },
+        "required": [
+          "discoveredUrlsCount",
+          "trainedUrlsCount",
+          "locationId",
+          "status",
+          "url",
+          "mode",
+          "knowledgeBaseId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CrawlingStatusResponseDTO": {
+        "type": "object",
+        "properties": {
+          "aggregate": {
+            "description": "Aggregated crawling results by status",
+            "example": [
+              {
+                "_id": "Failed",
+                "records": [
+                  {
+                    "url": "https://developer.mozilla.org/en-US/blog/rss.xml",
+                    "id": "688e41118a188704914d13c0"
+                  }
+                ]
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CrawlingAggregateDTO"
+            }
+          },
+          "operationDetails": {
+            "description": "Detailed operation information",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OperationDetailsDTO"
+              }
+            ]
+          }
+        },
+        "required": [
+          "aggregate",
+          "operationDetails"
+        ]
+      },
+      "ScopedTrainCrawlerUrlsBodyDTO": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "description": "Discovery operation whose pages to train, as returned by discoverKnowledgeBaseWebsite",
+            "example": "689267ba9d8d63ea160ee9c7"
+          },
+          "urlIds": {
+            "description": "Ids of the discovered pages to train, from the crawling status of the operation. At most 7000.",
+            "minItems": 1,
+            "maxItems": 7000,
+            "example": [
+              "689267ccb27254d92da17b69"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "operationId",
+          "urlIds"
+        ]
+      },
+      "TrainDiscoveredUrlsResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Indicates if the operation was successful",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "description": "Success message",
+            "example": "Training queued for 3 URLs"
+          },
+          "urlIds": {
+            "description": "Array of URL IDs that were queued for training",
+            "example": [
+              "url_123",
+              "url_456",
+              "url_789"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "urlIds"
+        ]
+      },
+      "ScopedBatchDeleteCrawlerUrlsBodyDTO": {
+        "type": "object",
+        "properties": {
+          "urlIds": {
+            "description": "Ids of the trained pages to delete. Send an empty list with deleteAll. At most 50000.",
+            "maxItems": 50000,
+            "example": [
+              "689268c7a64d801ef7bb44aa"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "deleteAll": {
+            "type": "boolean",
+            "description": "Delete every trained page of the knowledge base instead of only urlIds, narrowed by excludeUrlIds and search. Defaults to false.",
+            "default": false,
+            "example": false
+          },
+          "excludeUrlIds": {
+            "description": "Ids of trained pages to keep when deleteAll is true. At most 50000.",
+            "maxItems": 50000,
+            "example": [
+              "689268c7a64d801ef7bb44aa"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "search": {
+            "type": "string",
+            "description": "Substring filter (case-insensitive) matched against `url` or `title` to scope deleteAll to filtered rows only. Mirrors the search semantics of the list endpoint.",
+            "example": "blog"
+          }
+        },
+        "required": [
+          "urlIds"
+        ]
+      },
+      "DeleteWebsiteUrlResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Indicates if the operation was successful",
+            "example": true
+          },
+          "deletedCount": {
+            "type": "number",
+            "description": "Number of URLs deleted",
+            "example": 2
+          },
+          "message": {
+            "type": "string",
+            "description": "Success message",
+            "example": "URLs deleted successfully"
+          }
+        },
+        "required": [
+          "success",
+          "deletedCount",
+          "message"
+        ]
+      },
+      "FileDetailsDTO": {
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "description": "File creation timestamp",
+            "example": "2025-08-25T11:44:29.904Z"
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Whether the file is deleted",
+            "example": false
+          },
+          "name": {
+            "type": "string",
+            "description": "Original file name",
+            "example": "test.docx"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location identifier",
+            "example": "qIyivCmsuEOSnyoFYEej"
+          },
+          "knowledgeBaseId": {
+            "type": "string",
+            "description": "Knowledge base identifier",
+            "example": "byP7JUyYiHC2EdbpSpdB"
+          },
+          "size": {
+            "type": "number",
+            "description": "File size in bytes",
+            "example": 6471
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "MIME type of the file",
+            "example": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          },
+          "encoding": {
+            "type": "string",
+            "description": "File encoding",
+            "example": "7bit"
+          },
+          "status": {
+            "type": "string",
+            "description": "File processing status",
+            "example": "PROCESSED",
+            "enum": [
+              "UPLOADED",
+              "DELETED",
+              "PROCESSING",
+              "CHUNKING",
+              "PROCESSED",
+              "FAILED",
+              "EXTRACTING_CONTENT"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "File last update timestamp",
+            "example": "2025-08-25T11:46:36.238Z"
+          },
+          "id": {
+            "type": "string",
+            "description": "File unique identifier",
+            "example": "iX0Ybt39yeZ7oEphewiM"
+          },
+          "importedFrom": {
+            "type": "string",
+            "description": "Source of the file import",
+            "enum": [
+              "LOCAL",
+              "GOOGLE_DRIVE"
+            ],
+            "example": "LOCAL"
+          },
+          "driveFileId": {
+            "type": "string",
+            "description": "Google Drive file ID (present for GOOGLE_DRIVE imports)",
+            "example": "1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms"
+          },
+          "driveConnectionId": {
+            "type": "string",
+            "description": "OAuth connection ID used for the Google Drive import",
+            "example": "ocQHyuzHvysMo5N5VsXc"
+          }
+        },
+        "required": [
+          "createdAt",
+          "deleted",
+          "name",
+          "locationId",
+          "knowledgeBaseId",
+          "size",
+          "mimeType",
+          "encoding",
+          "status",
+          "updatedAt",
+          "id"
+        ]
+      },
+      "GetAllFilesResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "success",
+            "example": true
+          },
+          "data": {
+            "description": "data",
+            "type": "object",
+            "example": {
+              "files": [],
+              "count": 0
+            },
+            "properties": {
+              "files": {
+                "description": "Uploaded files for the knowledge base",
+                "type": "array",
+                "example": [],
+                "items": {
+                  "$ref": "#/components/schemas/FileDetailsDTO"
+                }
+              },
+              "count": {
+                "type": "number",
+                "description": "Total number of files matching the query",
+                "example": 0
+              }
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "GetFileByIdResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "success",
+            "example": true
+          },
+          "data": {
+            "description": "data",
+            "example": {
+              "id": "iX0Ybt39yeZ7oEphewiM",
+              "name": "test.docx",
+              "locationId": "qIyivCmsuEOSnyoFYEej",
+              "knowledgeBaseId": "byP7JUyYiHC2EdbpSpdB",
+              "size": 6471,
+              "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "encoding": "7bit",
+              "status": "PROCESSED",
+              "deleted": false,
+              "createdAt": "2025-08-25T11:44:29.904Z",
+              "updatedAt": "2025-08-25T11:46:36.238Z"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FileDetailsDTO"
+              }
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "CreateFileResponseDataDTO": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "url of the uploaded file",
+            "example": "https://storage.googleapis.com/bucket/locations/abc123/file.pdf"
+          },
+          "fileId": {
+            "type": "string",
+            "description": "file id of the uploaded file",
+            "example": "ocQHyuzHvysMo5N5VsXc"
+          },
+          "folderPath": {
+            "type": "string",
+            "description": "folder path of the uploaded file",
+            "example": "locations/ocQHyuzHvysMo5N5VsXc"
+          }
+        },
+        "required": [
+          "url",
+          "fileId",
+          "folderPath"
+        ]
+      },
+      "CreateFileResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "success",
+            "example": true
+          },
+          "data": {
+            "description": "details of the uploaded file",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CreateFileResponseDataDTO"
+              }
+            ],
+            "example": {
+              "url": "https://storage.googleapis.com/bucket/locations/abc123/file.pdf",
+              "fileId": "ocQHyuzHvysMo5N5VsXc",
+              "folderPath": "locations/ocQHyuzHvysMo5N5VsXc"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "DeleteFileResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "success",
+            "example": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "KnowledgeBaseListItemDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Knowledge base ID",
+            "example": "ZwTB8S0yo0FIBY6OPZTD"
+          },
+          "name": {
+            "type": "string",
+            "description": "Knowledge base name",
+            "example": "bot training kb"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Date when knowledge base was created",
+            "example": "2025-08-02T20:26:57.057Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Date when knowledge base was last updated",
+            "example": "2025-08-02T20:26:57.057Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "createdAt"
+        ]
+      },
+      "GetAllKnowledgeBasesPaginatedDataDTO": {
+        "type": "object",
+        "properties": {
+          "knowledgeBases": {
+            "description": "Array of knowledge bases",
+            "example": [
+              {
+                "id": "ZwTB8S0yo0FIBY6OPZTD",
+                "name": "My Knowledge Base",
+                "createdAt": "2025-08-02T20:26:57.057Z"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeBaseListItemDTO"
+            }
+          },
+          "activeCount": {
+            "type": "number",
+            "description": "Total count of all active knowledge bases",
+            "example": 16
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Whether there are more knowledge bases available",
+            "example": true
+          },
+          "lastKnowledgeBaseId": {
+            "type": "string",
+            "description": "ID of the last knowledge base in this page (use for next page request)",
+            "example": "ZwTB8S0yo0FIBY6OPZTD"
+          }
+        },
+        "required": [
+          "knowledgeBases",
+          "activeCount",
+          "hasMore"
+        ]
+      },
+      "GetAllKnowledgeBasesPaginatedResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Success status of the operation",
+            "example": true
+          },
+          "data": {
+            "description": "Paginated knowledge bases data",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GetAllKnowledgeBasesPaginatedDataDTO"
+              }
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "KnowledgeBaseMetadataDTO": {
+        "type": "object",
+        "properties": {
+          "faqs": {
+            "type": "number",
+            "description": "Number of FAQs in the knowledge base",
+            "example": 2
+          },
+          "urls": {
+            "type": "number",
+            "description": "Number of trained URLs in the knowledge base",
+            "example": 64
+          },
+          "richText": {
+            "type": "number",
+            "description": "Number of rich text documents in the knowledge base",
+            "example": 0
+          },
+          "files": {
+            "type": "number",
+            "description": "Number of files in the knowledge base",
+            "example": 0
+          },
+          "webSearches": {
+            "type": "number",
+            "description": "Number of web search configs in the knowledge base",
+            "example": 0
+          },
+          "tables": {
+            "type": "number",
+            "description": "Number of tables in the knowledge base",
+            "example": 0
+          }
+        },
+        "required": [
+          "faqs",
+          "urls",
+          "richText",
+          "files",
+          "webSearches",
+          "tables"
+        ]
+      },
+      "GetKnowledgeBaseByIdDataDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Knowledge base ID",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "name": {
+            "type": "string",
+            "description": "Knowledge base name",
+            "example": "KB for Bot Training"
+          },
+          "nameLowerCase": {
+            "type": "string",
+            "description": "Knowledge base name in lowercase, derived from name",
+            "example": "kb for bot training"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location ID",
+            "example": "qIyivCmsuEOSnyoFYEej"
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Always false here: a deleted knowledge base returns 400 \"Knowledge base not found\" instead",
+            "example": false
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date when knowledge base was created",
+            "example": "2025-08-01T07:50:41.244Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date when knowledge base was last updated",
+            "example": "2025-08-01T10:05:58.694Z"
+          },
+          "kbMetadata": {
+            "description": "Content counts of the knowledge base. The response is cached for up to 60 seconds, so a count can lag a recent change. A count that cannot be read is returned as 0.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KnowledgeBaseMetadataDTO"
+              }
+            ],
+            "readOnly": true
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether this is the sub-account's default knowledge base. The default knowledge base is created automatically and cannot be deleted; workflow and automation actions fall back to it when no knowledge base is selected.",
+            "example": false
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the knowledge base",
+            "example": "This is a knowledge base for bot training"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nameLowerCase",
+          "locationId",
+          "deleted",
+          "createdAt",
+          "updatedAt",
+          "kbMetadata"
+        ]
+      },
+      "GetKnowledgeBaseByIdResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Success status of the operation",
+            "example": true
+          },
+          "data": {
+            "description": "Knowledge base details",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GetKnowledgeBaseByIdDataDTO"
+              }
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "CreateKnowledgeBaseDTO": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the knowledge base",
+            "example": "My Knowledge Base"
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional description of the knowledge base",
+            "example": "A knowledge base for customer support FAQs"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "The location ID this knowledge base belongs to",
+            "example": "qIyivCmsuEOSnyoFYEej"
+          }
+        },
+        "required": [
+          "name",
+          "locationId"
+        ]
+      },
+      "KnowledgeBaseDataDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Knowledge base ID",
+            "example": "ZwTB8S0yo0FIBY6OPZTD"
+          },
+          "name": {
+            "type": "string",
+            "description": "Knowledge base name",
+            "example": "KB for Bot Training"
+          },
+          "nameLowerCase": {
+            "type": "string",
+            "description": "Knowledge base name in lowercase",
+            "example": "kb for bot training"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location ID",
+            "example": "qIyivCmsuEOSnyoFYEej"
+          },
+          "kbMetadata": {
+            "description": "Content counts of the knowledge base, all 0 when it is created",
+            "example": {
+              "faqs": 0,
+              "urls": 0,
+              "richText": 0,
+              "files": 0,
+              "webSearches": 0,
+              "tables": 0
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KnowledgeBaseMetadataDTO"
+              }
+            ],
+            "readOnly": true
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Whether the knowledge base is deleted",
+            "example": false
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Date when knowledge base was created",
+            "example": "2025-08-02T20:26:57.057Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Date when knowledge base was last updated",
+            "example": "2025-08-02T20:26:57.057Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nameLowerCase",
+          "locationId",
+          "kbMetadata",
+          "deleted",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateKnowledgeBaseResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Success status of the operation",
+            "example": true
+          },
+          "data": {
+            "description": "Created knowledge base details",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KnowledgeBaseDataDTO"
+              }
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "UpdateKnowledgeBaseDTO": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "field to update the name of the knowledge base",
+            "example": "My Updated Knowledge Base"
+          },
+          "description": {
+            "type": "string",
+            "description": "field to update the description of the knowledge base",
+            "example": "An updated description for this knowledge base"
+          }
+        }
+      },
+      "UpdateKnowledgeBaseResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Indicates if the update operation was successful",
+            "example": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "DeleteKnowledgeBaseResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Indicates if the delete operation was successful",
+            "example": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "ScopedCreateRichTextBodyDTO": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the rich text document",
+            "example": "Refund policy"
+          },
+          "content": {
+            "type": "string",
+            "description": "HTML or text content for the rich text document",
+            "example": "<p>Refunds are available within 30 days of purchase.</p>"
+          }
+        },
+        "required": [
+          "title",
+          "content"
+        ]
+      },
+      "DeleteRichTextResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Operation success status",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable result message",
+            "example": "Rich text deleted successfully"
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "RichTextEnvelopeDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Operation success status",
+            "example": true
+          },
+          "data": {
+            "description": "The rich text document",
+            "example": {
+              "id": "HqDZpF8GH3qvgJTmKCoL",
+              "title": "Refund policy",
+              "content": "<p>Refunds are available within 30 days of purchase.</p>",
+              "status": "training",
+              "knowledgeBaseId": "710KoEzy793Fxubft0bc",
+              "locationId": "qIyivCmsuEOSnyoFYEej",
+              "updatedAt": "2026-09-07T10:15:00.000Z"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RichTextResponseDTO"
+              }
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "RichTextListResponseDTO": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Operation success status",
+            "example": true
+          },
+          "data": {
+            "description": "Rich text documents for the knowledge base",
+            "type": "array",
+            "example": [
+              {
+                "id": "HqDZpF8GH3qvgJTmKCoL",
+                "title": "Refund policy",
+                "content": "<p>Refunds are available within 30 days of purchase.</p>",
+                "status": "training",
+                "knowledgeBaseId": "710KoEzy793Fxubft0bc",
+                "locationId": "qIyivCmsuEOSnyoFYEej",
+                "updatedAt": "2026-09-07T10:15:00.000Z"
+              }
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RichTextResponseDTO"
+            }
+          },
+          "startAfter": {
+            "type": "string",
+            "description": "ID of the last document in this page; pass it back as `startAfter` to fetch the next page. Absent when the page is empty.",
+            "example": "HqDZpF8GH3qvgJTmKCoL"
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "RichTextResponseDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Rich text document ID",
+            "example": "HqDZpF8GH3qvgJTmKCoL"
+          },
+          "title": {
+            "type": "string",
+            "description": "Title of the rich text document",
+            "example": "Refund policy"
+          },
+          "content": {
+            "type": "string",
+            "description": "HTML or text content of the rich text document",
+            "example": "<p>Refunds are available within 30 days of purchase.</p>"
+          },
+          "status": {
+            "type": "string",
+            "description": "Training status of the rich text document",
+            "enum": [
+              "training",
+              "trained",
+              "failed",
+              "aborted"
+            ],
+            "example": "training"
+          },
+          "knowledgeBaseId": {
+            "type": "string",
+            "description": "Knowledge base ID that owns the document",
+            "example": "710KoEzy793Fxubft0bc"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location ID that owns the knowledge base",
+            "example": "qIyivCmsuEOSnyoFYEej"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last update timestamp",
+            "example": "2026-09-07T10:15:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "content",
+          "status",
+          "knowledgeBaseId",
+          "locationId"
+        ]
+      },
+      "ScopedUpdateRichTextBodyDTO": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Updated title of the rich text document",
+            "example": "Updated refund policy"
+          },
+          "content": {
+            "type": "string",
+            "description": "Updated HTML or text content for the rich text document",
+            "example": "<p>Refunds are available within 45 days of purchase.</p>"
+          }
+        }
+      },
+      "CrawledUrlErrorDTO": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable failure code",
+            "example": "HTTP_403_FORBIDDEN"
+          },
+          "category": {
+            "type": "string",
+            "description": "Failure category, for grouping",
+            "example": "HTTP"
+          },
+          "message": {
+            "type": "string",
+            "description": "User-facing headline, derived from the code",
+            "example": "This page returned 403 Forbidden"
+          },
+          "guidance": {
+            "type": "string",
+            "description": "User-facing remediation line",
+            "example": "The site blocked our crawler. Allow our user agent, or remove this page."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "Whether the crawler will retry this page",
+            "example": false
+          }
+        }
+      },
+      "ForbiddenDTO": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code",
+            "example": 403
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message",
+            "example": "Forbidden resource"
+          },
+          "error": {
+            "type": "string",
+            "description": "Error type",
+            "example": "Forbidden"
+          }
+        }
+      },
+      "NotFoundDTO": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code",
+            "example": 404
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message",
+            "example": "Not Found"
+          },
+          "error": {
+            "type": "string",
+            "description": "Error type",
+            "example": "Not Found"
+          }
+        }
+      }
+    }
+  },
+  "x-tagGroups": {
+    "name": "Knowledge Base",
+    "tags": [
+      "Knowledge Base",
+      "Web Crawler",
+      "Faqs",
+      "Files",
+      "Rich Text"
+    ]
+  }
+}

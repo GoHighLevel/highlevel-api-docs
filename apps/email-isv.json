@@ -8,25 +8,27 @@
         "description": "Verify Email",
         "parameters": [
           {
+            "name": "locationId",
+            "required": true,
+            "in": "query",
+            "description": "Location Id, The email verification charges will be deducted from this location (if rebilling is enabled) / company wallet",
+            "schema": {
+              "example": "5DP4iH6HLkQsiKESj6rh",
+              "type": "string"
+            }
+          },
+          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
             "required": true,
+            "example": "2021-07-28",
             "schema": {
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "query",
-            "example": "5DP4iH6HLkQsiKESj6rh",
-            "description": "Location Id, The email verification charges will be deducted from this location (if rebilling is enabled) / company wallet",
-            "schema": {
-              "type": "string"
+              ],
+              "example": "2021-07-28"
             }
           }
         ],
@@ -94,7 +96,9 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "lc-email.readonly"
+            ]
           }
         ]
       }
@@ -174,7 +178,8 @@
           "isEmailValid": {
             "type": "boolean",
             "example": false,
-            "description": "Email verification status"
+            "description": "Email verification status",
+            "deprecated": true
           }
         }
       },
@@ -224,6 +229,7 @@
               "isEmailValid": false
             },
             "description": "Lead Connector email verification recomendation",
+            "deprecated": true,
             "allOf": [
               {
                 "$ref": "#/components/schemas/LeadConnectorRecomandationDto"

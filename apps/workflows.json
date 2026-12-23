@@ -12,6 +12,7 @@
             "in": "header",
             "description": "API Version",
             "required": true,
+            "example": "2021-07-28",
             "schema": {
               "type": "string",
               "enum": [
@@ -21,6 +22,7 @@
           },
           {
             "name": "locationId",
+            "description": "Sub-Account (Location) ID to fetch workflows for",
             "required": true,
             "in": "query",
             "example": "ve9EPM428h8vShlRW1KT",
@@ -66,6 +68,55 @@
               "application/json": {
                 "schema": {
                   "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. The integration (OAuth app or private integration) went over its daily quota or its 10-second burst limit for this sub-account, reported in the `X-RateLimit-*` headers; for private integrations the daily quota is shared by every private integration token of the sub-account. The request was not run. `Retry-After` is not sent: if `X-RateLimit-Daily-Remaining` is 0, wait `X-RateLimit-Daily-Reset` milliseconds; otherwise wait 10 seconds, then retry. The body message is `Too Many Requests`.",
+            "headers": {
+              "X-RateLimit-Max": {
+                "description": "The integration's requests per burst window for this sub-account",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "The integration's requests left in the current burst window",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Interval-Milliseconds": {
+                "description": "Length of the burst window",
+                "schema": {
+                  "type": "integer",
+                  "example": 10000
+                }
+              },
+              "X-RateLimit-Limit-Daily": {
+                "description": "The integration's daily request quota for this sub-account",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Daily-Remaining": {
+                "description": "Requests left in the daily quota",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Daily-Reset": {
+                "description": "Milliseconds until the daily quota resets",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowRateLimitedDto"
                 }
               }
             }
@@ -142,30 +193,41 @@
         "properties": {
           "id": {
             "type": "string",
+            "description": "Unique identifier of the workflow",
             "example": "78559bb3-b920-461e-b010-7b2a2816d2a9"
           },
           "name": {
             "type": "string",
+            "description": "Name of the workflow",
             "example": "First Workflow"
           },
           "status": {
             "type": "string",
-            "example": "draft"
+            "description": "Publish state of the workflow: `draft` or `published`",
+            "example": "draft",
+            "enum": [
+              "draft",
+              "published"
+            ]
           },
           "version": {
             "type": "number",
+            "description": "Version number of the workflow",
             "example": 2
           },
           "createdAt": {
             "type": "string",
+            "description": "ISO timestamp when the workflow was created",
             "example": "2021-05-26T11:33:49.000Z"
           },
           "updatedAt": {
             "type": "string",
+            "description": "ISO timestamp when the workflow was last updated",
             "example": "2021-05-26T11:33:49.000Z"
           },
           "locationId": {
             "type": "string",
+            "description": "Sub-Account (Location) ID the workflow belongs to",
             "example": "eBG6WapS3v4ZqwA45MTxtYJ"
           }
         }
@@ -175,9 +237,36 @@
         "properties": {
           "workflows": {
             "type": "array",
+            "description": "List of workflows for the given Sub-Account (Location)",
+            "example": [
+              {
+                "id": "78559bb3-b920-461e-b010-7b2a2816d2a9",
+                "name": "First Workflow",
+                "status": "draft",
+                "version": 2,
+                "createdAt": "2021-05-26T11:33:49.000Z",
+                "updatedAt": "2021-05-26T11:33:49.000Z",
+                "locationId": "eBG6WapS3v4ZqwA45MTxtYJ"
+              }
+            ],
             "items": {
               "$ref": "#/components/schemas/WorkflowSchema"
             }
+          }
+        }
+      },
+      "WorkflowRateLimitedDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code",
+            "example": 429
+          },
+          "message": {
+            "type": "string",
+            "description": "`Too Many Requests` when the integration's quota is spent, `Too Many Requests !` when the sub-account budget is spent. Branch on the status code, not this text.",
+            "example": "Too Many Requests !"
           }
         }
       }

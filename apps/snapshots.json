@@ -14,9 +14,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": [
-                "2021-07-28"
-              ]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -62,9 +60,7 @@
             }
           }
         },
-        "tags": [
-          "Snapshots"
-        ],
+        "tags": ["Snapshots"],
         "security": [
           {
             "Agency-Access": []
@@ -93,9 +89,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": [
-                "2021-07-28"
-              ]
+              "enum": ["2021-07-28"]
             }
           }
         ],
@@ -141,9 +135,7 @@
             }
           }
         },
-        "tags": [
-          "Snapshots"
-        ],
+        "tags": ["Snapshots"],
         "security": [
           {
             "Agency-Access": []
@@ -178,19 +170,21 @@
           {
             "name": "from",
             "required": true,
+            "description": "Only accepts ISO 8601 format",
             "in": "query",
             "schema": {
               "type": "string",
-              "example": "10-10-2022 12:00 AM"
+              "example": "2022-10-10T12:00:00Z or 2022-10-10"
             }
           },
           {
             "name": "to",
             "required": true,
+            "description": "Only accepts ISO 8601 format",
             "in": "query",
             "schema": {
               "type": "string",
-              "example": "12-18-2023 11:59 PM"
+              "example": "2023-12-18T11:59:59Z or 2023-12-18"
             }
           },
           {
@@ -205,7 +199,8 @@
           },
           {
             "name": "limit",
-            "required": true,
+            "required": false,
+            "description": "Limit of documents to return. Default is 20",
             "in": "query",
             "schema": {
               "type": "string",
@@ -219,9 +214,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": [
-                "2021-07-28"
-              ]
+              "enum": ["2021-07-28"]
             }
           }
         ],
@@ -307,9 +300,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": [
-                "2021-07-28"
-              ]
+              "enum": ["2021-07-28"]
             }
           }
         ],
@@ -345,9 +336,7 @@
             }
           }
         },
-        "tags": [
-          "Snapshots"
-        ],
+        "tags": ["Snapshots"],
         "security": [
           {
             "Agency-Access": []
@@ -444,12 +433,7 @@
             "type": "string",
             "example": "permanent_link",
             "description": "Type of share link to generate",
-            "enum": [
-              "link",
-              "permanent_link",
-              "agency_link",
-              "location_link"
-            ]
+            "enum": ["link", "permanent_link", "agency_link", "location_link"]
           },
           "relationship_number": {
             "type": "string",
@@ -462,10 +446,7 @@
             "description": "Comma separated Sub-Account ids to create sub-account restricted share link"
           }
         },
-        "required": [
-          "snapshot_id",
-          "share_type"
-        ]
+        "required": ["snapshot_id", "share_type"]
       },
       "CreateSnapshotShareLinkSuccessfulResponseDTO": {
         "type": "object",
@@ -567,8 +548,6 @@
   },
   "x-tagGroups": {
     "name": "Snapshots",
-    "tags": [
-      "Snapshots"
-    ]
+    "tags": ["Snapshots"]
   }
 }

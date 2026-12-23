@@ -15,7 +15,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -104,9 +104,7 @@
             }
           }
         },
-        "tags": [
-          "Saas"
-        ],
+        "tags": ["Saas"],
         "security": [
           {
             "Agency-Access": []
@@ -116,7 +114,7 @@
     },
     "/saas-api/public-api/update-saas-subscription/{locationId}": {
       "put": {
-        "operationId": "update-saas-subscription-deprecated",
+        "operationId": "generate-payment-link-deprecated",
         "summary": "Update SaaS subscription",
         "description": "Update SaaS subscription for given locationId and customerId",
         "deprecated": true,
@@ -128,7 +126,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -204,9 +202,7 @@
             }
           }
         },
-        "tags": [
-          "Saas"
-        ],
+        "tags": ["Saas"],
         "security": [
           {
             "Agency-Access": []
@@ -228,7 +224,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -304,9 +300,7 @@
             }
           }
         },
-        "tags": [
-          "Saas"
-        ],
+        "tags": ["Saas"],
         "security": [
           {
             "Agency-Access": []
@@ -318,7 +312,7 @@
       "post": {
         "operationId": "enable-saas-location-deprecated",
         "summary": "Enable SaaS for Sub-Account (Formerly Location)",
-        "description": "<div>\n                  <p>Enable SaaS for Sub-Account (Formerly Location) based on the data provided</p>\n                  <div>\n                    <span style= \"display: inline-block;\n                                width: 25px; height: 25px;\n                                background-color: yellow;\n                                color: black;\n                                font-weight: bold;\n                                font-size: 24px;\n                                text-align: center;\n                                line-height: 22px;\n                                border: 2px solid black;\n                                border-radius: 10%;\n                                margin-right: 10px;\">\n                                !\n                      </span>\n                      <span>\n                        <strong>\n                          This feature is only available on Agency Pro ($497) plan.\n                        </strong>\n                      </span>\n                  </div>\n                </div>\n    ",
+        "description": "<div>\n                  <p>Enable SaaS for Sub-Account (Formerly Location) based on the data provided</p> \n                  <div>\n<span>\n                     :::info\n This feature is only available on Agency Pro ($497) plan.\n :::  \n </span>\n                  </div>\n                </div>\n    ",
         "deprecated": true,
         "parameters": [
           {
@@ -328,7 +322,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -404,9 +398,7 @@
             }
           }
         },
-        "tags": [
-          "Saas"
-        ],
+        "tags": ["Saas"],
         "security": [
           {
             "Agency-Access": []
@@ -428,7 +420,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -504,9 +496,7 @@
             }
           }
         },
-        "tags": [
-          "Saas"
-        ],
+        "tags": ["Saas"],
         "security": [
           {
             "Agency-Access": []
@@ -528,7 +518,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -604,9 +594,7 @@
             }
           }
         },
-        "tags": [
-          "Saas"
-        ],
+        "tags": ["Saas"],
         "security": [
           {
             "Agency-Access": []
@@ -622,23 +610,13 @@
         "deprecated": true,
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -723,23 +701,13 @@
         "deprecated": true,
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -831,23 +799,13 @@
         "deprecated": true,
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -939,23 +897,13 @@
         "deprecated": true,
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -1047,23 +995,13 @@
         "deprecated": true,
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -1154,45 +1092,41 @@
         "description": "Get locations by stripeCustomerId or stripeSubscriptionId with companyId",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
-            }
-          },
-          {
-            "name": "customerId",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "subscriptionId",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
+              "enum": ["2021-07-28"]
             }
           },
           {
             "name": "companyId",
             "required": true,
             "in": "query",
+            "description": "Company ID to filter locations",
+            "example": "5DP4iH6HLkQsiKESj6rh",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customerId",
+            "required": false,
+            "in": "query",
+            "description": "Stripe customer ID to find locations for",
+            "example": "cus_OD2oBjRfKEF6FV",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subscriptionId",
+            "required": false,
+            "in": "query",
+            "description": "Stripe subscription ID to find locations for",
+            "example": "sub_1NVqlLByVlfITvRXgirIdpyc",
             "schema": {
               "type": "string"
             }
@@ -1200,7 +1134,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Locations retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": ["Saas"],
@@ -1218,23 +1162,13 @@
         "description": "Update SaaS subscription for given locationId and customerId",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -1276,23 +1210,13 @@
         "description": "Disable SaaS for locations for given locationIds",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -1331,18 +1255,8 @@
       "post": {
         "operationId": "enable-saas-location",
         "summary": "Enable SaaS for Sub-Account (Formerly Location)",
-        "description": "<div>\n                  <p>Enable SaaS for Sub-Account (Formerly Location) based on the data provided</p>\n                  <div>\n                    <span style= \"display: inline-block;\n                                width: 25px; height: 25px;\n                                background-color: yellow;\n                                color: black;\n                                font-weight: bold;\n                                font-size: 24px;\n                                text-align: center;\n                                line-height: 22px;\n                                border: 2px solid black;\n                                border-radius: 10%;\n                                margin-right: 10px;\">\n                                !\n                      </span>\n                      <span>\n                        <strong>\n                          This feature is only available on Agency Pro ($497) plan.\n                        </strong>\n                      </span>\n                  </div>\n                </div>\n    ",
+        "description": "<div>\n                  <p>Enable SaaS for Sub-Account (Formerly Location) based on the data provided</p> \n                  <div>\n<span>\n                     :::info\n This feature is only available on Agency Pro ($497) plan.\n :::  \n </span>\n                  </div>\n                </div>\n    ",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "Version",
             "in": "header",
@@ -1350,7 +1264,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -1392,23 +1306,13 @@
         "description": "Pause Sub account for given locationId",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -1450,23 +1354,13 @@
         "description": "Bulk update rebilling for given locationIds",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -1508,23 +1402,13 @@
         "description": "Fetch all agency subscription plans for a given company ID",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -1556,23 +1440,13 @@
         "description": "Fetch subscription details for a specific location from location metadata",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -1612,23 +1486,13 @@
         "description": "Enable SaaS mode for multiple locations with support for both SaaS v1 and v2",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -1670,23 +1534,13 @@
         "description": "Fetch all SaaS-activated locations for a company with pagination",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -1726,23 +1580,13 @@
         "description": "Fetch a specific SaaS plan by plan ID",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-04-15"]
+              "enum": ["2021-07-28"]
             }
           },
           {
@@ -1771,6 +1615,317 @@
         "security": [
           {
             "Agency-Access": []
+          }
+        ]
+      }
+    },
+    "/saas/allow-attach-rebilling/{locationId}": {
+      "post": {
+        "operationId": "allow-attach-rebilling",
+        "summary": "Allow Attach Rebilling",
+        "description": "Marks a SaaS sub-account as awaiting rebilling attach and optionally stores the rebilling configuration that should be applied when the rebilling config is created. Sets payment_pending on the sub-account. Only allowed when the sub-account is in setup_pending state.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["2021-07-28"]
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location ID (Sub-account) to allow attach rebilling for",
+            "example": "AUKAtFVo0lWezBsBQ3FE",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllowAttachRebillingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Allow attach rebilling completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllowAttachRebillingResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable entity (e.g. sub-account already in saas mode activated, or not in setup_pending state)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Saas"],
+        "security": [
+          {
+            "Agency-Access": ["saas/company.read"]
+          }
+        ]
+      }
+    },
+    "/saas-api/public-api/companies/{companyId}/locations/{locationId}/wallet-balance": {
+      "get": {
+        "operationId": "getLocationWalletBalance",
+        "summary": "Get Location Wallet Balance",
+        "description": "Fetch the wallet balance for a specific location. Returns a resource object with balance details.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["2021-07-28"]
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "description": "Company ID that owns the location",
+            "example": "5DP4iH6HLkQsiKESj6rh",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location ID to get wallet balance for",
+            "example": "AUKAtFVo0lWezBsBQ3FE",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Location wallet balance retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationWalletBalanceDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Saas"],
+        "security": [
+          {
+            "Agency-Access": ["saas/company.read"]
+          }
+        ]
+      }
+    },
+    "/saas-api/public-api/companies/{companyId}/locations/{locationId}/wallet-balance/complimentary-credits": {
+      "post": {
+        "operationId": "updateLocationWalletBalance",
+        "summary": "Update Location Wallet Balance",
+        "description": "Update the wallet balance or complimentary credit settings for a specific location. Supports partial updates via updateMask field (AIP-134 compliant).",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["2021-07-28"]
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "description": "Company ID that owns the location",
+            "example": "5DP4iH6HLkQsiKESj6rh",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location ID to update wallet balance for",
+            "example": "AUKAtFVo0lWezBsBQ3FE",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplimentaryCreditDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Location wallet balance updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationWalletBalanceDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Saas"],
+        "security": [
+          {
+            "Agency-Access": ["saas/company.write"]
           }
         ]
       }
@@ -2050,7 +2205,6 @@
               "EmailSmtp",
               "EmailVerification",
               "autoCompleteAddress",
-              "funnelAI",
               "domainPurchase",
               "Phone",
               "Email"
@@ -2645,13 +2799,137 @@
           "createdAt",
           "updatedAt"
         ]
+      },
+      "LocationWalletBalanceDto": {
+        "type": "object",
+        "properties": {
+          "walletId": {
+            "type": "string",
+            "description": "Wallet Id",
+            "example": "xyz789"
+          },
+          "balance": {
+            "type": "number",
+            "description": "Current wallet balance",
+            "example": 1500.5
+          },
+          "complimentaryCredits": {
+            "type": "number",
+            "description": "Complimentary credits amount",
+            "example": 100
+          }
+        },
+        "required": ["walletId", "balance", "complimentaryCredits"]
+      },
+      "ComplimentaryCreditDTO": {
+        "type": "object",
+        "properties": {
+          "complimentaryCreditsAmount": {
+            "type": "number",
+            "description": "Credit amount to be added",
+            "example": 100
+          }
+        }
+      },
+      "AttachedRebillingProductConfigDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Enable rebilling for the product",
+            "example": true
+          },
+          "markup": {
+            "type": "number",
+            "description": "Additional value to be added in terms of percentage",
+            "example": 300
+          },
+          "price": {
+            "type": "number",
+            "description": "Product price override",
+            "example": 0.0025
+          }
+        },
+        "required": ["enabled", "markup"]
+      },
+      "AllowAttachRebillingDto": {
+        "type": "object",
+        "properties": {
+          "companyId": {
+            "type": "string",
+            "description": "Company ID owning the location",
+            "example": "5DP4iH6HLkQsiKESj6rh"
+          },
+          "attachedRebillingConfig": {
+            "type": "object",
+            "description": "Map of rebilling product code to its config. When provided, this gets stored on the sub-account so it can be applied when the rebilling config is created. Omit to only mark the sub-account as awaiting rebilling attach without any pre-configured products. Possible product keys: `contentAI`, `workflow_premium_actions`, `workflow_ai`, `conversationAI`, `whatsApp`, `reviewsAI`, `EmailVerification`, `funnelAI`, `domainPurchase`, `Phone`, `Email`, `agentStudio`, `askai`, `aiStudio`.",
+            "example": {
+              "EmailVerification": {
+                "enabled": true,
+                "markup": 4,
+                "price": 0.0025
+              },
+              "Phone": {
+                "enabled": true,
+                "markup": 3
+              },
+              "agentStudio": {
+                "enabled": true,
+                "markup": 8,
+                "price": 0.25
+              },
+              "contentAI": {
+                "enabled": true,
+                "markup": 5,
+                "price": 0.09
+              },
+              "domainPurchase": {
+                "enabled": true,
+                "markup": 3
+              }
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AttachedRebillingProductConfigDto"
+            }
+          }
+        },
+        "required": ["companyId"]
+      },
+      "AllowAttachRebillingResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Indicates if the allow attach rebilling operation succeeded",
+            "example": true
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location ID the rebilling config was attached to",
+            "example": "AUKAtFVo0lWezBsBQ3FE"
+          },
+          "attachedRebillingConfig": {
+            "type": "object",
+            "description": "Stored rebilling configuration on the location. Markup is the internal percentage value converted from the request multiplier (e.g. 4 -> 300%, 3 -> 200%).",
+            "example": {
+              "EmailVerification": {
+                "enabled": true,
+                "markup": 300,
+                "price": 0.0025
+              },
+              "Phone": {
+                "enabled": true,
+                "markup": 200
+              }
+            }
+          }
+        },
+        "required": ["success", "locationId", "attachedRebillingConfig"]
       }
     }
   },
   "x-tagGroups": {
     "name": "Saas",
-    "tags": [
-      "Saas"
-    ]
+    "tags": ["Saas"]
   }
 }

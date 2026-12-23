@@ -1,0 +1,3282 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/custom-fields/": {
+      "get": {
+        "operationId": "list-custom-fields",
+        "x-version-added": "v4",
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "label": "List contact fields",
+            "source": "curl -X GET 'https://services.leadconnectorhq.com/custom-fields/?objectKey=contact&limit=100' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>'"
+          },
+          {
+            "lang": "cURL",
+            "label": "Next page",
+            "source": "curl -X GET 'https://services.leadconnectorhq.com/custom-fields/?objectKey=contact&limit=100&skip=100' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>'"
+          },
+          {
+            "lang": "cURL",
+            "label": "Folders only (to find a parentId)",
+            "source": "curl -X GET 'https://services.leadconnectorhq.com/custom-fields/?objectKey=contact&documentType=FOLDER' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>'"
+          },
+          {
+            "lang": "cURL",
+            "label": "Sorted by name, some properties only",
+            "source": "curl -X GET 'https://services.leadconnectorhq.com/custom-fields/?objectKey=contact&sort=name:asc&fields=id,name,dataType,fieldKey' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>'"
+          },
+          {
+            "lang": "cURL",
+            "label": "Search by name, custom fields only",
+            "source": "curl -X GET 'https://services.leadconnectorhq.com/custom-fields/?objectKey=contact&query=pet&includeStandards=false' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>'"
+          },
+          {
+            "lang": "cURL",
+            "label": "Every object",
+            "source": "curl -X GET 'https://services.leadconnectorhq.com/custom-fields/?objectKey=all&documentType=FIELD' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>'"
+          }
+        ],
+        "summary": "List custom fields",
+        "description": "Returns the custom fields and folders of one object, or of every object, in the authenticated sub-account. Path: `/custom-fields/`.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "Send `v4`. This endpoint exists only in v4; without the header it returns 404.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "skip",
+            "required": false,
+            "in": "query",
+            "description": "Number of records to skip before the page starts: 0 by default.",
+            "schema": {
+              "minimum": 0,
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated `property:direction` pairs, direction `asc` or `desc`. Sortable: `id`, `name`, `fieldKey`, `position`. Records keep a stable order by id after the last pair. An unknown property returns 400.",
+            "schema": {
+              "example": "name:asc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "description": "Lists only the records whose name contains this text, ignoring case.",
+            "schema": {
+              "example": "pet",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fields",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated properties to return for each record, as the response documents them; `id` is always returned. An unknown name returns 400.",
+            "schema": {
+              "example": "id,name,dataType,dateAdded",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of records to return: 100 by default, up to 1000. Page through larger lists with `skip`; `total` counts every match. Above 1000 returns 422.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "example": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "objectKey",
+            "required": true,
+            "in": "query",
+            "description": "Object whose fields to list, such as `contact`, `opportunity` or `custom_objects.pet`; `all` lists every object. An unknown object returns 400.",
+            "schema": {
+              "example": "contact",
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentType",
+            "required": false,
+            "in": "query",
+            "description": "Which records to list: `FIELD` (fields only), `FOLDER` (folders only) or `ALL` (both, the default).",
+            "schema": {
+              "example": "ALL",
+              "enum": [
+                "FIELD",
+                "FOLDER",
+                "ALL"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeStandards",
+            "required": false,
+            "in": "query",
+            "description": "Whether standard fields are listed. Standard folders are always listed.",
+            "schema": {
+              "default": true,
+              "example": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "parentId",
+            "required": false,
+            "in": "query",
+            "description": "Lists only the records in this folder.",
+            "schema": {
+              "example": "65f1a2b3c4d5e6f708192a3b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The custom fields were returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListCustomFieldsResponse"
+                },
+                "examples": {
+                  "page": {
+                    "summary": "A page of contact fields",
+                    "value": {
+                      "customFields": [
+                        {
+                          "id": "661c06b4ffde146bdb469442",
+                          "name": "Pet name",
+                          "locationId": "ve9EPM428h8vShlRW1KT",
+                          "objectKey": "contact",
+                          "fieldKey": "contact.pet_name",
+                          "dataType": "TEXT",
+                          "standard": false,
+                          "placeholder": "Enter the pet name",
+                          "position": 2750,
+                          "parentId": "65f1a2b3c4d5e6f708192a3b",
+                          "scopes": [],
+                          "dateAdded": "2026-01-15T10:30:00.000Z",
+                          "dateUpdated": "2026-01-15T10:30:00.000Z",
+                          "documentType": "FIELD"
+                        },
+                        {
+                          "id": "7a2d19c5e4b8f03a6d1e9b42",
+                          "name": "Lead source",
+                          "locationId": "ve9EPM428h8vShlRW1KT",
+                          "objectKey": "contact",
+                          "fieldKey": "contact.lead_source",
+                          "dataType": "SINGLE_OPTIONS",
+                          "standard": false,
+                          "placeholder": "",
+                          "position": 2800,
+                          "parentId": "65f1a2b3c4d5e6f708192a3b",
+                          "options": [
+                            {
+                              "label": "Website"
+                            },
+                            {
+                              "label": "Referral"
+                            },
+                            {
+                              "label": "Event"
+                            }
+                          ],
+                          "scopes": [],
+                          "dateAdded": "2026-01-15T10:30:00.000Z",
+                          "dateUpdated": "2026-01-15T10:30:00.000Z",
+                          "documentType": "FIELD"
+                        }
+                      ],
+                      "total": 2,
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An unknown `sort`, `fields` or `objectKey`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "badSort": {
+                    "summary": "400 for an unknown sort property",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Invalid sort expression: createdAt:desc.",
+                        "details": {
+                          "sortable": [
+                            "id",
+                            "name",
+                            "fieldKey",
+                            "position"
+                          ],
+                          "directions": [
+                            "asc",
+                            "desc"
+                          ]
+                        },
+                        "resolution": "Please verify the provided data meets the required format and constraints."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or is not allowed this operation (for example, it lacks the scope).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "invalidToken": {
+                    "summary": "Invalid access token",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Invalid JWT",
+                        "resolution": "Provide valid authentication credentials."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The access token is not a sub-account token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notSubAccount": {
+                    "summary": "Not a sub-account token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "This operation needs a sub-account access token.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The `Version: v4` header is missing: this endpoint exists only in v4.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AipErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RouteNotFoundDto"
+                    }
+                  ]
+                },
+                "examples": {
+                  "noVersion": {
+                    "summary": "Version header missing",
+                    "value": {
+                      "message": "Cannot GET /custom-fields/?objectKey=contact",
+                      "error": "Not Found",
+                      "statusCode": 404
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "- A query value is not allowed, for example `limit` above 1000.\n- A `locationId` was sent in the query.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "limit": {
+                    "summary": "422 when a value is out of range (limit above 1000)",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "limit must not be greater than 1000",
+                        "details": {
+                          "message": [
+                            "limit must not be greater than 1000"
+                          ],
+                          "error": "Unprocessable Entity",
+                          "statusCode": 422
+                        }
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests; retry after a pause.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Rate limit exceeded",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded.",
+                        "resolution": "Wait before making additional requests or contact support to increase limits."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request could not be completed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "internal": {
+                    "summary": "The request could not be completed",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "The custom field request could not be completed.",
+                        "resolution": "Try again later or contact support if the problem persists."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Custom Fields V2"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "locations/customFields.readonly"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "operationId": "create-custom-field",
+        "x-version-added": "v4",
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "label": "Text",
+            "source": "curl -X POST 'https://services.leadconnectorhq.com/custom-fields/' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"Pet name\",\n    \"dataType\": \"TEXT\",\n    \"objectKey\": \"contact\",\n    \"fieldKey\": \"contact.pet_name\",\n    \"parentId\": \"65f1a2b3c4d5e6f708192a3b\",\n    \"placeholder\": \"Enter the pet name\"\n  }'"
+          },
+          {
+            "lang": "cURL",
+            "label": "Dropdown",
+            "source": "curl -X POST 'https://services.leadconnectorhq.com/custom-fields/' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"Lead source\",\n    \"dataType\": \"SINGLE_OPTIONS\",\n    \"objectKey\": \"contact\",\n    \"fieldKey\": \"contact.lead_source\",\n    \"parentId\": \"65f1a2b3c4d5e6f708192a3b\",\n    \"options\": [\n      {\n        \"label\": \"Website\"\n      },\n      {\n        \"label\": \"Referral\"\n      },\n      {\n        \"label\": \"Event\"\n      }\n    ]\n  }'"
+          },
+          {
+            "lang": "cURL",
+            "label": "Dropdown (custom object)",
+            "source": "curl -X POST 'https://services.leadconnectorhq.com/custom-fields/' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"Breed\",\n    \"dataType\": \"SINGLE_OPTIONS\",\n    \"objectKey\": \"custom_objects.pet\",\n    \"fieldKey\": \"custom_objects.pet.breed\",\n    \"parentId\": \"65f1a2b3c4d5e6f708192a5d\",\n    \"options\": [\n      {\n        \"key\": \"labrador\",\n        \"label\": \"Labrador\"\n      },\n      {\n        \"key\": \"poodle\",\n        \"label\": \"Poodle\"\n      }\n    ]\n  }'"
+          },
+          {
+            "lang": "cURL",
+            "label": "Date (next 30 days, weekdays)",
+            "source": "curl -X POST 'https://services.leadconnectorhq.com/custom-fields/' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"Appointment date\",\n    \"dataType\": \"DATE\",\n    \"objectKey\": \"contact\",\n    \"fieldKey\": \"contact.appointment_date\",\n    \"parentId\": \"65f1a2b3c4d5e6f708192a3b\",\n    \"dateTimeValidation\": {\n      \"mode\": \"future_only\",\n      \"rollingDays\": 30,\n      \"daysAllowed\": [\n        1,\n        2,\n        3,\n        4,\n        5\n      ]\n    }\n  }'"
+          },
+          {
+            "lang": "cURL",
+            "label": "Date and time (range)",
+            "source": "curl -X POST 'https://services.leadconnectorhq.com/custom-fields/' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"Event start\",\n    \"dataType\": \"DATE_TIME\",\n    \"objectKey\": \"contact\",\n    \"fieldKey\": \"contact.event_start\",\n    \"parentId\": \"65f1a2b3c4d5e6f708192a3b\",\n    \"dateTimeValidation\": {\n      \"mode\": \"range\",\n      \"rangeMin\": \"2026-01-01\",\n      \"rangeMax\": \"2026-03-31\"\n    }\n  }'"
+          },
+          {
+            "lang": "cURL",
+            "label": "Time (business hours)",
+            "source": "curl -X POST 'https://services.leadconnectorhq.com/custom-fields/' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"Preferred call time\",\n    \"dataType\": \"TIME\",\n    \"objectKey\": \"contact\",\n    \"fieldKey\": \"contact.preferred_call_time\",\n    \"parentId\": \"65f1a2b3c4d5e6f708192a3b\",\n    \"dateTimeValidation\": {\n      \"mode\": \"range\",\n      \"rangeMin\": \"09:00\",\n      \"rangeMax\": \"17:30\"\n    }\n  }'"
+          },
+          {
+            "lang": "cURL",
+            "label": "URL (allowed domains)",
+            "source": "curl -X POST 'https://services.leadconnectorhq.com/custom-fields/' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"Company website\",\n    \"dataType\": \"URL\",\n    \"objectKey\": \"business\",\n    \"fieldKey\": \"business.company_website\",\n    \"parentId\": \"65f1a2b3c4d5e6f708192a4c\",\n    \"urlValidation\": {\n      \"mode\": \"allow_only\",\n      \"allowedDomains\": [\n        \"example.com\",\n        \"docs.example.com\"\n      ]\n    }\n  }'"
+          },
+          {
+            "lang": "cURL",
+            "label": "User",
+            "source": "curl -X POST 'https://services.leadconnectorhq.com/custom-fields/' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"Account manager\",\n    \"dataType\": \"USER\",\n    \"objectKey\": \"contact\",\n    \"fieldKey\": \"contact.account_manager\",\n    \"parentId\": \"65f1a2b3c4d5e6f708192a3b\",\n    \"userFieldConfig\": {\n      \"multiSelect\": false\n    }\n  }'"
+          },
+          {
+            "lang": "cURL",
+            "label": "File upload",
+            "source": "curl -X POST 'https://services.leadconnectorhq.com/custom-fields/' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"Signed contract\",\n    \"dataType\": \"FILE_UPLOAD\",\n    \"objectKey\": \"contact\",\n    \"fieldKey\": \"contact.signed_contract\",\n    \"parentId\": \"65f1a2b3c4d5e6f708192a3b\",\n    \"acceptedFormats\": [\n      \".pdf\",\n      \".jpeg\",\n      \".png\"\n    ],\n    \"maxFileLimit\": 3\n  }'"
+          },
+          {
+            "lang": "cURL",
+            "label": "Folder",
+            "source": "curl -X POST 'https://services.leadconnectorhq.com/custom-fields/' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"documentType\": \"FOLDER\",\n    \"name\": \"Pet details\",\n    \"objectKey\": \"contact\"\n  }'"
+          }
+        ],
+        "summary": "Create a custom field",
+        "description": "Creates a custom field, or a folder with `documentType: FOLDER`, in the authenticated sub-account.\n\n- Business, task and custom objects hold at most 500 fields and 50 folders each; creating one more returns 422.\n- A folder with the name of a folder the object already has is not created again: that folder is returned, with 201. Names match exactly, case included; spaces at the ends are ignored. This is the same on every object.\n- On business and task, a folder with the name of a standard folder returns 400.\n- When the object already holds 50 folders, the limit (422) is answered before the name is checked.\n\nPath: `/custom-fields/`.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomFieldBody"
+              },
+              "examples": {
+                "textField": {
+                  "summary": "Text",
+                  "description": "The minimum for a field: name, type, object, key and the folder it goes in.",
+                  "value": {
+                    "name": "Pet name",
+                    "dataType": "TEXT",
+                    "objectKey": "contact",
+                    "fieldKey": "contact.pet_name",
+                    "parentId": "65f1a2b3c4d5e6f708192a3b",
+                    "placeholder": "Enter the pet name"
+                  }
+                },
+                "dropdown": {
+                  "summary": "Dropdown",
+                  "description": "Contact and opportunity options are labels only. For business, task and custom objects, see the next example.",
+                  "value": {
+                    "name": "Lead source",
+                    "dataType": "SINGLE_OPTIONS",
+                    "objectKey": "contact",
+                    "fieldKey": "contact.lead_source",
+                    "parentId": "65f1a2b3c4d5e6f708192a3b",
+                    "options": [
+                      {
+                        "label": "Website"
+                      },
+                      {
+                        "label": "Referral"
+                      },
+                      {
+                        "label": "Event"
+                      }
+                    ]
+                  }
+                },
+                "dropdownCustomObject": {
+                  "summary": "Dropdown (custom object)",
+                  "description": "Business, task and custom objects: every option has a `label` and a `key`. Keys are stored lowercase with underscores and cannot change.",
+                  "value": {
+                    "name": "Breed",
+                    "dataType": "SINGLE_OPTIONS",
+                    "objectKey": "custom_objects.pet",
+                    "fieldKey": "custom_objects.pet.breed",
+                    "parentId": "65f1a2b3c4d5e6f708192a5d",
+                    "options": [
+                      {
+                        "key": "labrador",
+                        "label": "Labrador"
+                      },
+                      {
+                        "key": "poodle",
+                        "label": "Poodle"
+                      }
+                    ]
+                  }
+                },
+                "dateNext30Weekdays": {
+                  "summary": "Date (next 30 days, weekdays)",
+                  "description": "`future_only` with `rollingDays: 30` allows today to 30 days ahead (`bufferDays: 2` would instead start two days out; not both). `daysAllowed` keeps Monday (1) to Friday (5).",
+                  "value": {
+                    "name": "Appointment date",
+                    "dataType": "DATE",
+                    "objectKey": "contact",
+                    "fieldKey": "contact.appointment_date",
+                    "parentId": "65f1a2b3c4d5e6f708192a3b",
+                    "dateTimeValidation": {
+                      "mode": "future_only",
+                      "rollingDays": 30,
+                      "daysAllowed": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5
+                      ]
+                    }
+                  }
+                },
+                "dateTimeRange": {
+                  "summary": "Date and time (range)",
+                  "description": "`range` takes `rangeMin` and `rangeMax` as `YYYY-MM-DD`; leave them out with any other mode.",
+                  "value": {
+                    "name": "Event start",
+                    "dataType": "DATE_TIME",
+                    "objectKey": "contact",
+                    "fieldKey": "contact.event_start",
+                    "parentId": "65f1a2b3c4d5e6f708192a3b",
+                    "dateTimeValidation": {
+                      "mode": "range",
+                      "rangeMin": "2026-01-01",
+                      "rangeMax": "2026-03-31"
+                    }
+                  }
+                },
+                "timeRange": {
+                  "summary": "Time (business hours)",
+                  "description": "A `TIME` field takes `any` or `range`, with bounds as 24-hour `HH:mm`.",
+                  "value": {
+                    "name": "Preferred call time",
+                    "dataType": "TIME",
+                    "objectKey": "contact",
+                    "fieldKey": "contact.preferred_call_time",
+                    "parentId": "65f1a2b3c4d5e6f708192a3b",
+                    "dateTimeValidation": {
+                      "mode": "range",
+                      "rangeMin": "09:00",
+                      "rangeMax": "17:30"
+                    }
+                  }
+                },
+                "urlAllowOnly": {
+                  "summary": "URL (allowed domains)",
+                  "description": "`urlValidation.mode`: `allow_all` (any URL), `allow_only` (only `allowedDomains`) or `block` (anything but `blockedDomains`).",
+                  "value": {
+                    "name": "Company website",
+                    "dataType": "URL",
+                    "objectKey": "business",
+                    "fieldKey": "business.company_website",
+                    "parentId": "65f1a2b3c4d5e6f708192a4c",
+                    "urlValidation": {
+                      "mode": "allow_only",
+                      "allowedDomains": [
+                        "example.com",
+                        "docs.example.com"
+                      ]
+                    }
+                  }
+                },
+                "user": {
+                  "summary": "User",
+                  "description": "`userFieldConfig.multiSelect` picks one user or several; it cannot change after create. Not on business.",
+                  "value": {
+                    "name": "Account manager",
+                    "dataType": "USER",
+                    "objectKey": "contact",
+                    "fieldKey": "contact.account_manager",
+                    "parentId": "65f1a2b3c4d5e6f708192a3b",
+                    "userFieldConfig": {
+                      "multiSelect": false
+                    }
+                  }
+                },
+                "fileUpload": {
+                  "summary": "File upload",
+                  "description": "`acceptedFormats` lists the extensions (`[\"all\"]` accepts any file); `.jpeg` also allows `.jpg`. `maxFileLimit` caps the files per record.",
+                  "value": {
+                    "name": "Signed contract",
+                    "dataType": "FILE_UPLOAD",
+                    "objectKey": "contact",
+                    "fieldKey": "contact.signed_contract",
+                    "parentId": "65f1a2b3c4d5e6f708192a3b",
+                    "acceptedFormats": [
+                      ".pdf",
+                      ".jpeg",
+                      ".png"
+                    ],
+                    "maxFileLimit": 3
+                  }
+                },
+                "folder": {
+                  "summary": "Folder",
+                  "description": "A folder takes `documentType: FOLDER`, `name` and `objectKey` (and optionally `externalObjectId` and `externalImportMetaData`). Its id is the `parentId` of fields. If the object already has a folder with this exact name, that folder is returned (201) and none is created.",
+                  "value": {
+                    "documentType": "FOLDER",
+                    "name": "Pet details",
+                    "objectKey": "contact"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The custom field was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomFieldResponse"
+                },
+                "examples": {
+                  "textField": {
+                    "summary": "Text",
+                    "value": {
+                      "id": "661c06b4ffde146bdb469442",
+                      "name": "Pet name",
+                      "locationId": "ve9EPM428h8vShlRW1KT",
+                      "objectKey": "contact",
+                      "fieldKey": "contact.pet_name",
+                      "dataType": "TEXT",
+                      "standard": false,
+                      "placeholder": "Enter the pet name",
+                      "position": 2750,
+                      "parentId": "65f1a2b3c4d5e6f708192a3b",
+                      "scopes": [],
+                      "dateAdded": "2026-01-15T10:30:00.000Z",
+                      "dateUpdated": "2026-01-15T10:30:00.000Z",
+                      "documentType": "FIELD",
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "dropdown": {
+                    "summary": "Dropdown",
+                    "value": {
+                      "id": "7a2d19c5e4b8f03a6d1e9b42",
+                      "name": "Lead source",
+                      "locationId": "ve9EPM428h8vShlRW1KT",
+                      "objectKey": "contact",
+                      "fieldKey": "contact.lead_source",
+                      "dataType": "SINGLE_OPTIONS",
+                      "standard": false,
+                      "placeholder": "",
+                      "position": 2800,
+                      "parentId": "65f1a2b3c4d5e6f708192a3b",
+                      "options": [
+                        {
+                          "label": "Website"
+                        },
+                        {
+                          "label": "Referral"
+                        },
+                        {
+                          "label": "Event"
+                        }
+                      ],
+                      "scopes": [],
+                      "dateAdded": "2026-01-15T10:30:00.000Z",
+                      "dateUpdated": "2026-01-15T10:30:00.000Z",
+                      "documentType": "FIELD",
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "dropdownCustomObject": {
+                    "summary": "Dropdown (custom object)",
+                    "value": {
+                      "id": "66a1f0c2b7d94e3a5c8b1d07",
+                      "name": "Breed",
+                      "locationId": "ve9EPM428h8vShlRW1KT",
+                      "objectKey": "custom_objects.pet",
+                      "fieldKey": "custom_objects.pet.breed",
+                      "dataType": "SINGLE_OPTIONS",
+                      "standard": false,
+                      "position": 150,
+                      "parentId": "65f1a2b3c4d5e6f708192a5d",
+                      "options": [
+                        {
+                          "key": "labrador",
+                          "label": "Labrador"
+                        },
+                        {
+                          "key": "poodle",
+                          "label": "Poodle"
+                        }
+                      ],
+                      "scopes": [],
+                      "dateAdded": "2026-01-15T10:30:00.000Z",
+                      "dateUpdated": "2026-01-15T10:30:00.000Z",
+                      "documentType": "FIELD",
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "dateNext30Weekdays": {
+                    "summary": "Date (next 30 days, weekdays)",
+                    "value": {
+                      "id": "66a1f0c2b7d94e3a5c8b1d18",
+                      "name": "Appointment date",
+                      "locationId": "ve9EPM428h8vShlRW1KT",
+                      "objectKey": "contact",
+                      "fieldKey": "contact.appointment_date",
+                      "dataType": "DATE",
+                      "standard": false,
+                      "placeholder": "",
+                      "position": 2850,
+                      "parentId": "65f1a2b3c4d5e6f708192a3b",
+                      "scopes": [],
+                      "dateTimeValidation": {
+                        "mode": "future_only",
+                        "timezone": "America/New_York",
+                        "rollingDays": 30,
+                        "daysAllowed": [
+                          1,
+                          2,
+                          3,
+                          4,
+                          5
+                        ]
+                      },
+                      "dateAdded": "2026-01-15T10:30:00.000Z",
+                      "dateUpdated": "2026-01-15T10:30:00.000Z",
+                      "documentType": "FIELD",
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "dateTimeRange": {
+                    "summary": "Date and time (range)",
+                    "value": {
+                      "id": "66a1f0c2b7d94e3a5c8b1d29",
+                      "name": "Event start",
+                      "locationId": "ve9EPM428h8vShlRW1KT",
+                      "objectKey": "contact",
+                      "fieldKey": "contact.event_start",
+                      "dataType": "DATE_TIME",
+                      "standard": false,
+                      "placeholder": "",
+                      "position": 2900,
+                      "parentId": "65f1a2b3c4d5e6f708192a3b",
+                      "scopes": [],
+                      "dateTimeValidation": {
+                        "mode": "range",
+                        "timezone": "America/New_York",
+                        "rangeMin": "2026-01-01",
+                        "rangeMax": "2026-03-31"
+                      },
+                      "dateAdded": "2026-01-15T10:30:00.000Z",
+                      "dateUpdated": "2026-01-15T10:30:00.000Z",
+                      "documentType": "FIELD",
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "timeRange": {
+                    "summary": "Time (business hours)",
+                    "value": {
+                      "id": "66a1f0c2b7d94e3a5c8b1d3a",
+                      "name": "Preferred call time",
+                      "locationId": "ve9EPM428h8vShlRW1KT",
+                      "objectKey": "contact",
+                      "fieldKey": "contact.preferred_call_time",
+                      "dataType": "TIME",
+                      "standard": false,
+                      "placeholder": "",
+                      "position": 2950,
+                      "parentId": "65f1a2b3c4d5e6f708192a3b",
+                      "scopes": [],
+                      "dateTimeValidation": {
+                        "mode": "range",
+                        "timezone": "America/New_York",
+                        "rangeMin": "09:00",
+                        "rangeMax": "17:30"
+                      },
+                      "dateAdded": "2026-01-15T10:30:00.000Z",
+                      "dateUpdated": "2026-01-15T10:30:00.000Z",
+                      "documentType": "FIELD",
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "urlAllowOnly": {
+                    "summary": "URL (allowed domains)",
+                    "value": {
+                      "id": "66a1f0c2b7d94e3a5c8b1d4b",
+                      "name": "Company website",
+                      "locationId": "ve9EPM428h8vShlRW1KT",
+                      "objectKey": "business",
+                      "fieldKey": "business.company_website",
+                      "dataType": "URL",
+                      "standard": false,
+                      "position": 61,
+                      "parentId": "65f1a2b3c4d5e6f708192a4c",
+                      "scopes": [],
+                      "urlValidation": {
+                        "mode": "allow_only",
+                        "allowedDomains": [
+                          "example.com",
+                          "docs.example.com"
+                        ]
+                      },
+                      "dateAdded": "2026-01-15T10:30:00.000Z",
+                      "dateUpdated": "2026-01-15T10:30:00.000Z",
+                      "documentType": "FIELD",
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "user": {
+                    "summary": "User",
+                    "value": {
+                      "id": "66a1f0c2b7d94e3a5c8b1d5c",
+                      "name": "Account manager",
+                      "locationId": "ve9EPM428h8vShlRW1KT",
+                      "objectKey": "contact",
+                      "fieldKey": "contact.account_manager",
+                      "dataType": "USER",
+                      "standard": false,
+                      "placeholder": "",
+                      "position": 3000,
+                      "parentId": "65f1a2b3c4d5e6f708192a3b",
+                      "scopes": [],
+                      "userFieldConfig": {
+                        "multiSelect": false
+                      },
+                      "dateAdded": "2026-01-15T10:30:00.000Z",
+                      "dateUpdated": "2026-01-15T10:30:00.000Z",
+                      "documentType": "FIELD",
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "fileUpload": {
+                    "summary": "File upload",
+                    "value": {
+                      "id": "66a1f0c2b7d94e3a5c8b1d6d",
+                      "name": "Signed contract",
+                      "locationId": "ve9EPM428h8vShlRW1KT",
+                      "objectKey": "contact",
+                      "fieldKey": "contact.signed_contract",
+                      "dataType": "FILE_UPLOAD",
+                      "standard": false,
+                      "placeholder": "",
+                      "position": 3050,
+                      "parentId": "65f1a2b3c4d5e6f708192a3b",
+                      "acceptedFormats": [
+                        ".pdf",
+                        ".jpeg",
+                        ".jpg",
+                        ".png"
+                      ],
+                      "maxFileLimit": 3,
+                      "isMultiFileAllowed": true,
+                      "isPrivate": false,
+                      "scopes": [],
+                      "dateAdded": "2026-01-15T10:30:00.000Z",
+                      "dateUpdated": "2026-01-15T10:30:00.000Z",
+                      "documentType": "FIELD",
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "folder": {
+                    "summary": "Folder",
+                    "value": {
+                      "id": "65f1a2b3c4d5e6f708192a3b",
+                      "name": "Pet details",
+                      "locationId": "ve9EPM428h8vShlRW1KT",
+                      "objectKey": "contact",
+                      "standard": false,
+                      "position": 950,
+                      "dateAdded": "2026-01-15T10:30:00.000Z",
+                      "dateUpdated": "2026-01-15T10:30:00.000Z",
+                      "documentType": "FOLDER",
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "- An unknown object key.\n- A folder with the name of a standard folder (business and task).\n- `isUnique` on an object other than a custom object, or on a type that cannot be unique.\n- A property that does not apply to the field's type.\n- A data type not available on this object.\n- `deleted: true` on an option.\n- An unsupported `Version` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "unknownObject": {
+                    "summary": "400 for an unknown object",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "Invalid object key: custom_objects.pets"
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or is not allowed this operation (for example, it lacks the scope).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "invalidToken": {
+                    "summary": "Invalid access token",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Invalid JWT",
+                        "resolution": "Provide valid authentication credentials."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The access token is not a sub-account token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notSubAccount": {
+                    "summary": "Not a sub-account token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "This operation needs a sub-account access token.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "- A field with this key already exists, or the key is a standard field's key.\n- The `externalObjectId` is already used; `details.existingId` names that record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "taken": {
+                    "summary": "409 for a field key that is taken",
+                    "value": {
+                      "error": {
+                        "code": "RESOURCE_ALREADY_EXISTS",
+                        "message": "A field with \"contact.pet_name\" key already exists. Please input a different name or fieldKey.",
+                        "resolution": "Use a different identifier or update the existing resource."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "externalObjectId": {
+                    "summary": "409 for an externalObjectId already used",
+                    "value": {
+                      "error": {
+                        "code": "RESOURCE_ALREADY_EXISTS",
+                        "message": "Field already exists for externalObjectId crm-pet-name",
+                        "details": {
+                          "existingId": "661c06b4ffde146bdb469442"
+                        },
+                        "resolution": "Use a different identifier or update the existing resource."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "- A value is not allowed (the body failed validation).\n- A property this endpoint does not document, in the body or in an option.\n- The `parentId` is not a folder of this object.\n- An object limit is reached: 500 fields, 50 folders or 10 unique fields.\n- A `locationId` was sent in the body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "locationId": {
+                    "summary": "422 for a locationId sent in the body",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "locationId is not accepted in the body.",
+                        "resolution": "v4 reads the sub-account from the access token."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "parentId": {
+                    "summary": "422 for a parentId that is not a folder of this object",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "The parentId is invalid."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "fieldLimit": {
+                    "summary": "422 when the object already holds 500 fields",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Max 500 fields allowed per custom object"
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests; retry after a pause.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Rate limit exceeded",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded.",
+                        "resolution": "Wait before making additional requests or contact support to increase limits."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request could not be completed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "internal": {
+                    "summary": "The request could not be completed",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "The custom field request could not be completed.",
+                        "resolution": "Try again later or contact support if the problem persists."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Custom Fields V2"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "locations/customFields.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/custom-fields/{id}": {
+      "get": {
+        "operationId": "get-custom-field-by-id",
+        "x-version-added": "v4",
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "label": "Get by id",
+            "source": "curl -X GET 'https://services.leadconnectorhq.com/custom-fields/661c06b4ffde146bdb469442' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>'"
+          },
+          {
+            "lang": "cURL",
+            "label": "Get by field key",
+            "source": "curl -X GET 'https://services.leadconnectorhq.com/custom-fields/contact.pet_name' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>'"
+          }
+        ],
+        "summary": "Get a custom field",
+        "description": "Returns one custom field or folder of the authenticated sub-account.\n\n- Read it by its id, or by its field key (for example `contact.pet_name`) on contact, opportunity, business and task.\n- A custom object field is read by its id only.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Id of the custom field or folder.\n\n- On contact, opportunity, business and task, the field key also works, such as `contact.pet_name`.\n- A custom object field needs its id. To find it, list the object's fields (`GET /custom-fields/?objectKey=custom_objects.pet&fields=id,fieldKey`) and take the `id` next to the field's `fieldKey`.",
+            "schema": {
+              "example": "661c06b4ffde146bdb469442",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The custom field was returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomFieldResponse"
+                },
+                "examples": {
+                  "dropdown": {
+                    "summary": "Dropdown",
+                    "value": {
+                      "id": "7a2d19c5e4b8f03a6d1e9b42",
+                      "name": "Lead source",
+                      "locationId": "ve9EPM428h8vShlRW1KT",
+                      "objectKey": "contact",
+                      "fieldKey": "contact.lead_source",
+                      "dataType": "SINGLE_OPTIONS",
+                      "standard": false,
+                      "placeholder": "",
+                      "position": 2800,
+                      "parentId": "65f1a2b3c4d5e6f708192a3b",
+                      "options": [
+                        {
+                          "label": "Website"
+                        },
+                        {
+                          "label": "Referral"
+                        },
+                        {
+                          "label": "Partner"
+                        }
+                      ],
+                      "scopes": [],
+                      "dateAdded": "2026-01-15T10:30:00.000Z",
+                      "documentType": "FIELD",
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An unsupported `Version` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AipErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnsupportedVersionDto"
+                    }
+                  ]
+                },
+                "examples": {
+                  "version": {
+                    "summary": "400 for an unsupported Version header",
+                    "value": {
+                      "error": "Unsupported API version: v5. Supported versions: 2021-04-15, 2021-07-28, 2023-02-21, v3, v4."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or is not allowed this operation (for example, it lacks the scope).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "invalidToken": {
+                    "summary": "Invalid access token",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Invalid JWT",
+                        "resolution": "Provide valid authentication credentials."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The access token is not a sub-account token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notSubAccount": {
+                    "summary": "Not a sub-account token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "This operation needs a sub-account access token.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such custom field in this sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "No such field in this sub-account",
+                    "value": {
+                      "error": {
+                        "code": "RESOURCE_NOT_FOUND",
+                        "message": "The requested Custom field '661c06b4ffde146bdb469442' was not found.",
+                        "details": {
+                          "resource": "Custom field",
+                          "identifier": "661c06b4ffde146bdb469442"
+                        },
+                        "resolution": "Verify the Custom field exists and you have permission to access it."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A `locationId` was sent in the query: v4 takes the sub-account from the token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "locationId": {
+                    "summary": "422 for a locationId sent in the query",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "locationId is not accepted in the query.",
+                        "resolution": "v4 reads the sub-account from the access token."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests; retry after a pause.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Rate limit exceeded",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded.",
+                        "resolution": "Wait before making additional requests or contact support to increase limits."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request could not be completed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "internal": {
+                    "summary": "The request could not be completed",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "The custom field request could not be completed.",
+                        "resolution": "Try again later or contact support if the problem persists."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Custom Fields V2"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "locations/customFields.readonly"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "update-custom-field",
+        "x-version-added": "v4",
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "label": "Rename",
+            "source": "curl -X PATCH 'https://services.leadconnectorhq.com/custom-fields/661c06b4ffde146bdb469442' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"Pet name (legal)\"\n  }'"
+          },
+          {
+            "lang": "cURL",
+            "label": "Change a date rule",
+            "source": "curl -X PATCH 'https://services.leadconnectorhq.com/custom-fields/66a1f0c2b7d94e3a5c8b1d18' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"dateTimeValidation\": {\n      \"mode\": \"past_only\"\n    }\n  }'"
+          },
+          {
+            "lang": "cURL",
+            "label": "Add and remove options (contact)",
+            "source": "curl -X PATCH 'https://services.leadconnectorhq.com/custom-fields/7a2d19c5e4b8f03a6d1e9b42' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"options\": [\n      {\n        \"label\": \"Website\"\n      },\n      {\n        \"label\": \"Referral\"\n      },\n      {\n        \"label\": \"Event\",\n        \"deleted\": true\n      },\n      {\n        \"label\": \"Partner\"\n      }\n    ]\n  }'"
+          },
+          {
+            "lang": "cURL",
+            "label": "Remove an option (custom object)",
+            "source": "curl -X PATCH 'https://services.leadconnectorhq.com/custom-fields/66a1f0c2b7d94e3a5c8b1d07' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"options\": [\n      {\n        \"key\": \"labrador\",\n        \"label\": \"Labrador\"\n      },\n      {\n        \"key\": \"poodle\",\n        \"label\": \"Poodle\",\n        \"deleted\": true\n      }\n    ]\n  }'"
+          }
+        ],
+        "summary": "Update a custom field",
+        "description": "Changes a custom field, or renames a folder, of the authenticated sub-account; properties left out keep their value.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "Send `v4`. This endpoint exists only in v4; without the header it returns 404.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Id of the custom field or folder.",
+            "schema": {
+              "example": "661c06b4ffde146bdb469442",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCustomFieldBody"
+              },
+              "examples": {
+                "rename": {
+                  "summary": "Rename",
+                  "description": "Send only what changes; the rest is kept. A folder takes only `name`.",
+                  "value": {
+                    "name": "Pet name (legal)"
+                  }
+                },
+                "changeDateRule": {
+                  "summary": "Change a date rule",
+                  "description": "`dateTimeValidation` is replaced as a whole: send the full rule. Here the field moves to past dates only.",
+                  "value": {
+                    "dateTimeValidation": {
+                      "mode": "past_only"
+                    }
+                  }
+                },
+                "replaceOptions": {
+                  "summary": "Add and remove options (contact)",
+                  "description": "Contact and opportunity: send every existing option by label, plus new ones. Here \"Event\" is removed with `deleted: true` and \"Partner\" is added; leaving \"Event\" out would return 422. Business and custom objects send keys (next example); task options cannot be removed.",
+                  "value": {
+                    "options": [
+                      {
+                        "label": "Website"
+                      },
+                      {
+                        "label": "Referral"
+                      },
+                      {
+                        "label": "Event",
+                        "deleted": true
+                      },
+                      {
+                        "label": "Partner"
+                      }
+                    ]
+                  }
+                },
+                "removeOption": {
+                  "summary": "Remove an option (custom object)",
+                  "description": "Business and custom objects: send every active option, the one to remove with `deleted: true`. Later updates may leave it out (it stays removed); sent again without `deleted: true`, it is restored. Values already saved keep it.",
+                  "value": {
+                    "options": [
+                      {
+                        "key": "labrador",
+                        "label": "Labrador"
+                      },
+                      {
+                        "key": "poodle",
+                        "label": "Poodle",
+                        "deleted": true
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The custom field was updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomFieldResponse"
+                },
+                "examples": {
+                  "rename": {
+                    "summary": "Rename",
+                    "value": {
+                      "id": "661c06b4ffde146bdb469442",
+                      "name": "Pet name (legal)",
+                      "locationId": "ve9EPM428h8vShlRW1KT",
+                      "objectKey": "contact",
+                      "fieldKey": "contact.pet_name",
+                      "dataType": "TEXT",
+                      "standard": false,
+                      "placeholder": "Enter the pet name",
+                      "position": 2750,
+                      "parentId": "65f1a2b3c4d5e6f708192a3b",
+                      "scopes": [],
+                      "dateAdded": "2026-01-15T10:30:00.000Z",
+                      "dateUpdated": "2026-02-03T08:15:00.000Z",
+                      "documentType": "FIELD",
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "changeDateRule": {
+                    "summary": "Change a date rule",
+                    "value": {
+                      "id": "66a1f0c2b7d94e3a5c8b1d18",
+                      "name": "Appointment date",
+                      "locationId": "ve9EPM428h8vShlRW1KT",
+                      "objectKey": "contact",
+                      "fieldKey": "contact.appointment_date",
+                      "dataType": "DATE",
+                      "standard": false,
+                      "placeholder": "",
+                      "position": 2850,
+                      "parentId": "65f1a2b3c4d5e6f708192a3b",
+                      "scopes": [],
+                      "dateTimeValidation": {
+                        "mode": "past_only",
+                        "timezone": "America/New_York"
+                      },
+                      "dateAdded": "2026-01-15T10:30:00.000Z",
+                      "dateUpdated": "2026-02-03T08:15:00.000Z",
+                      "documentType": "FIELD",
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "replaceOptions": {
+                    "summary": "Replace dropdown options",
+                    "value": {
+                      "id": "7a2d19c5e4b8f03a6d1e9b42",
+                      "name": "Lead source",
+                      "locationId": "ve9EPM428h8vShlRW1KT",
+                      "objectKey": "contact",
+                      "fieldKey": "contact.lead_source",
+                      "dataType": "SINGLE_OPTIONS",
+                      "standard": false,
+                      "placeholder": "",
+                      "position": 2800,
+                      "parentId": "65f1a2b3c4d5e6f708192a3b",
+                      "options": [
+                        {
+                          "label": "Website"
+                        },
+                        {
+                          "label": "Referral"
+                        },
+                        {
+                          "label": "Partner"
+                        }
+                      ],
+                      "scopes": [],
+                      "dateAdded": "2026-01-15T10:30:00.000Z",
+                      "dateUpdated": "2026-02-03T08:15:00.000Z",
+                      "documentType": "FIELD",
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "removeOption": {
+                    "summary": "Remove an option (custom object)",
+                    "value": {
+                      "id": "66a1f0c2b7d94e3a5c8b1d07",
+                      "name": "Breed",
+                      "locationId": "ve9EPM428h8vShlRW1KT",
+                      "objectKey": "custom_objects.pet",
+                      "fieldKey": "custom_objects.pet.breed",
+                      "dataType": "SINGLE_OPTIONS",
+                      "standard": false,
+                      "position": 150,
+                      "parentId": "65f1a2b3c4d5e6f708192a5d",
+                      "options": [
+                        {
+                          "key": "labrador",
+                          "label": "Labrador"
+                        },
+                        {
+                          "key": "poodle",
+                          "label": "Poodle",
+                          "deleted": true
+                        }
+                      ],
+                      "scopes": [],
+                      "dateAdded": "2026-01-15T10:30:00.000Z",
+                      "dateUpdated": "2026-02-03T08:15:00.000Z",
+                      "documentType": "FIELD",
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "- A property that does not apply to the field's type, for example `options` on a TEXT field.\n- `deleted: true` where an option cannot be removed (a task option or a TEXTBOX_LIST box), or on an option the field does not have.\n- A `key` on a contact or opportunity dropdown, radio or checkbox option.\n- Every option removed.\n- An unsupported `Version` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "optionsNotAllowed": {
+                    "summary": "400 when a property does not fit the field's type",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "Invalid field \"options\" not allowed for \"TEXT\" type field"
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "keyOnContactOption": {
+                    "summary": "400 for a key on a contact or opportunity option",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "Options on contact and opportunity fields have no key: send label only"
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "deletedNotSupported": {
+                    "summary": "400 for deleted: true on a task option",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "Option soft-delete is not supported for this object"
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or is not allowed this operation (for example, it lacks the scope).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "invalidToken": {
+                    "summary": "Invalid access token",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Invalid JWT",
+                        "resolution": "Provide valid authentication credentials."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The access token is not a sub-account token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notSubAccount": {
+                    "summary": "Not a sub-account token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "This operation needs a sub-account access token.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "- No such custom field in this sub-account.\n- The `Version: v4` header is missing: this endpoint exists only in v4.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AipErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RouteNotFoundDto"
+                    }
+                  ]
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "No such field in this sub-account",
+                    "value": {
+                      "error": {
+                        "code": "RESOURCE_NOT_FOUND",
+                        "message": "The requested Custom field '661c06b4ffde146bdb469442' was not found.",
+                        "details": {
+                          "resource": "Custom field",
+                          "identifier": "661c06b4ffde146bdb469442"
+                        },
+                        "resolution": "Verify the Custom field exists and you have permission to access it."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "noVersion": {
+                    "summary": "Version header missing",
+                    "value": {
+                      "message": "Cannot PATCH /custom-fields/661c06b4ffde146bdb469442",
+                      "error": "Not Found",
+                      "statusCode": 404
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A calculated field is still being recalculated (`CONCURRENT_MODIFICATION`); retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "recalculating": {
+                    "summary": "A calculated field is being recalculated",
+                    "value": {
+                      "error": {
+                        "code": "CONCURRENT_MODIFICATION",
+                        "message": "This calculated field is being recalculated. Try again once it finishes.",
+                        "resolution": "Try again once the current change to this custom field finishes."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "- A value is not allowed (the body failed validation).\n- A property this endpoint does not document, in the body or in an option.\n- The field or folder is a standard one.\n- An existing option was left out of `options`.\n- `userFieldConfig.multiSelect` was changed.\n- A folder was sent anything but `name`.\n- A `locationId` was sent in the body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "locationId": {
+                    "summary": "422 for a locationId sent in the body",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "locationId is not accepted in the body.",
+                        "resolution": "v4 reads the sub-account from the access token."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "optionLeftOut": {
+                    "summary": "422 for an existing option left out",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Cannot remove existing options during update"
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "standard": {
+                    "summary": "422 for a standard field or folder",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Cannot update standard folder or field"
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests; retry after a pause.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Rate limit exceeded",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded.",
+                        "resolution": "Wait before making additional requests or contact support to increase limits."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request could not be completed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "internal": {
+                    "summary": "The request could not be completed",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "The custom field request could not be completed.",
+                        "resolution": "Try again later or contact support if the problem persists."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Custom Fields V2"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "locations/customFields.write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "delete-custom-field",
+        "x-version-added": "v4",
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "label": "Delete a field",
+            "source": "curl -X DELETE 'https://services.leadconnectorhq.com/custom-fields/661c06b4ffde146bdb469442' \\\n  -H 'Accept: application/json' \\\n  -H 'Version: v4' \\\n  -H 'Authorization: Bearer <sub-account access token>'"
+          }
+        ],
+        "summary": "Delete a custom field",
+        "description": "Deletes a custom field, or an empty folder, of the authenticated sub-account.\n\n- To delete a folder, first delete every field in it, or move its fields to another folder in the HighLevel app (this API does not move fields). A folder that still holds fields returns 422.\n- Standard fields and folders, and a custom object's primary field, cannot be deleted (422).",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Id of the custom field or folder.",
+            "schema": {
+              "example": "661c06b4ffde146bdb469442",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The custom field was deleted; the response body is empty."
+          },
+          "400": {
+            "description": "- The field is a searchable field.\n- An active calculated field depends on it.\n- An unsupported `Version` header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AipErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnsupportedVersionDto"
+                    }
+                  ]
+                },
+                "examples": {
+                  "version": {
+                    "summary": "400 for an unsupported Version header",
+                    "value": {
+                      "error": "Unsupported API version: v5. Supported versions: 2021-04-15, 2021-07-28, 2023-02-21, v3, v4."
+                    }
+                  },
+                  "searchable": {
+                    "summary": "400 for a searchable field",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "This field is marked as a searchable field and cannot be deleted. To delete it, update your searchable fields."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or is not allowed this operation (for example, it lacks the scope).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "invalidToken": {
+                    "summary": "Invalid access token",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Invalid JWT",
+                        "resolution": "Provide valid authentication credentials."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The access token is not a sub-account token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notSubAccount": {
+                    "summary": "Not a sub-account token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "This operation needs a sub-account access token.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such custom field in this sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "No such field in this sub-account",
+                    "value": {
+                      "error": {
+                        "code": "RESOURCE_NOT_FOUND",
+                        "message": "The requested Custom field '661c06b4ffde146bdb469442' was not found.",
+                        "details": {
+                          "resource": "Custom field",
+                          "identifier": "661c06b4ffde146bdb469442"
+                        },
+                        "resolution": "Verify the Custom field exists and you have permission to access it."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A calculated field is still being recalculated (`CONCURRENT_MODIFICATION`); retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "recalculating": {
+                    "summary": "A calculated field is being recalculated",
+                    "value": {
+                      "error": {
+                        "code": "CONCURRENT_MODIFICATION",
+                        "message": "This calculated field is being recalculated. Try again once it finishes.",
+                        "resolution": "Try again once the current change to this custom field finishes."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "- A standard field or folder.\n- A custom object's primary field.\n- A folder that still holds fields.\n- A `locationId` was sent in the query.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "folderNotEmpty": {
+                    "summary": "422 for a folder that still holds fields",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Please delete or move all fields from folder before deleting folder"
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  },
+                  "standard": {
+                    "summary": "422 for a standard field or folder",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Cannot delete standard folder or field"
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests; retry after a pause.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Rate limit exceeded",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded.",
+                        "resolution": "Wait before making additional requests or contact support to increase limits."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request could not be completed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "internal": {
+                    "summary": "The request could not be completed",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "The custom field request could not be completed.",
+                        "resolution": "Try again later or contact support if the problem persists."
+                      },
+                      "traceId": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Custom Fields V2"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "locations/customFields.write"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Custom Fields API v4",
+    "description": "Custom fields are data points that allow you to capture and store specific information tailored to your business requirements. You can create fields across field types like text, numeric, selection options and special fields like date/time or signature.\n\n## API Version v4\n\nEvery request sends the header `Version: v4` and a Sub-Account access token or a Private Integration token of the sub-account. The sub-account comes from the token, so no request takes a `locationId`.\n\nA custom field belongs to one object (contact, opportunity, business, task or a custom object, named by `objectKey`) and sits in one of that object's folders (its `parentId`). Folders are managed with the same endpoints, as records with `documentType: FOLDER`.",
+    "version": "v4",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Custom Fields V2",
+      "description": "Custom fields are data points that allow you to capture and store specific information tailored to your business requirements. You can create fields across field types like text, numeric, selection options and special fields like date/time or signature",
+      "x-displayName": "Custom Fields"
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://services.leadconnectorhq.com",
+      "description": "Custom Fields API v4"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "Location-Access": {
+        "scheme": "bearer",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "UrlValidationDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "allow_all",
+              "allow_only",
+              "block"
+            ],
+            "example": "allow_all",
+            "description": "Required.\n\n- `allow_all`: any URL.\n- `allow_only`: only allowedDomains.\n- `block`: anything except blockedDomains."
+          },
+          "allowedDomains": {
+            "example": [
+              "example.com"
+            ],
+            "description": "Required when mode is allow_only. Domains accepted, e.g. example.com.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "blockedDomains": {
+            "example": [
+              "spam-domain.com"
+            ],
+            "description": "Required when mode is block. Domains rejected, e.g. spam-domain.com.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DateTimeValidationDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "any",
+              "future_only",
+              "past_only",
+              "range"
+            ],
+            "example": "any",
+            "description": "- `any`: no restriction.\n- `future_only`: value must be in future.\n- `past_only`: value must be in past.\n- `range`: value within rangeMin-rangeMax.\n\n&nbsp;\n\nTIME fields support any and range only."
+          },
+          "bufferDays": {
+            "type": "number",
+            "example": 2,
+            "description": "For future_only: minimum days from today before a date is selectable"
+          },
+          "rollingDays": {
+            "type": "number",
+            "example": 30,
+            "description": "For future_only: rolling window in days from today (e.g. 30 = next 30 days). Mutually exclusive with bufferDays."
+          },
+          "rangeMin": {
+            "type": "string",
+            "example": "2026-01-01",
+            "description": "Required when mode is range. Date (YYYY-MM-DD) for DATE and DATE_TIME fields, time (24-hour HH:MM) for TIME fields."
+          },
+          "rangeMax": {
+            "type": "string",
+            "example": "2026-12-31",
+            "description": "Required when mode is range. Date (YYYY-MM-DD) for DATE and DATE_TIME fields, time (24-hour HH:MM) for TIME fields."
+          },
+          "daysAllowed": {
+            "example": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "description": "Days of week 0=Sunday..6=Saturday. Use with future_only, past_only or range. Not supported on TIME.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "UserFieldConfigDto": {
+        "type": "object",
+        "properties": {
+          "multiSelect": {
+            "type": "boolean",
+            "example": false,
+            "description": "Required. Single or multi-select; cannot change after create."
+          }
+        }
+      },
+      "AipErrorBodyDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "INVALID_FIELD_VALUE",
+              "MISSING_REQUIRED_FIELD",
+              "FIELD_FORMAT_ERROR",
+              "PAYMENT_REQUIRED",
+              "UNAUTHORIZED",
+              "FORBIDDEN",
+              "INVALID_CREDENTIALS",
+              "INSUFFICIENT_PERMISSIONS",
+              "PROXY_AUTH_REQUIRED",
+              "RESOURCE_NOT_FOUND",
+              "ENDPOINT_NOT_FOUND",
+              "RESOURCE_GONE",
+              "METHOD_NOT_ALLOWED",
+              "NOT_ACCEPTABLE",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "REQUEST_TIMEOUT",
+              "PAYLOAD_TOO_LARGE",
+              "URI_TOO_LONG",
+              "REQUEST_HEADER_TOO_LARGE",
+              "RESOURCE_ALREADY_EXISTS",
+              "CONCURRENT_MODIFICATION",
+              "PRECONDITION_FAILED",
+              "RESOURCE_LOCKED",
+              "PRECONDITION_REQUIRED",
+              "FAILED_DEPENDENCY",
+              "UPGRADE_REQUIRED",
+              "RATE_LIMIT_EXCEEDED",
+              "QUOTA_EXCEEDED",
+              "UNAVAILABLE_FOR_LEGAL_REASONS",
+              "INTERNAL_ERROR",
+              "NOT_IMPLEMENTED",
+              "BAD_GATEWAY",
+              "SERVICE_UNAVAILABLE",
+              "GATEWAY_TIMEOUT",
+              "HTTP_VERSION_NOT_SUPPORTED",
+              "INSUFFICIENT_STORAGE",
+              "NETWORK_AUTH_REQUIRED",
+              "TIMEOUT"
+            ],
+            "example": "RESOURCE_NOT_FOUND",
+            "description": "A machine-readable code identifying the error category."
+          },
+          "message": {
+            "type": "string",
+            "example": "The requested Custom field '661c06b4ffde146bdb469442' was not found.",
+            "description": "A human-readable message providing more details about the error."
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+              "resource": "Custom field",
+              "identifier": "661c06b4ffde146bdb469442"
+            },
+            "description": "Additional structured context about the error."
+          },
+          "resolution": {
+            "type": "string",
+            "example": "Verify the Custom field exists and you have permission to access it.",
+            "description": "Actionable guidance to help resolve the error."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "AipErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "description": "Error response envelope.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AipErrorBodyDto"
+              }
+            ]
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Id of this request, for support.",
+            "example": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "CustomFieldOption": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Identifies the option.\n\n<details>\n<summary><strong>Business, task and custom objects</strong></summary>\n\n- Required on every option, on create and on update.\n- Unique within the field.\n- Stored lowercase, with underscores for spaces, and cannot be changed.\n- Send it again on update to keep the option.\n\n</details>\n\n<details>\n<summary><strong>Contact and opportunity</strong></summary>\n\n- SINGLE_OPTIONS, MULTIPLE_OPTIONS, RADIO and CHECKBOX options have no key: send `label` only. A key returns 400.\n- A TEXTBOX_LIST option's key is its box id: the values saved in the box are keyed by it.\n- Send it with each existing box on every update. A box sent without it counts as missing, and the update returns 422.\n- A new box sent without a key gets one.\n\n</details>",
+            "example": "option_a",
+            "nullable": true
+          },
+          "label": {
+            "type": "string",
+            "description": "Label of the option.\n\n- **Every object:** not blank; a label of spaces only returns 422.\n- **Contact and opportunity:** unique within the field, ignoring case.\n- **Other objects:** labels may repeat; keys may not.",
+            "example": "Option A"
+          },
+          "prefill": {
+            "type": "string",
+            "description": "TEXTBOX_LIST only: the text the box starts with.",
+            "example": "Enter a value"
+          },
+          "url": {
+            "type": "string",
+            "description": "Option hyperlink (RADIO). For image options the image is read from `src`; the response repeats `src` in `url`.",
+            "example": "https://example.com",
+            "nullable": true
+          },
+          "src": {
+            "type": "string",
+            "description": "Public image URL (RADIO or CHECKBOX with optionDisplayType TEXT_WITH_IMAGE or TEXT_WITH_ICON).",
+            "nullable": true
+          },
+          "thumbnailUrl": {
+            "type": "string",
+            "description": "Public URL of a smaller image for thumbnails (RADIO or CHECKBOX).",
+            "nullable": true
+          },
+          "fileName": {
+            "type": "string",
+            "description": "File name of the uploaded image (RADIO or CHECKBOX).",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "description": "Alt text of the image (RADIO or CHECKBOX).",
+            "nullable": true
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "On update, `true` removes an existing SINGLE_OPTIONS, MULTIPLE_OPTIONS, RADIO or CHECKBOX option.\n\n- Task options, and TEXTBOX_LIST boxes on any object, cannot be removed: `deleted: true` there returns 400.\n- On create, `deleted: true` returns 400.\n\n<details>\n<summary><strong>Business and custom objects</strong></summary>\n\n- The option stays in the field, hidden from pickers, and is returned with `deleted: true`.\n- Later updates may leave it out: it stays removed.\n- To restore it, send it again without `deleted: true`.\n\n</details>\n\n<details>\n<summary><strong>Contact and opportunity</strong></summary>\n\n- The option is removed from the field and not returned again.\n\n</details>",
+            "example": false
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "DateTimeValidationResponse": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "any",
+              "future_only",
+              "past_only",
+              "range"
+            ],
+            "example": "any",
+            "description": "- `any`: no restriction.\n- `future_only`: value must be in future.\n- `past_only`: value must be in past.\n- `range`: value within rangeMin-rangeMax.\n\n&nbsp;\n\nTIME fields support any and range only."
+          },
+          "bufferDays": {
+            "type": "number",
+            "example": 2,
+            "description": "For future_only: minimum days from today before a date is selectable"
+          },
+          "rollingDays": {
+            "type": "number",
+            "example": 30,
+            "description": "For future_only: rolling window in days from today (e.g. 30 = next 30 days). Mutually exclusive with bufferDays."
+          },
+          "rangeMin": {
+            "type": "string",
+            "example": "2026-01-01",
+            "description": "Required when mode is range. Date (YYYY-MM-DD) for DATE and DATE_TIME fields, time (24-hour HH:MM) for TIME fields."
+          },
+          "rangeMax": {
+            "type": "string",
+            "example": "2026-12-31",
+            "description": "Required when mode is range. Date (YYYY-MM-DD) for DATE and DATE_TIME fields, time (24-hour HH:MM) for TIME fields."
+          },
+          "daysAllowed": {
+            "example": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "description": "Days of week 0=Sunday..6=Saturday. Use with future_only, past_only or range. Not supported on TIME.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Time zone the rule is checked in: the sub-account's, set by the server. Read-only.",
+            "example": "America/New_York"
+          }
+        }
+      },
+      "CustomFieldListItem": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Id of the sub-account the field or folder belongs to.",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the field or folder.",
+            "example": "Pet name"
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the field",
+            "example": "Pet name field"
+          },
+          "placeholder": {
+            "type": "string",
+            "description": "Placeholder text for the field",
+            "example": "Enter pet name"
+          },
+          "position": {
+            "type": "number",
+            "description": "Order of the record within its folder; the list sorts by it by default.",
+            "example": 2800
+          },
+          "prefill": {
+            "type": "string",
+            "description": "Text a form pre-fills in this field, when set. Set in the HighLevel app; this API does not set it."
+          },
+          "showInForms": {
+            "type": "boolean",
+            "description": "Whether the field should be shown in forms",
+            "example": true
+          },
+          "id": {
+            "type": "string",
+            "description": "Id of the custom field or folder.",
+            "example": "661c06b4ffde146bdb469442"
+          },
+          "objectKey": {
+            "type": "string",
+            "description": "The object the field belongs to: `contact`, `opportunity`, `business` (companies), `task`, or a custom object, whose key starts with `custom_objects.`, for example `custom_objects.pet`.",
+            "example": "custom_objects.pet"
+          },
+          "maxFileLimit": {
+            "type": "number",
+            "description": "Maximum file limit for uploads",
+            "example": 2
+          },
+          "isMultiFileAllowed": {
+            "type": "boolean",
+            "description": "FILE_UPLOAD only, read-only: `true` when `maxFileLimit` is above 1. Set from `maxFileLimit` on create and update.",
+            "example": true
+          },
+          "urlValidation": {
+            "description": "URL validation (URL fields)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UrlValidationDto"
+              }
+            ]
+          },
+          "userFieldConfig": {
+            "description": "User field config (USER fields)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserFieldConfigDto"
+              }
+            ]
+          },
+          "optionDisplayType": {
+            "type": "string",
+            "enum": [
+              "TEXT_ONLY",
+              "TEXT_WITH_ICON",
+              "TEXT_WITH_IMAGE"
+            ],
+            "description": "Option rendering mode for RADIO / CHECKBOX. One of TEXT_ONLY, TEXT_WITH_ICON, TEXT_WITH_IMAGE."
+          },
+          "scopes": {
+            "type": "array",
+            "description": "Used by task fields: the project-management places the field is limited to, each a `scopeType` (`workspace`, `space`, `folder` or `list`) and its `scopeId`. `[]` when none.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "scopeType": {
+                  "type": "string",
+                  "enum": [
+                    "workspace",
+                    "space",
+                    "folder",
+                    "list"
+                  ]
+                },
+                "scopeId": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "dateAdded": {
+            "type": "string",
+            "description": "When the field or folder was created (ISO 8601).",
+            "format": "date-time",
+            "example": "2025-01-02T09:35:39.032Z"
+          },
+          "documentType": {
+            "type": "string",
+            "description": "Kind of record: `FIELD` or `FOLDER`.",
+            "enum": [
+              "FIELD",
+              "FOLDER"
+            ],
+            "example": "FIELD"
+          },
+          "fieldKey": {
+            "type": "string",
+            "description": "Field key: the object key, a dot, and the field's own key.\n\n- Send `pet_name` or `contact.pet_name`: it is stored and returned with the object prefix, `contact.pet_name`.\n- On a custom object, `name` is stored as `custom_objects.pet.name` for the `custom_objects.pet` object.\n- Lowercase, with underscores for spaces. Characters other than letters, digits, underscores and dots are dropped. A folder has none.",
+            "example": "custom_objects.pet.name"
+          },
+          "dataType": {
+            "type": "string",
+            "description": "The field type, for example `TEXT`, `SINGLE_OPTIONS`, `DATE` or `MONETORY` (money).\n\n- Contact and opportunity also return `STANDARD_FIELD` for standard fields, and `SIGNATURE`.\n- Contact also returns `CASCADE_DROPDOWN`.\n- A folder has none.",
+            "example": "TEXT"
+          },
+          "parentId": {
+            "type": "string",
+            "description": "Id of the folder the field is in. Folders, and some standard fields, have none.",
+            "example": "65f1a2b3c4d5e6f708192a3b"
+          },
+          "originId": {
+            "type": "string",
+            "description": "Id of the record this one was copied from (a snapshot or a cloned sub-account), when it was.",
+            "example": "661c06b4ffde146bdb469442"
+          },
+          "dateUpdated": {
+            "type": "string",
+            "description": "When the record was last changed (ISO 8601). A record never changed may have none.",
+            "example": "2025-01-02T09:35:39.032Z"
+          },
+          "options": {
+            "description": "Options of a SINGLE_OPTIONS, MULTIPLE_OPTIONS, RADIO, CHECKBOX or TEXTBOX_LIST field.\n\n<details>\n<summary><strong>Business, task and custom objects</strong></summary>\n\n- Every option has its `key` and `label`.\n- Business and custom objects keep a removed option in the list, with `deleted: true`.\n\n</details>\n\n<details>\n<summary><strong>Contact and opportunity</strong></summary>\n\n- A SINGLE_OPTIONS, MULTIPLE_OPTIONS, RADIO or CHECKBOX option has its `label` only. The standard `contact.type` field also returns a `key`.\n- A TEXTBOX_LIST option has its `key` (the box id), `label` and `prefill`.\n- An option removed with `deleted: true` is gone from the field and not returned. Values already saved on contacts and opportunities keep it.\n\n</details>",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomFieldOption"
+            }
+          },
+          "standard": {
+            "type": "boolean",
+            "description": "Whether the record is one of the object's standard fields or folders (read-only)."
+          },
+          "acceptedFormats": {
+            "type": "array",
+            "description": "File formats a FILE_UPLOAD field accepts; `all` accepts any file.\n\n- Formats are stored in groups: send `.jpeg` for `.jpeg` and `.jpg`, `.docx` for `.docx` and `.doc`, and `.csv` for `.csv`, `.xls` and `.xlsx`.\n- `.jpg`, `.doc`, `.xls` and `.xlsx` sent alone are dropped.\n- `.svg` only on contact and opportunity.",
+            "example": [
+              ".pdf",
+              ".jpeg",
+              ".png"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                ".pdf",
+                ".docx",
+                ".doc",
+                ".jpg",
+                ".jpeg",
+                ".png",
+                ".gif",
+                ".csv",
+                ".xlsx",
+                ".xls",
+                ".svg",
+                "all"
+              ]
+            }
+          },
+          "allowCustomOption": {
+            "type": "boolean",
+            "description": "RADIO and CHECKBOX fields: whether a record may hold a value that is not one of the options. That value stays on the record; it does not become an option."
+          },
+          "dateTimeValidation": {
+            "description": "Date and time rule (DATE, TIME and DATE_TIME fields).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DateTimeValidationResponse"
+              }
+            ]
+          },
+          "isPrivate": {
+            "type": "boolean",
+            "description": "Whether a contact FILE_UPLOAD field stores its files privately. Set only when the field is created; it cannot be changed after."
+          },
+          "externalObjectId": {
+            "type": "string",
+            "description": "Id of the external object an import created this field from."
+          },
+          "externalImportMetaData": {
+            "type": "object",
+            "description": "Metadata of the import that created this field."
+          }
+        },
+        "required": [
+          "locationId",
+          "id",
+          "objectKey",
+          "dateAdded",
+          "documentType"
+        ]
+      },
+      "ListCustomFieldsResponse": {
+        "type": "object",
+        "properties": {
+          "customFields": {
+            "description": "Fields and folders on this page, told apart by `documentType`. Standard fields are included unless `includeStandards=false`; send `documentType=FIELD` for fields only.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomFieldListItem"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Total number of matching records, ignoring skip and limit.",
+            "example": 42
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Id of this request, for support. Every answer with a body carries it; delete answers 204 with no body.",
+            "example": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+          }
+        },
+        "required": [
+          "customFields",
+          "total"
+        ]
+      },
+      "CustomFieldResponse": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Id of the sub-account the field or folder belongs to.",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the field or folder.",
+            "example": "Pet name"
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the field",
+            "example": "Pet name field"
+          },
+          "placeholder": {
+            "type": "string",
+            "description": "Placeholder text for the field",
+            "example": "Enter pet name"
+          },
+          "position": {
+            "type": "number",
+            "description": "Order of the record within its folder; the list sorts by it by default.",
+            "example": 2800
+          },
+          "prefill": {
+            "type": "string",
+            "description": "Text a form pre-fills in this field, when set. Set in the HighLevel app; this API does not set it."
+          },
+          "showInForms": {
+            "type": "boolean",
+            "description": "Whether the field should be shown in forms",
+            "example": true
+          },
+          "id": {
+            "type": "string",
+            "description": "Id of the custom field or folder.",
+            "example": "661c06b4ffde146bdb469442"
+          },
+          "objectKey": {
+            "type": "string",
+            "description": "The object the field belongs to: `contact`, `opportunity`, `business` (companies), `task`, or a custom object, whose key starts with `custom_objects.`, for example `custom_objects.pet`.",
+            "example": "custom_objects.pet"
+          },
+          "maxFileLimit": {
+            "type": "number",
+            "description": "Maximum file limit for uploads",
+            "example": 2
+          },
+          "isMultiFileAllowed": {
+            "type": "boolean",
+            "description": "FILE_UPLOAD only, read-only: `true` when `maxFileLimit` is above 1. Set from `maxFileLimit` on create and update.",
+            "example": true
+          },
+          "urlValidation": {
+            "description": "URL validation (URL fields)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UrlValidationDto"
+              }
+            ]
+          },
+          "userFieldConfig": {
+            "description": "User field config (USER fields)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserFieldConfigDto"
+              }
+            ]
+          },
+          "optionDisplayType": {
+            "type": "string",
+            "enum": [
+              "TEXT_ONLY",
+              "TEXT_WITH_ICON",
+              "TEXT_WITH_IMAGE"
+            ],
+            "description": "Option rendering mode for RADIO / CHECKBOX. One of TEXT_ONLY, TEXT_WITH_ICON, TEXT_WITH_IMAGE."
+          },
+          "scopes": {
+            "type": "array",
+            "description": "Used by task fields: the project-management places the field is limited to, each a `scopeType` (`workspace`, `space`, `folder` or `list`) and its `scopeId`. `[]` when none.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "scopeType": {
+                  "type": "string",
+                  "enum": [
+                    "workspace",
+                    "space",
+                    "folder",
+                    "list"
+                  ]
+                },
+                "scopeId": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "dateAdded": {
+            "type": "string",
+            "description": "When the field or folder was created (ISO 8601).",
+            "format": "date-time",
+            "example": "2025-01-02T09:35:39.032Z"
+          },
+          "documentType": {
+            "type": "string",
+            "description": "Kind of record: `FIELD` or `FOLDER`.",
+            "enum": [
+              "FIELD",
+              "FOLDER"
+            ],
+            "example": "FIELD"
+          },
+          "fieldKey": {
+            "type": "string",
+            "description": "Field key: the object key, a dot, and the field's own key.\n\n- Send `pet_name` or `contact.pet_name`: it is stored and returned with the object prefix, `contact.pet_name`.\n- On a custom object, `name` is stored as `custom_objects.pet.name` for the `custom_objects.pet` object.\n- Lowercase, with underscores for spaces. Characters other than letters, digits, underscores and dots are dropped. A folder has none.",
+            "example": "custom_objects.pet.name"
+          },
+          "dataType": {
+            "type": "string",
+            "description": "The field type, for example `TEXT`, `SINGLE_OPTIONS`, `DATE` or `MONETORY` (money).\n\n- Contact and opportunity also return `STANDARD_FIELD` for standard fields, and `SIGNATURE`.\n- Contact also returns `CASCADE_DROPDOWN`.\n- A folder has none.",
+            "example": "TEXT"
+          },
+          "parentId": {
+            "type": "string",
+            "description": "Id of the folder the field is in. Folders, and some standard fields, have none.",
+            "example": "65f1a2b3c4d5e6f708192a3b"
+          },
+          "originId": {
+            "type": "string",
+            "description": "Id of the record this one was copied from (a snapshot or a cloned sub-account), when it was.",
+            "example": "661c06b4ffde146bdb469442"
+          },
+          "dateUpdated": {
+            "type": "string",
+            "description": "When the record was last changed (ISO 8601). A record never changed may have none.",
+            "example": "2025-01-02T09:35:39.032Z"
+          },
+          "options": {
+            "description": "Options of a SINGLE_OPTIONS, MULTIPLE_OPTIONS, RADIO, CHECKBOX or TEXTBOX_LIST field.\n\n<details>\n<summary><strong>Business, task and custom objects</strong></summary>\n\n- Every option has its `key` and `label`.\n- Business and custom objects keep a removed option in the list, with `deleted: true`.\n\n</details>\n\n<details>\n<summary><strong>Contact and opportunity</strong></summary>\n\n- A SINGLE_OPTIONS, MULTIPLE_OPTIONS, RADIO or CHECKBOX option has its `label` only. The standard `contact.type` field also returns a `key`.\n- A TEXTBOX_LIST option has its `key` (the box id), `label` and `prefill`.\n- An option removed with `deleted: true` is gone from the field and not returned. Values already saved on contacts and opportunities keep it.\n\n</details>",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomFieldOption"
+            }
+          },
+          "standard": {
+            "type": "boolean",
+            "description": "Whether the record is one of the object's standard fields or folders (read-only)."
+          },
+          "acceptedFormats": {
+            "type": "array",
+            "description": "File formats a FILE_UPLOAD field accepts; `all` accepts any file.\n\n- Formats are stored in groups: send `.jpeg` for `.jpeg` and `.jpg`, `.docx` for `.docx` and `.doc`, and `.csv` for `.csv`, `.xls` and `.xlsx`.\n- `.jpg`, `.doc`, `.xls` and `.xlsx` sent alone are dropped.\n- `.svg` only on contact and opportunity.",
+            "example": [
+              ".pdf",
+              ".jpeg",
+              ".png"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                ".pdf",
+                ".docx",
+                ".doc",
+                ".jpg",
+                ".jpeg",
+                ".png",
+                ".gif",
+                ".csv",
+                ".xlsx",
+                ".xls",
+                ".svg",
+                "all"
+              ]
+            }
+          },
+          "allowCustomOption": {
+            "type": "boolean",
+            "description": "RADIO and CHECKBOX fields: whether a record may hold a value that is not one of the options. That value stays on the record; it does not become an option."
+          },
+          "dateTimeValidation": {
+            "description": "Date and time rule (DATE, TIME and DATE_TIME fields).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DateTimeValidationResponse"
+              }
+            ]
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Id of this request, for support. Every answer with a body carries it; delete answers 204 with no body.",
+            "example": "6c3e8f6a-2a8e-4b7e-9c1d-2f5e8b7a1c90"
+          },
+          "isPrivate": {
+            "type": "boolean",
+            "description": "Whether a contact FILE_UPLOAD field stores its files privately. Set only when the field is created; it cannot be changed after."
+          },
+          "externalObjectId": {
+            "type": "string",
+            "description": "Id of the external object an import created this field from."
+          },
+          "externalImportMetaData": {
+            "type": "object",
+            "description": "Metadata of the import that created this field."
+          }
+        },
+        "required": [
+          "locationId",
+          "id",
+          "objectKey",
+          "dateAdded",
+          "documentType"
+        ]
+      },
+      "CreateCustomFieldBody": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Description of the field",
+            "example": "Pet name field"
+          },
+          "placeholder": {
+            "type": "string",
+            "description": "Placeholder text for the field",
+            "example": "Enter pet name"
+          },
+          "showInForms": {
+            "type": "boolean",
+            "description": "Whether the field should be shown in forms",
+            "example": true
+          },
+          "isPrivate": {
+            "type": "boolean",
+            "description": "Contact FILE_UPLOAD fields only: whether uploaded files are stored privately. Set only at create; refused on every other object.",
+            "example": false
+          },
+          "objectKey": {
+            "type": "string",
+            "description": "The object the field belongs to: `contact`, `opportunity`, `business` (companies), `task`, or a custom object, whose key starts with `custom_objects.`, for example `custom_objects.pet`.",
+            "example": "custom_objects.pet"
+          },
+          "urlValidation": {
+            "description": "URL validation rules. Required when dataType is URL.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UrlValidationDto"
+              }
+            ]
+          },
+          "dateTimeValidation": {
+            "description": "Date/time validation. Required for TIME and DATE_TIME; optional for DATE when using validation rules.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DateTimeValidationDto"
+              }
+            ]
+          },
+          "userFieldConfig": {
+            "description": "User field options. Required when dataType is USER. multiSelect cannot be changed after create.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserFieldConfigDto"
+              }
+            ]
+          },
+          "optionDisplayType": {
+            "type": "string",
+            "enum": [
+              "TEXT_ONLY",
+              "TEXT_WITH_ICON",
+              "TEXT_WITH_IMAGE"
+            ],
+            "description": "Option rendering mode for RADIO / CHECKBOX. One of TEXT_ONLY, TEXT_WITH_ICON, TEXT_WITH_IMAGE. Defaults to TEXT_ONLY when omitted (or TEXT_WITH_IMAGE / TEXT_WITH_ICON when options carry image refs)."
+          },
+          "externalImportMetaData": {
+            "type": "object",
+            "description": "External import metadata persisted on the field for traceability",
+            "example": {
+              "source": "hubspot",
+              "importId": "abc123"
+            }
+          },
+          "documentType": {
+            "type": "string",
+            "description": "Kind of record: `FIELD` (a custom field, the default) or `FOLDER`. A folder takes `objectKey` and `name`, and optionally `externalObjectId` and `externalImportMetaData`.",
+            "enum": [
+              "FIELD",
+              "FOLDER"
+            ],
+            "example": "FIELD"
+          },
+          "isUnique": {
+            "type": "boolean",
+            "description": "Whether the field must be unique within the custom object.\n\n- Custom objects only; on another object it returns 400.\n- TEXT, LARGE_TEXT, NUMERICAL, PHONE and URL fields only; on another type it returns 400.\n- At most 10 per custom object; one more returns 422.\n- Get and list do not return it: uniqueness is kept on the custom object, in its `uniqueProperties`."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the field or folder; not empty, at most 300 characters.",
+            "example": "Pet name"
+          },
+          "fieldKey": {
+            "type": "string",
+            "description": "Required for a field. Field key: the object key, a dot, and the field's own key.\n\n- Send `pet_name` or `contact.pet_name`: it is stored and returned with the object prefix, `contact.pet_name`.\n- On a custom object, `name` is stored as `custom_objects.pet.name` for the `custom_objects.pet` object.\n- Lowercase, with underscores for spaces. Characters other than letters, digits, underscores and dots are dropped.\n\nA key left with nothing after the object prefix once those characters are dropped (for example `contact.!!!`) returns 422.",
+            "example": "custom_objects.pet.name"
+          },
+          "dataType": {
+            "type": "string",
+            "description": "Required for a field. Its type; any other value returns 422.\n\n- `EMAIL` is not available on contact and opportunity (400).\n- `USER` is not available on business (400).\n- On contact and opportunity, URL, USER, TIME, DATE_TIME and RICH_TEXT need the sub-account's **New custom field types** Labs feature; without it they return 400.",
+            "enum": [
+              "TEXT",
+              "LARGE_TEXT",
+              "NUMERICAL",
+              "PHONE",
+              "MONETORY",
+              "CHECKBOX",
+              "SINGLE_OPTIONS",
+              "MULTIPLE_OPTIONS",
+              "DATE",
+              "TEXTBOX_LIST",
+              "FILE_UPLOAD",
+              "RADIO",
+              "EMAIL",
+              "URL",
+              "TIME",
+              "DATE_TIME",
+              "USER",
+              "RICH_TEXT"
+            ],
+            "example": "TEXT"
+          },
+          "parentId": {
+            "type": "string",
+            "description": "Required for a field: the id of a folder of the same object (list them with `documentType=FOLDER`).\n\n- An id from another object returns 422.\n- On contact and opportunity, any id that is not a folder returns 422 too.",
+            "example": "65f1a2b3c4d5e6f708192a3b"
+          },
+          "options": {
+            "description": "Required for SINGLE_OPTIONS, MULTIPLE_OPTIONS, RADIO, CHECKBOX and TEXTBOX_LIST.\n\n<details>\n<summary><strong>Business, task and custom objects</strong></summary>\n\n- Every option has a `label` and a `key`, for example `{ \"key\": \"web\", \"label\": \"Website\" }`.\n- Keys must be unique.\n\n</details>\n\n<details>\n<summary><strong>Contact and opportunity</strong></summary>\n\n- A SINGLE_OPTIONS, MULTIPLE_OPTIONS, RADIO or CHECKBOX option is its `label` only, for example `{ \"label\": \"Website\" }`.\n- Labels must be unique, ignoring case.\n- A TEXTBOX_LIST option may carry a `key`, its box id; one is generated when left out.\n\n</details>",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomFieldOption"
+            }
+          },
+          "acceptedFormats": {
+            "type": "array",
+            "description": "File formats a FILE_UPLOAD field accepts; `all` accepts any file.\n\n- Formats are stored in groups: send `.jpeg` for `.jpeg` and `.jpg`, `.docx` for `.docx` and `.doc`, and `.csv` for `.csv`, `.xls` and `.xlsx`.\n- `.jpg`, `.doc`, `.xls` and `.xlsx` sent alone are dropped.\n- `.svg` only on contact and opportunity.",
+            "example": [
+              ".pdf",
+              ".jpeg",
+              ".png"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                ".pdf",
+                ".docx",
+                ".doc",
+                ".jpg",
+                ".jpeg",
+                ".png",
+                ".gif",
+                ".csv",
+                ".xlsx",
+                ".xls",
+                ".svg",
+                "all"
+              ]
+            }
+          },
+          "maxFileLimit": {
+            "type": "number",
+            "description": "Required for FILE_UPLOAD: the most files a record may hold, at least 1. Not used by other types.",
+            "example": 3
+          },
+          "allowCustomOption": {
+            "type": "boolean",
+            "description": "RADIO and CHECKBOX fields: whether a record may hold a value that is not one of the options. That value stays on the record; it does not become an option."
+          },
+          "externalObjectId": {
+            "type": "string",
+            "description": "Id of the record in an external system, to avoid creating it twice when importing.\n\n- Unique per sub-account and object, for fields and for folders separately.\n- A second create with the same id returns 409; `details.existingId` names the record already created."
+          }
+        },
+        "required": [
+          "objectKey",
+          "name"
+        ],
+        "example": {
+          "name": "Pet name",
+          "dataType": "TEXT",
+          "objectKey": "contact",
+          "fieldKey": "contact.pet_name",
+          "parentId": "65f1a2b3c4d5e6f708192a3b",
+          "placeholder": "Enter the pet name"
+        }
+      },
+      "UpdateCustomFieldBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "New name; not empty, at most 300 characters.",
+            "example": "Pet name",
+            "maxLength": 300
+          },
+          "description": {
+            "type": "string",
+            "description": "Help text shown with the field; at most 300 characters.",
+            "example": "Pet name field",
+            "maxLength": 300
+          },
+          "placeholder": {
+            "type": "string",
+            "description": "Placeholder text for the field",
+            "example": "Enter pet name"
+          },
+          "showInForms": {
+            "type": "boolean",
+            "description": "Whether the field should be shown in forms",
+            "example": true
+          },
+          "maxFileLimit": {
+            "type": "number",
+            "description": "Maximum file limit for uploads. Applicable only for fields with a data type of FILE_UPLOAD.",
+            "example": 2
+          },
+          "isUnique": {
+            "type": "boolean",
+            "description": "Only `false` changes anything: it removes the field from the custom object's unique properties.\n\n- Custom objects only, on TEXT, LARGE_TEXT, NUMERICAL, PHONE and URL fields; on any other object or type it is ignored.\n- `true` is ignored on every object: a field can be made unique only when it is created.\n- Get and list do not return it: uniqueness is kept on the custom object, in its `uniqueProperties`.",
+            "example": false
+          },
+          "urlValidation": {
+            "description": "When provided, replaces URL validation rules (URL fields only).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UrlValidationDto"
+              }
+            ]
+          },
+          "dateTimeValidation": {
+            "description": "When provided, replaces date/time validation rules (DATE, TIME, DATE_TIME fields only).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DateTimeValidationDto"
+              }
+            ]
+          },
+          "userFieldConfig": {
+            "description": "When provided, updates user field options except multiSelect (immutable after create).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserFieldConfigDto"
+              }
+            ]
+          },
+          "optionDisplayType": {
+            "type": "string",
+            "enum": [
+              "TEXT_ONLY",
+              "TEXT_WITH_ICON",
+              "TEXT_WITH_IMAGE"
+            ],
+            "description": "When provided, updates the option rendering mode (RADIO / CHECKBOX only). One of TEXT_ONLY, TEXT_WITH_ICON, TEXT_WITH_IMAGE."
+          },
+          "acceptedFormats": {
+            "type": "array",
+            "description": "File formats a FILE_UPLOAD field accepts; `[\"all\"]` accepts any file.\n\n- Formats are grouped as on create: `.jpeg` adds `.jpg`, `.docx` adds `.doc`, `.csv` adds `.xls` and `.xlsx`.\n- `.svg` only on contact and opportunity.\n\n<details>\n<summary><strong>Business, task and custom objects</strong></summary>\n\n- The formats sent are added to the ones the field already accepts.\n- A field that accepts `all` refuses a list without it (400).\n\n</details>\n\n<details>\n<summary><strong>Contact and opportunity</strong></summary>\n\n- The formats sent replace the ones the field accepts.\n\n</details>",
+            "example": [
+              ".pdf",
+              ".jpeg",
+              ".png"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                ".pdf",
+                ".docx",
+                ".doc",
+                ".jpg",
+                ".jpeg",
+                ".png",
+                ".gif",
+                ".csv",
+                ".xlsx",
+                ".xls",
+                ".svg",
+                "all"
+              ]
+            }
+          },
+          "options": {
+            "description": "The options of the field. Send every active option, plus any new ones.\n\n- Leaving out an active option returns 422, on every object.\n- An empty `options` list changes nothing.\n- `options` on a field type without options returns 400.\n- A TEXTBOX_LIST box cannot be removed, on any object.\n\n<details>\n<summary><strong>Business and custom objects</strong></summary>\n\n- Send each option with its `key`.\n- To remove a SINGLE_OPTIONS, MULTIPLE_OPTIONS, RADIO or CHECKBOX option, send it with `deleted: true`. It stays in the field and is returned with `deleted: true`.\n- Later updates may leave a removed option out: it stays removed.\n- To restore it, send it again without `deleted: true`.\n\n</details>\n\n<details>\n<summary><strong>Task</strong></summary>\n\n- Send each option with its `key`.\n- Options cannot be removed.\n\n</details>\n\n<details>\n<summary><strong>Contact and opportunity</strong></summary>\n\n- Send each SINGLE_OPTIONS, MULTIPLE_OPTIONS, RADIO or CHECKBOX option by its `label`, matched ignoring case. A `key` on these options returns 400.\n- Send each TEXTBOX_LIST box with its `key`.\n- To remove a SINGLE_OPTIONS, MULTIPLE_OPTIONS, RADIO or CHECKBOX option, send it with `deleted: true`. It is removed from the field and not returned again.\n- Values already saved on contacts and opportunities are not changed.\n- Exception, the standard `contact.type` field: its options are replaced by the list sent (each a `label`, `key` optional), and `deleted` is ignored.\n\n</details>",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomFieldOption"
+            }
+          }
+        },
+        "example": {
+          "name": "Pet name (legal)"
+        }
+      },
+      "UnsupportedVersionDto": {
+        "type": "object",
+        "description": "An unsupported `Version` header, refused before the request reaches v4.",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "RouteNotFoundDto": {
+        "type": "object",
+        "description": "A v4-only endpoint called without `Version: v4`.",
+        "required": [
+          "message",
+          "statusCode"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "statusCode": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  },
+  "x-tagGroups": {
+    "name": "Custom Fields",
+    "tags": [
+      "Custom Fields V2"
+    ]
+  }
+}
