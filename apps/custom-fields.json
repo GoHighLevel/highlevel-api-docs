@@ -5,7 +5,7 @@
       "get": {
         "operationId": "get-custom-field-by-id",
         "summary": "Get Custom Field / Folder By Id",
-        "description": "<div>\n                  <p> Get Custom Field / Folder By Id.</p> \n                  <div>\n                    <span style= \"display: inline-block;\n                                width: 25px; height: 25px;\n                                background-color: yellow;\n                                color: black;\n                                font-weight: bold;\n                                font-size: 24px;\n                                text-align: center;\n                                line-height: 22px;\n                                border: 2px solid black;\n                                border-radius: 10%;\n                                margin-right: 10px;\">\n                                !\n                      </span>\n                      <span>\n                        <strong>\n                        Only supports Custom Objects and Company (Business) today. Will be extended to other Standard Objects in the future.\n                        </strong>\n                      </span>\n                  </div>\n                </div>",
+        "description": "<div>\n<p> Get Custom Field / Folder By Id.</p> \n </div> \n :::info\n Only supports Custom Objects and Company (Business) today. Will be extended to other Standard Objects in the future.\n :::",
         "parameters": [
           {
             "name": "Version",
@@ -74,7 +74,7 @@
       "put": {
         "operationId": "update-custom-field",
         "summary": "Update Custom Field By Id",
-        "description": "<div>\n    <p> Update Custom Field By Id </p> \n    <div>\n      <span style= \"display: inline-block;\n                  width: 25px; height: 25px;\n                  background-color: yellow;\n                  color: black;\n                  font-weight: bold;\n                  font-size: 24px;\n                  text-align: center;\n                  line-height: 22px;\n                  border: 2px solid black;\n                  border-radius: 10%;\n                  margin-right: 10px;\">\n                  !\n        </span>\n        <span>\n          <strong>\n          Only supports Custom Objects and Company (Business) today. Will be extended to other Standard Objects in the future.\n          </strong>\n        </span>\n    </div>\n  </div>",
+        "description": "<div>\n <p> Update Custom Field By Id </p> \n </div> \n :::info\n Only supports Custom Objects and Company (Business) today. Will be extended to other Standard Objects in the future.\n :::",
         "parameters": [
           {
             "name": "Version",
@@ -153,7 +153,7 @@
       "delete": {
         "operationId": "delete-custom-field",
         "summary": "Delete Custom Field By Id",
-        "description": "<div>\n    <p> Delete Custom Field By Id </p> \n    <div>\n      <span style= \"display: inline-block;\n                  width: 25px; height: 25px;\n                  background-color: yellow;\n                  color: black;\n                  font-weight: bold;\n                  font-size: 24px;\n                  text-align: center;\n                  line-height: 22px;\n                  border: 2px solid black;\n                  border-radius: 10%;\n                  margin-right: 10px;\">\n                  !\n        </span>\n        <span>\n          <strong>\n          Only supports Custom Objects and Company (Business) today. Will be extended to other Standard Objects in the future.\n          </strong>\n        </span>\n    </div>\n  </div>",
+        "description": "<div>\n <p> Delete Custom Field By Id </p> \n </div> \n :::info\n Only supports Custom Objects and Company (Business) today. Will be extended to other Standard Objects in the future.\n :::",
         "parameters": [
           {
             "name": "Version",
@@ -224,7 +224,7 @@
       "get": {
         "operationId": "get-custom-fields-by-object-key",
         "summary": "Get Custom Fields By Object Key",
-        "description": "<div>\n                  <p> Get Custom Fields By Object Key</p> \n                  <div>\n                    <span style= \"display: inline-block;\n                                width: 25px; height: 25px;\n                                background-color: yellow;\n                                color: black;\n                                font-weight: bold;\n                                font-size: 24px;\n                                text-align: center;\n                                line-height: 22px;\n                                border: 2px solid black;\n                                border-radius: 10%;\n                                margin-right: 10px;\">\n                                !\n                      </span>\n                      <span>\n                        <strong>\n                        Only supports Custom Objects and Company (Business) today. Will be extended to other Standard Objects in the future.\n                        </strong>\n                      </span>\n                  </div>\n                </div>",
+        "description": "<div>\n <p> Get Custom Fields By Object Key </p> \n </div> \n :::info\n Only supports Custom Objects and Company (Business) today. Will be extended to other Standard Objects in the future.\n :::",
         "parameters": [
           {
             "name": "Version",
@@ -306,7 +306,7 @@
       "post": {
         "operationId": "create-custom-field-folder",
         "summary": "Create Custom Field Folder",
-        "description": "<div>\n    <p> Create Custom Field Folder </p> \n    <div>\n      <span style= \"display: inline-block;\n                  width: 25px; height: 25px;\n                  background-color: yellow;\n                  color: black;\n                  font-weight: bold;\n                  font-size: 24px;\n                  text-align: center;\n                  line-height: 22px;\n                  border: 2px solid black;\n                  border-radius: 10%;\n                  margin-right: 10px;\">\n                  !\n        </span>\n        <span>\n          <strong>\n          Only supports Custom Objects and Company (Business) today. Will be extended to other Standard Objects in the future.\n          </strong>\n        </span>\n    </div>\n  </div>",
+        "description": "<div>\n <p> Create Custom Field Folder </p> \n </div> \n :::info\n Only supports Custom Objects and Company (Business) today. Will be extended to other Standard Objects in the future.\n :::",
         "parameters": [
           {
             "name": "Version",
@@ -379,7 +379,7 @@
       "put": {
         "operationId": "update-custom-field-folder",
         "summary": "Update Custom Field Folder Name",
-        "description": "<div>\n    <p> Create Custom Field Folder </p> \n    <div>\n      <span style= \"display: inline-block;\n                  width: 25px; height: 25px;\n                  background-color: yellow;\n                  color: black;\n                  font-weight: bold;\n                  font-size: 24px;\n                  text-align: center;\n                  line-height: 22px;\n                  border: 2px solid black;\n                  border-radius: 10%;\n                  margin-right: 10px;\">\n                  !\n        </span>\n        <span>\n          <strong>\n          Only supports Custom Objects and Company (Business) today. Will be extended to other Standard Objects in the future.\n          </strong>\n        </span>\n    </div>\n  </div>",
+        "description": "<div>\n <p> Create Custom Field Folder </p> \n </div> \n :::info\n Only supports Custom Objects and Company (Business) today. Will be extended to other Standard Objects in the future.\n :::",
         "parameters": [
           {
             "name": "Version",
@@ -458,7 +458,7 @@
       "delete": {
         "operationId": "delete-custom-field-folder",
         "summary": "Delete Custom Field Folder",
-        "description": "<div>\n    <p> Create Custom Field Folder </p> \n    <div>\n      <span style= \"display: inline-block;\n                  width: 25px; height: 25px;\n                  background-color: yellow;\n                  color: black;\n                  font-weight: bold;\n                  font-size: 24px;\n                  text-align: center;\n                  line-height: 22px;\n                  border: 2px solid black;\n                  border-radius: 10%;\n                  margin-right: 10px;\">\n                  !\n        </span>\n        <span>\n          <strong>\n          Only supports Custom Objects and Company (Business) today. Will be extended to other Standard Objects in the future.\n          </strong>\n        </span>\n    </div>\n  </div>",
+        "description": "<div>\n<p> Create Custom Field Folder </p> \n </div> \n :::info\n Only supports Custom Objects and Company (Business) today. Will be extended to other Standard Objects in the future.\n :::",
         "parameters": [
           {
             "name": "Version",
@@ -539,7 +539,7 @@
       "post": {
         "operationId": "create-custom-field",
         "summary": "Create Custom Field",
-        "description": "<div>\n                  <p> Create Custom Field </p> \n                  <div>\n                    <span style= \"display: inline-block;\n                                width: 25px; height: 25px;\n                                background-color: yellow;\n                                color: black;\n                                font-weight: bold;\n                                font-size: 24px;\n                                text-align: center;\n                                line-height: 22px;\n                                border: 2px solid black;\n                                border-radius: 10%;\n                                margin-right: 10px;\">\n                                !\n                      </span>\n                      <span>\n                        <strong>\n                        Only supports Custom Objects and Company (Business) today. Will be extended to other Standard Objects in the future.\n                        </strong>\n                      </span>\n                  </div>\n                </div>",
+        "description": "<div>\n<p> Create Custom Field </p> \n </div> \n :::info\n Only supports Custom Objects and Company (Business) today. Will be extended to other Standard Objects in the future.\n :::",
         "parameters": [
           {
             "name": "Version",
@@ -610,7 +610,7 @@
     }
   },
   "info": {
-    "title": "Custom Fields V2",
+    "title": "Custom Fields V2 API",
     "description": "Custom fields are data points that allow you to capture and store specific information tailored to your business requirements. You can create fields across field types like text, numeric, selection options and special fields like date/time or signature",
     "version": "1.0",
     "contact": {}
@@ -1094,7 +1094,7 @@
     }
   },
   "x-tagGroups": {
-    "name": "CUSTOM_FIELDS",
+    "name": "Custom Fields V2",
     "tags": [
       "CUSTOM_FIELDS",
       "Custom Fields V2"

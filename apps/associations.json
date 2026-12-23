@@ -5,7 +5,7 @@
       "post": {
         "operationId": "create-relation",
         "summary": "Create Relation for you associated entities.",
-        "description": "Create Relation.Documentation Link - https://doc.clickup.com/8631005/d/h/87cpx-293776/cd0f4122abc04d3",
+        "description": "Create Relation.Documentation Link - https://doc.clickup.com/8631005/d/h/87cpx-293776/cd0f4122abc04d3\n\n**Linking a task to a company or a custom object record**\n\n- `associationId`: `TASK_BUSINESS_ASSOCIATION` for a company. For a custom object, use `TASK_`, the full object key in capitals (including `CUSTOM_OBJECTS.`) and `_ASSOCIATION`: for the object key `custom_objects.pets` that is `TASK_CUSTOM_OBJECTS.PETS_ASSOCIATION`.\n- `firstRecordId`: the task id. `secondRecordId`: the company id, or the id of a record of that custom object.\n- The task and the record must both belong to `locationId`.\n- The response `id` is the relation id, `<taskId>-<recordId>`. Use it to remove the link with Delete Relation.\n- For a task in a recurring series, set `updateFutureTasks=true` to link the future tasks of the series too.\n- With an OAuth or Private Integration token, a task can be linked only to a company or a custom object record. Its contact, opportunity and task links can't be changed here.\n- Task links are not returned by Get Relations (`GET /associations/relations/{recordId}`).",
         "externalDocs": {
           "url": "https://doc.clickup.com/8631005/d/h/87cpx-293776/cd0f4122abc04d3",
           "description": "Click here for more information"
@@ -20,7 +20,18 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
+            }
+          },
+          {
+            "name": "updateFutureTasks",
+            "required": false,
+            "in": "query",
+            "description": "Whether to update future tasks in recurring series (only applicable for task relations)",
+            "schema": {
+              "example": false,
+              "type": "boolean"
             }
           }
         ],
@@ -103,14 +114,17 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
             "name": "recordId",
             "required": true,
             "in": "path",
+            "description": "Record Id to fetch relations for",
             "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
               "type": "string"
             }
           },
@@ -126,32 +140,32 @@
           },
           {
             "name": "skip",
-            "required": true,
+            "required": false,
             "in": "query",
+            "description": "Number of records to skip for pagination",
             "schema": {
-              "example": "10",
+              "example": 10,
               "type": "number"
             }
           },
           {
             "name": "limit",
-            "required": true,
+            "required": false,
             "in": "query",
+            "description": "Maximum number of records to return",
             "schema": {
-              "example": "100",
+              "example": 100,
               "type": "number"
             }
           },
           {
-            "name": "associationIds",
+            "name": "startAfter",
             "required": false,
             "in": "query",
-            "description": "Association Ids",
+            "description": "Start after record id",
             "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+              "example": "ve9ELKS428h8vShlRW1KT",
+              "type": "string"
             }
           }
         ],
@@ -213,7 +227,7 @@
       "delete": {
         "operationId": "delete-relation",
         "summary": "Delete Relation",
-        "description": "Delete Relation",
+        "description": "Delete Relation\n\n**Removing a task link**\n\nUse the relation id `<taskId>-<recordId>` returned when the link was created, and pass the same `associationId` as a query parameter, for example `TASK_BUSINESS_ASSOCIATION`; it is required for task links. If the task has no link to that record under that association, the request fails with 404. Set `updateFutureTasks=true` to remove the link from the future tasks of a recurring series too; the 404 check then does not apply.",
         "parameters": [
           {
             "name": "Version",
@@ -224,14 +238,37 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
             "name": "relationId",
             "required": true,
             "in": "path",
+            "description": "Relation Id to delete",
             "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          },
+          {
+            "name": "updateFutureTasks",
+            "required": false,
+            "in": "query",
+            "description": "Whether to update future tasks in recurring series (only applicable for task relations)",
+            "schema": {
+              "example": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "associationId",
+            "required": false,
+            "in": "query",
+            "description": "Association id of the relation. Required when removing a task link: the same `associationId` the link was created with, for example `TASK_BUSINESS_ASSOCIATION` or `TASK_CUSTOM_OBJECTS.PETS_ASSOCIATION`.",
+            "schema": {
+              "example": "TASK_BUSINESS_ASSOCIATION",
               "type": "string"
             }
           },
@@ -300,7 +337,7 @@
         ]
       }
     },
-    "/associations/key/{key_name}": {
+    "/associations/key/{keyName}": {
       "get": {
         "operationId": "get-association-key-by-key-name",
         "summary": "Get association key by key name",
@@ -315,14 +352,17 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
-            "name": "key_name",
+            "name": "keyName",
             "required": true,
             "in": "path",
+            "description": "Association's unique key",
             "schema": {
+              "example": "student_teacher",
               "type": "string"
             }
           },
@@ -330,7 +370,9 @@
             "name": "locationId",
             "required": true,
             "in": "query",
+            "description": "Your Sub Account's ID",
             "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
               "type": "string"
             }
           }
@@ -394,6 +436,7 @@
         "operationId": "get-association-by-object-keys",
         "summary": "Get association by object keys",
         "description": "Get association by object keys like contacts, custom objects and opportunities. Documentation Link - https://doc.clickup.com/8631005/d/h/87cpx-293776/cd0f4122abc04d3",
+        "deprecated": true,
         "externalDocs": {
           "url": "https://doc.clickup.com/8631005/d/h/87cpx-293776/cd0f4122abc04d3",
           "description": "Click here for more information"
@@ -408,13 +451,15 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
             "name": "objectKey",
-            "required": false,
+            "required": true,
             "in": "path",
+            "description": "Object key to fetch associations for",
             "schema": {
               "example": "custom_objects.car",
               "type": "string"
@@ -424,6 +469,7 @@
             "name": "locationId",
             "required": false,
             "in": "query",
+            "description": "Your Sub Account's ID",
             "schema": {
               "example": "ve9EPM428h8vShlRW1KT",
               "type": "string"
@@ -503,14 +549,17 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
             "name": "associationId",
             "required": true,
             "in": "path",
+            "description": "Association Id",
             "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
               "type": "string"
             }
           }
@@ -592,14 +641,17 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
             "name": "associationId",
             "required": true,
             "in": "path",
+            "description": "Association Id",
             "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
               "type": "string"
             }
           }
@@ -671,14 +723,17 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
             "name": "associationId",
             "required": true,
             "in": "path",
+            "description": "Association Id",
             "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
               "type": "string"
             }
           }
@@ -741,7 +796,7 @@
       "post": {
         "operationId": "create-association",
         "summary": "Create Association",
-        "description": "Allow you to create contact - contact , contact - custom objects associations, will add more in the future.Documentation Link - https://doc.clickup.com/8631005/d/h/87cpx-293776/cd0f4122abc04d3",
+        "description": "Allow you to create contact - contact , contact - custom objects and business - contact associations, will add more in the future.Documentation Link - https://doc.clickup.com/8631005/d/h/87cpx-293776/cd0f4122abc04d3",
         "externalDocs": {
           "url": "https://doc.clickup.com/8631005/d/h/87cpx-293776/cd0f4122abc04d3",
           "description": "Click here for more information"
@@ -756,7 +811,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           }
         ],
@@ -837,33 +893,37 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
             "name": "locationId",
             "required": true,
             "in": "query",
+            "description": "Your Sub Account's ID",
             "schema": {
-              "example": "string",
+              "example": "ve9EPM428h8vShlRW1KT",
               "type": "string"
             }
           },
           {
             "name": "skip",
-            "required": true,
+            "required": false,
             "in": "query",
+            "description": "Number of records to skip for pagination",
             "schema": {
-              "example": "10",
+              "example": 10,
               "type": "number"
             }
           },
           {
             "name": "limit",
-            "required": true,
+            "required": false,
             "in": "query",
+            "description": "Maximum number of records to return",
             "schema": {
-              "example": "100",
+              "example": 100,
               "type": "number"
             }
           }
@@ -977,6 +1037,14 @@
         "in": "header",
         "description": "Use the Access Token generated with user type as Agency (OR) Private Integration Token of Agency.",
         "type": "http"
+      },
+      "Agency-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Agency.",
+        "type": "http"
       }
     },
     "schemas": {
@@ -991,7 +1059,7 @@
           "associationId": {
             "type": "string",
             "example": "ve9EPM428h8vShlRW1KT",
-            "description": "Association's Id"
+            "description": "Association's Id. For task links use `TASK_BUSINESS_ASSOCIATION` for a company, or `TASK_CUSTOM_OBJECTS.<OBJECT>_ASSOCIATION` for a custom object, for example `TASK_CUSTOM_OBJECTS.PETS_ASSOCIATION` for `custom_objects.pets`."
           },
           "firstRecordId": {
             "type": "string",
@@ -1016,11 +1084,13 @@
         "properties": {
           "locationId": {
             "type": "string",
-            "example": "string"
+            "example": "ve9EPM428h8vShlRW1KT",
+            "description": "Your Sub Account's ID"
           },
           "id": {
             "type": "string",
-            "example": "ve9EPM428h8vShlRW1KT"
+            "example": "ve9EPM428h8vShlRW1KT",
+            "description": "Association Id"
           },
           "key": {
             "type": "string",
@@ -1028,27 +1098,31 @@
             "description": "First Objects Association Label (custom_objects.children)"
           },
           "firstObjectLabel": {
-            "type": "object",
+            "type": "string",
             "example": "student",
             "description": "First Objects Association Label (custom_objects.children)"
           },
           "firstObjectKey": {
-            "type": "object",
+            "type": "string",
             "example": "custom_objects.children",
             "description": "First Objects Key"
           },
           "secondObjectLabel": {
-            "type": "object",
+            "type": "string",
             "example": "Teacher",
             "description": "Second Object Association Label (contact)"
           },
           "secondObjectKey": {
-            "type": "object",
+            "type": "string",
             "example": "contact",
             "description": "Second Objects Key"
           },
           "associationType": {
-            "type": "object",
+            "type": "string",
+            "enum": [
+              "SYSTEM_DEFINED",
+              "USER_DEFINED"
+            ],
             "example": "USER_DEFINED",
             "description": "Association Type can be USER_DEFINED or SYSTEM_DEFINED"
           }
@@ -1069,7 +1143,8 @@
         "properties": {
           "locationId": {
             "type": "string",
-            "example": "string"
+            "example": "ve9EPM428h8vShlRW1KT",
+            "description": "Your Sub Account's ID"
           },
           "key": {
             "type": "string",
@@ -1077,22 +1152,22 @@
             "description": "Association's Unique key"
           },
           "firstObjectLabel": {
-            "type": "object",
+            "type": "string",
             "example": "student",
             "description": "First Objects Association Label (custom_objects.children)"
           },
           "firstObjectKey": {
-            "type": "object",
+            "type": "string",
             "example": "custom_objects.children",
             "description": "First Objects Key"
           },
           "secondObjectLabel": {
-            "type": "object",
+            "type": "string",
             "example": "Teacher",
             "description": "Second Object Association Label (contact)"
           },
           "secondObjectKey": {
-            "type": "object",
+            "type": "string",
             "example": "contact",
             "description": "Second Objects Key"
           }
@@ -1110,12 +1185,14 @@
         "type": "object",
         "properties": {
           "firstObjectLabel": {
-            "type": "object",
-            "example": "student"
+            "type": "string",
+            "example": "student",
+            "description": "First Object's Association Label"
           },
           "secondObjectLabel": {
-            "type": "object",
-            "example": "tutor"
+            "type": "string",
+            "example": "tutor",
+            "description": "Second Object's Association Label"
           }
         },
         "required": [
@@ -1138,7 +1215,8 @@
           },
           "message": {
             "type": "string",
-            "example": "Association deleted successfully"
+            "example": "Association deleted successfully",
+            "description": "Human-readable result message"
           }
         },
         "required": [

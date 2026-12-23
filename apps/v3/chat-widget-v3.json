@@ -3,21 +3,10 @@
   "paths": {
     "/chat-widget/list": {
       "get": {
-        "operationId": "listChatWidget",
+        "operationId": "list-chat-widgets",
+        "summary": "List Chat Widgets",
+        "description": "Retrieves a list of chat widgets for a specific location",
         "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ],
-              "example": "v3"
-            }
-          },
           {
             "name": "locationId",
             "required": true,
@@ -32,20 +21,22 @@
             "name": "offset",
             "required": true,
             "in": "query",
-            "description": "Offset",
+            "description": "Row offset. Defaults to 0, capped at 10000.",
             "schema": {
-              "example": 10,
-              "type": "string"
+              "type": "string",
+              "example": "0",
+              "description": "Row offset. Defaults to 0, capped at 10000."
             }
           },
           {
             "name": "limit",
             "required": true,
             "in": "query",
-            "description": "Limit",
+            "description": "Page size. Must be greater than 0, capped at 100.",
             "schema": {
-              "example": 0,
-              "type": "string"
+              "type": "string",
+              "example": "10",
+              "description": "Page size. Must be greater than 0, capped at 100."
             }
           },
           {
@@ -98,29 +89,61 @@
             }
           },
           {
-            "name": "allInOneChatTypes",
+            "name": "creationSource",
             "required": false,
             "in": "query",
-            "description": "All-in-one chat type to filter by. Only applies when chatType is \"allInOneChat\". Supports normal ChatType values plus the virtual umbrella \"webChat\" (maps to facebookChat/emailChat/instagramChat/waChat).",
+            "description": "The source that created the widget",
             "schema": {
-              "example": "emailChat",
+              "example": "chat-widget",
               "enum": [
-                "liveChat",
-                "waChat",
-                "emailChat",
-                "allInOneChat",
-                "voiceAiChat",
-                "facebookChat",
-                "instagramChat",
-                "webChat"
+                "chat-widget",
+                "a2pCompliance",
+                "public-api",
+                "snapshot"
               ],
               "type": "string"
+            }
+          },
+          {
+            "name": "excludeCreationSource",
+            "required": false,
+            "in": "query",
+            "description": "Exclude widgets with this creation source",
+            "schema": {
+              "example": "a2pCompliance",
+              "enum": [
+                "chat-widget",
+                "a2pCompliance",
+                "public-api",
+                "snapshot"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatWidgetListResponseDTO"
+                }
+              }
+            }
           },
           "400": {
             "description": "Bad Request",
@@ -147,17 +170,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/ForbiddenDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/NotFoundDTO"
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
                 }
               }
             }
@@ -182,14 +195,14 @@
         ],
         "tags": [
           "Chat Widget"
-        ],
-        "summary": "List Chat Widgets",
-        "description": "Returns chat widgets for the sub-account with pagination and optional filters."
+        ]
       }
     },
     "/chat-widget/data/{locationId}/{id}": {
       "get": {
-        "operationId": "getChatWidget",
+        "operationId": "get-chat-widget-by-id",
+        "summary": "Get Chat Widget by ID",
+        "description": "Returns the full chat widget configuration for the given location and widget ID",
         "parameters": [
           {
             "name": "Version",
@@ -227,88 +240,32 @@
         ],
         "responses": {
           "200": {
-            "description": ""
-          },
-          "400": {
-            "description": "Bad Request",
+            "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The token does not have access to this location",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/ForbiddenDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/NotFoundDTO"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                  "$ref": "#/components/schemas/ChatWidgetDTO"
                 }
               }
             }
           }
         },
+        "tags": [
+          "Chat Widget"
+        ],
         "security": [
           {
             "Location-Access": [
               "chat-widget.readonly"
             ]
           }
-        ],
-        "tags": [
-          "Chat Widget"
-        ],
-        "summary": "Get Chat Widget",
-        "description": "Returns a single chat widget by ID."
+        ]
       },
       "put": {
-        "operationId": "updateChatWidget",
+        "operationId": "update-chat-widget",
+        "summary": "Update Chat Widget",
+        "description": "Replaces an existing chat widget with the provided configuration",
         "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ],
-              "example": "v3"
-            }
-          },
           {
             "name": "id",
             "required": true,
@@ -328,6 +285,19 @@
               "example": "ve9EPM428h8vShlRWsss",
               "type": "string"
             }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
           }
         ],
         "requestBody": {
@@ -336,16 +306,20 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/UpdateWidgetDTO"
-              },
-              "example": {
-                "name": "Renamed Chat Widget"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatWidgetDTO"
+                }
+              }
+            }
           },
           "400": {
             "description": "Bad Request",
@@ -372,7 +346,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/ForbiddenDTO"
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
                 }
               }
             }
@@ -382,7 +356,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/NotFoundDTO"
+                  "$ref": "#/components/schemas/NotFoundDTO"
                 }
               }
             }
@@ -407,26 +381,13 @@
         ],
         "tags": [
           "Chat Widget"
-        ],
-        "summary": "Update Chat Widget",
-        "description": "Full update of a chat widget resource."
+        ]
       },
       "patch": {
-        "operationId": "patchChatWidget",
+        "operationId": "patch-chat-widget",
+        "summary": "Patch Chat Widget",
+        "description": "Applies a partial update to an existing chat widget",
         "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ],
-              "example": "v3"
-            }
-          },
           {
             "name": "id",
             "required": true,
@@ -446,6 +407,19 @@
               "example": "ve9EPM428h8vShlRWsss",
               "type": "string"
             }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
           }
         ],
         "requestBody": {
@@ -454,18 +428,20 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/UpdateWidgetDTO"
-              },
-              "example": {
-                "settings": {
-                  "chatType": "emailChat"
-                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatWidgetDTO"
+                }
+              }
+            }
           },
           "400": {
             "description": "Bad Request",
@@ -492,7 +468,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/ForbiddenDTO"
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
                 }
               }
             }
@@ -502,7 +478,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/NotFoundDTO"
+                  "$ref": "#/components/schemas/NotFoundDTO"
                 }
               }
             }
@@ -527,128 +503,15 @@
         ],
         "tags": [
           "Chat Widget"
-        ],
-        "summary": "Patch Chat Widget",
-        "description": "Partial update of a chat widget resource."
-      }
-    },
-    "/chat-widget/public/config/{id}": {
-      "get": {
-        "operationId": "getWidget",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ],
-              "example": "v3"
-            }
-          },
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "The chat widget ID",
-            "schema": {
-              "example": "ve9EPM428h8vShlRWsss",
-              "type": "string"
-            }
-          },
-          {
-            "name": "version",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": "2",
-              "example": "3",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The token does not have access to this location",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/ForbiddenDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/NotFoundDTO"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Chat Widget"
-        ],
-        "summary": "Get Widget Config",
-        "description": "Returns widget configuration by ID."
+        ]
       }
     },
     "/chat-widget/{locationId}/{id}": {
       "delete": {
-        "operationId": "delete",
+        "operationId": "delete-chat-widget",
+        "summary": "Delete a Chat Widget",
+        "description": "Deletes a chat widget by ID",
         "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ],
-              "example": "v3"
-            }
-          },
           {
             "name": "id",
             "required": true,
@@ -668,11 +531,31 @@
               "example": "ve9EPM428h8vShlRWsss",
               "type": "string"
             }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatWidgetDTO"
+                }
+              }
+            }
           },
           "400": {
             "description": "Bad Request",
@@ -699,7 +582,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/ForbiddenDTO"
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
                 }
               }
             }
@@ -709,7 +592,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/NotFoundDTO"
+                  "$ref": "#/components/schemas/NotFoundDTO"
                 }
               }
             }
@@ -734,14 +617,14 @@
         ],
         "tags": [
           "Chat Widget"
-        ],
-        "summary": "Delete Chat Widget",
-        "description": "Soft-deletes a chat widget. If it was the default, another widget may be promoted."
+        ]
       }
     },
     "/chat-widget/clone": {
       "post": {
-        "operationId": "cloneChatWidget",
+        "operationId": "clone-chat-widget",
+        "summary": "Clone a Chat Widget",
+        "description": "Clones an existing chat widget into a new widget",
         "parameters": [
           {
             "name": "Version",
@@ -763,17 +646,20 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CloneChatWidgetDTO"
-              },
-              "example": {
-                "locationId": "oHJiAh0wDG3BzmzACVD6",
-                "chatWidgetId": "ve9EPM428h8vShlRWsss"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatWidgetDTO"
+                }
+              }
+            }
           },
           "400": {
             "description": "Bad Request",
@@ -800,7 +686,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/ForbiddenDTO"
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
                 }
               }
             }
@@ -810,7 +696,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/NotFoundDTO"
+                  "$ref": "#/components/schemas/NotFoundDTO"
                 }
               }
             }
@@ -835,14 +721,14 @@
         ],
         "tags": [
           "Chat Widget"
-        ],
-        "summary": "Clone Chat Widget",
-        "description": "Creates a copy of an existing chat widget in the same sub-account."
+        ]
       }
     },
     "/chat-widget/": {
       "post": {
-        "operationId": "createChatWidget",
+        "operationId": "create-chat-widget",
+        "summary": "Create a new chat widget",
+        "description": "Creates a new chat widget for a specific location",
         "parameters": [
           {
             "name": "Version",
@@ -864,24 +750,20 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateWidgetDTO"
-              },
-              "examples": {
-                "basicCreate": {
-                  "summary": "Create a chat widget (minimum required fields)",
-                  "value": {
-                    "version": 2,
-                    "chatType": "emailChat",
-                    "name": "Chat Widget 1",
-                    "locationId": "oHJiAh0wDG3BzmzACVD6"
-                  }
-                }
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Created"
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatWidgetDTO"
+                }
+              }
+            }
           },
           "400": {
             "description": "Bad Request",
@@ -908,7 +790,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/ForbiddenDTO"
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
                 }
               }
             }
@@ -933,19 +815,21 @@
         ],
         "tags": [
           "Chat Widget"
-        ],
-        "summary": "Create Chat Widget",
-        "description": "Creates a new chat widget for the given sub-account."
+        ]
       }
     }
   },
   "info": {
     "title": "Chat Widget API",
     "description": "Documentation for Chat Widget API",
-    "version": "1.0",
+    "version": "v3",
     "contact": {}
   },
   "tags": [
+    {
+      "name": "chat-widget",
+      "description": "Documentation for Chat Widget API"
+    },
     {
       "name": "Chat Widget",
       "description": "Documentation for Chat Widget API"
@@ -961,40 +845,30 @@
       "bearer": {
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "name": "Authorization",
-        "in": "header",
         "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
         "type": "http"
       },
       "Location-Access": {
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "name": "Authorization",
-        "in": "header",
         "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
         "type": "http"
       },
       "Location-Access-Only": {
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "name": "Authorization",
-        "in": "header",
         "description": "Use the Access Token generated with user type as Sub-Account.",
         "type": "http"
       },
       "Agency-Access": {
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "name": "Authorization",
-        "in": "header",
         "description": "Use the Access Token generated with user type as Agency (OR) Private Integration Token of Agency.",
         "type": "http"
       },
       "Agency-Access-Only": {
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "name": "Authorization",
-        "in": "header",
         "description": "Use the Access Token generated with user type as Agency.",
         "type": "http"
       }
@@ -1004,9 +878,23 @@
         "type": "object",
         "properties": {
           "icon": {
-            "type": "string",
-            "example": "check",
-            "description": "Icon"
+            "description": "Acknowledgement icon. Either a preset name (`Check`, `CheckCircle`, `MessageDotsCircle`, `MessageSmileSquare`) or an absolute URL to a custom uploaded image.",
+            "example": "Check",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Check",
+                  "CheckCircle",
+                  "MessageDotsCircle",
+                  "MessageSmileSquare"
+                ]
+              },
+              {
+                "type": "string",
+                "format": "uri"
+              }
+            ]
           },
           "placeholderColor": {
             "type": "string",
@@ -1014,9 +902,23 @@
             "description": "Placeholder color"
           },
           "liveChatIcon": {
-            "type": "string",
-            "example": "check",
-            "description": "Icon for live chat"
+            "description": "Live-chat acknowledgement icon. Either a preset name (`Check`, `CheckCircle`, `MessageDotsCircle`, `MessageSmileSquare`) or an absolute URL to a custom uploaded image.",
+            "example": "Check",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Check",
+                  "CheckCircle",
+                  "MessageDotsCircle",
+                  "MessageSmileSquare"
+                ]
+              },
+              {
+                "type": "string",
+                "format": "uri"
+              }
+            ]
           },
           "liveChatPlaceholderColor": {
             "type": "string",
@@ -1070,23 +972,93 @@
           }
         }
       },
+      "WidgetSettingsTypographyColorDTO": {
+        "type": "object",
+        "properties": {
+          "senderMessageTextColor": {
+            "type": "string",
+            "example": "#fffff",
+            "description": "Sender Message Text Color"
+          },
+          "receivedMessageTextColor": {
+            "type": "string",
+            "example": "#fffff",
+            "description": "Received Message Text Color"
+          },
+          "headerMessageTextColor": {
+            "type": "string",
+            "example": "#fffff",
+            "description": "Header Message Text Color"
+          },
+          "welcomeMessageTextColor": {
+            "type": "string",
+            "example": "#fffff",
+            "description": "Welcome Message Text Color"
+          },
+          "systemMessageTextColor": {
+            "type": "string",
+            "example": "#fffff",
+            "description": "System Message Text Color"
+          }
+        }
+      },
+      "WidgetSettingsTypographyDTO": {
+        "type": "object",
+        "properties": {
+          "fontFamily": {
+            "type": "string",
+            "example": "inter",
+            "description": "Font Family"
+          },
+          "colors": {
+            "description": "Typography Color Options",
+            "example": {},
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WidgetSettingsTypographyColorDTO"
+              }
+            ]
+          }
+        }
+      },
       "WidgetSettingsThemeDTO": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
-            "example": "theme1",
-            "description": "Theme Name"
+            "example": "blue",
+            "description": "Theme preset name. Use \"custom\" together with a colors/typography object to override.",
+            "enum": [
+              "blue",
+              "teal",
+              "tan",
+              "lavender",
+              "golden",
+              "instagram",
+              "facebook",
+              "custom"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "description": "Resolved theme value / preset identifier persisted alongside the preset name.",
+            "example": "blue"
           },
           "colors": {
             "description": "Custom Color Options",
-            "example": {
-              "name": "theme1",
-              "chatBubbleColor": "#4285F4"
-            },
+            "example": {},
             "allOf": [
               {
                 "$ref": "#/components/schemas/WidgetSettingsThemeCustomColorDTO"
+              }
+            ]
+          },
+          "typography": {
+            "description": "Typography Options",
+            "example": {},
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WidgetSettingsTypographyDTO"
               }
             ]
           }
@@ -1096,14 +1068,28 @@
         "type": "object",
         "properties": {
           "width": {
-            "type": "number",
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
             "example": 360,
-            "description": "Width"
+            "description": "Width in pixels. Accepts a number (360), a CSS length (\"600px\"), or \"\" for auto."
           },
           "height": {
-            "type": "number",
-            "example": 360,
-            "description": "Height"
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "example": 640,
+            "description": "Height in pixels. Accepts a number (640), a CSS length (\"600px\"), or \"\" for auto."
           }
         }
       },
@@ -1112,15 +1098,20 @@
         "properties": {
           "position": {
             "type": "string",
-            "example": "left",
-            "description": "Position"
+            "example": "bottom-right",
+            "description": "Widget anchor position on the host page (kebab-case).",
+            "enum": [
+              "top-left",
+              "top-right",
+              "middle-left",
+              "middle-right",
+              "bottom-left",
+              "bottom-right"
+            ]
           },
           "sizes": {
-            "description": "Typography Color Options",
-            "example": {
-              "width": 360,
-              "height": 600
-            },
+            "description": "Widget dimensions (width/height)",
+            "example": {},
             "allOf": [
               {
                 "$ref": "#/components/schemas/WidgetSettingsCustomizationSizeDTO"
@@ -1140,7 +1131,7 @@
           "redirectWebsite": {
             "type": "string",
             "description": "Redirect Website",
-            "example": "www.gohighlevel.com"
+            "example": "www.example.com"
           },
           "redirectText": {
             "type": "string",
@@ -1158,17 +1149,29 @@
             "example": false
           },
           "openHours": {
-            "description": "Open hours schedule",
+            "description": "Open Hours",
             "example": [
               {
-                "day": "monday",
-                "openHour": "09:00",
-                "closeHour": "17:00"
+                "daysOfTheWeek": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "hours": [
+                  {
+                    "openHour": "09",
+                    "openMinute": "00",
+                    "closeHour": "16",
+                    "closeMinute": "30"
+                  }
+                ]
               }
             ],
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/OpenHoursDTO"
             }
           },
           "timezone": {
@@ -1180,6 +1183,73 @@
             "type": "string",
             "description": "Time Zone",
             "example": "Asia/Calcutta"
+          }
+        }
+      },
+      "ContactFormOptionsDTO": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "Display label shown next to the field in the form.",
+            "example": "Email"
+          },
+          "value": {
+            "type": "string",
+            "description": "Field identifier. For standard fields use one of: `name`, `phone`, `email`, `message`. For custom fields use the contact custom-field id.",
+            "example": "email"
+          },
+          "dataType": {
+            "type": "string",
+            "description": "Data type of the field, used to pick the input control and validation.",
+            "example": "EMAIL",
+            "enum": [
+              "TEXT",
+              "LARGE_TEXT",
+              "TEXTAREA",
+              "EMAIL",
+              "PHONE",
+              "DATE",
+              "NUMERICAL",
+              "MONETORY",
+              "SINGLE_OPTIONS"
+            ]
+          },
+          "placeholder": {
+            "type": "string",
+            "example": "Email",
+            "description": "Placeholder text rendered inside the input."
+          },
+          "fieldKey": {
+            "type": "string",
+            "description": "Dotted field key used to write the value onto the contact (e.g. `contact.email`).",
+            "example": "contact.email"
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether the field must be filled in to submit the form.",
+            "example": true
+          },
+          "id": {
+            "type": "string",
+            "description": "Client-assigned field identifier; the chat-widget UI round-trips this on save.",
+            "example": "1"
+          },
+          "disabled": {
+            "type": "boolean",
+            "description": "Whether the field is shown but disabled in the form editor.",
+            "example": false
+          },
+          "picklistOptions": {
+            "description": "Choices for option-type custom fields (SINGLE_OPTIONS, MULTIPLE_OPTIONS, RADIO, CHECKBOX).",
+            "example": [
+              "Option 1",
+              "Option 2"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -1223,71 +1293,6 @@
           }
         }
       },
-      "A2PComplianceDTO": {
-        "type": "object",
-        "properties": {
-          "enableA2PCompliance": {
-            "type": "boolean",
-            "description": "Enable A2P Compliance",
-            "example": true
-          },
-          "a2pOptInForm1": {
-            "type": "string",
-            "description": "A2P Opt In Form 1",
-            "example": "I agree to receive marketing communications from [business name]"
-          },
-          "a2pOptInForm1ShowCheckbox": {
-            "type": "boolean",
-            "description": "Show checkbox for A2P Opt In Form 1",
-            "example": true
-          },
-          "a2pOptInForm1PreChecked": {
-            "type": "boolean",
-            "description": "Pre-checked state for A2P Opt In Form 1 checkbox",
-            "example": false
-          },
-          "isA2POptInForm2": {
-            "type": "boolean",
-            "description": "Is A2P Opt In Form 2",
-            "example": true
-          },
-          "a2pOptInForm2": {
-            "type": "string",
-            "description": "A2P Opt In Form 2",
-            "example": "I agree to receive marketing communications from [business name]"
-          },
-          "a2pOptInForm2ShowCheckbox": {
-            "type": "boolean",
-            "description": "Show checkbox for A2P Opt In Form 2",
-            "example": true
-          },
-          "a2pOptInForm2PreChecked": {
-            "type": "boolean",
-            "description": "Pre-checked state for A2P Opt In Form 2 checkbox",
-            "example": false
-          },
-          "privacyPolicyLink": {
-            "type": "string",
-            "description": "Privacy Policy Link",
-            "example": "https://example.com/privacy-policy"
-          },
-          "termsOfServiceLink": {
-            "type": "string",
-            "description": "Terms of Service",
-            "example": "https://example.com/terms-of-service"
-          },
-          "isA2POptInForm1": {
-            "type": "boolean",
-            "description": "Is A2P Opt In Form 1 enabled",
-            "example": true
-          },
-          "messageType": {
-            "type": "string",
-            "description": "Message Type",
-            "example": "A2P"
-          }
-        }
-      },
       "AdvanceSettingsDTO": {
         "type": "object",
         "properties": {
@@ -1298,10 +1303,7 @@
           },
           "redirect": {
             "description": "Redirect Object",
-            "example": {
-              "redirectAction": false,
-              "redirectWebsite": "https://example.com"
-            },
+            "example": {},
             "allOf": [
               {
                 "$ref": "#/components/schemas/RedirectDTO"
@@ -1320,10 +1322,7 @@
           },
           "businessOfficeHours": {
             "description": "Business Office Hours",
-            "example": {
-              "enableBusinessHours": false,
-              "timezone": "UTC"
-            },
+            "example": {},
             "allOf": [
               {
                 "$ref": "#/components/schemas/BusinessOfficeHoursDTO"
@@ -1331,39 +1330,41 @@
             ]
           },
           "contactFormOptions": {
-            "description": "Contact form field configuration",
+            "description": "Ordered list of fields shown on the chat-widget contact form. Standard fields are identified by `value` = `name | phone | email | message`; custom fields use the contact custom-field id.",
             "example": [
+              {
+                "label": "Name",
+                "value": "name",
+                "dataType": "TEXT",
+                "fieldKey": "contact.name",
+                "required": true
+              },
               {
                 "label": "Email",
                 "value": "email",
-                "dataType": "STANDARD_FIELD",
+                "dataType": "EMAIL",
+                "fieldKey": "contact.email",
                 "required": true
+              },
+              {
+                "label": "Phone",
+                "value": "phone",
+                "dataType": "PHONE",
+                "fieldKey": "contact.phone",
+                "required": false
               }
             ],
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/ContactFormOptionsDTO"
             }
           },
           "allInOneChatTypes": {
-            "description": "Chat types included in the all-in-one widget",
-            "example": [
-              "liveChat",
-              "waChat"
-            ],
+            "description": "All In One Chat Type",
+            "example": [],
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "liveChat",
-                "waChat",
-                "emailChat",
-                "allInOneChat",
-                "voiceAiChat",
-                "facebookChat",
-                "instagramChat",
-                "webChat"
-              ]
+              "type": "string"
             }
           },
           "allInOneInitialMsg": {
@@ -1393,10 +1394,7 @@
           },
           "fbPage": {
             "description": "Facebook Page",
-            "example": {
-              "facebookPageId": "1234567890",
-              "facebookPageName": "My Page"
-            },
+            "example": {},
             "allOf": [
               {
                 "$ref": "#/components/schemas/FBPageDTO"
@@ -1405,10 +1403,7 @@
           },
           "instagramPage": {
             "description": "Instagram Page",
-            "example": {
-              "instagramPageId": "1234567890",
-              "instagramUsername": "mypage"
-            },
+            "example": {},
             "allOf": [
               {
                 "$ref": "#/components/schemas/InstagramPageDTO"
@@ -1420,26 +1415,62 @@
             "description": "Play Notification Sound",
             "example": false
           },
+          "allowVoiceNotes": {
+            "type": "boolean",
+            "description": "Allow visitors to record and send voice notes from the chat window",
+            "example": true
+          },
+          "allowAttachments": {
+            "type": "boolean",
+            "description": "Allow visitors to send attachments (images, PDFs, files) alongside their messages",
+            "example": true
+          },
           "voiceAiSendActionText": {
             "type": "string",
             "description": "Voice Ai Send Action Text",
             "example": "Call Now"
           },
-          "aTwoPCompliance": {
-            "description": "A2P Compliance",
-            "example": {
-              "enableA2PCompliance": true,
-              "marketingComplianceMessage": "This is a marketing compliance message",
-              "isA2POptInForm2": true,
-              "a2pComplianceMessage": "This is a A2P compliance message",
-              "privacyPolicyLink": "https://example.com/privacy-policy",
-              "termsOfServiceLink": "https://example.com/terms-of-service"
-            },
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/A2PComplianceDTO"
-              }
+          "voiceAiDisplayMode": {
+            "type": "string",
+            "description": "Voice AI display mode",
+            "example": "avatar",
+            "enum": [
+              "avatar",
+              "visualiser"
             ]
+          },
+          "voiceAiAnimation": {
+            "type": "string",
+            "description": "Voice AI Animation ID. Only \"1\" is supported for now.",
+            "example": "1",
+            "enum": [
+              "1"
+            ]
+          },
+          "voiceAiAnimationColor": {
+            "type": "string",
+            "description": "Voice AI animation visualiser color",
+            "example": "#155EEF"
+          },
+          "voiceAiAnimationSize": {
+            "type": "string",
+            "description": "Voice AI animation size for the embedded visualiser orb",
+            "example": "md",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "addSupportingText": {
+            "type": "boolean",
+            "description": "Add Supporting Text",
+            "example": true
+          },
+          "supportingText": {
+            "type": "string",
+            "description": "Supporting Text",
+            "example": "We are here to help you"
           }
         }
       },
@@ -1448,10 +1479,7 @@
         "properties": {
           "acknowledgementDetails": {
             "description": "Acknowledgement Details",
-            "example": {
-              "icon": "check",
-              "placeholderColor": "#000"
-            },
+            "example": {},
             "allOf": [
               {
                 "$ref": "#/components/schemas/AcknowledgementDetailsDTO"
@@ -1485,18 +1513,46 @@
           },
           "chatType": {
             "type": "string",
-            "description": "Chat Type",
-            "example": "emailChat"
+            "description": "Chat Type. The public API supports only liveChat and emailChat; any other value is rejected with a 422.",
+            "example": "emailChat",
+            "enum": [
+              "liveChat",
+              "emailChat"
+            ]
           },
           "promptType": {
             "type": "string",
-            "description": "Prompt Type",
-            "example": "avatar"
+            "description": "Chat bubble style \u2014 \"avatar\" shows the agent avatar, \"normal\" shows a plain bubble.",
+            "example": "avatar",
+            "enum": [
+              "avatar",
+              "normal"
+            ]
           },
           "chatIcon": {
-            "type": "string",
-            "description": "Message Chat Circle",
-            "example": "messageChatCircle"
+            "description": "Icon shown on the closed chat bubble. Either a preset name (`messageChatCircle`, `messageChatSquare`, `messageSquare`, `messageDotsCircle`, `messageWhatsApp`, `phoneCall01`, `phone`, `phoneOutgoing02`, `fbMessenger`, `instagram`) or an absolute URL to a custom uploaded image.",
+            "example": "messageChatCircle",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "messageChatCircle",
+                  "messageChatSquare",
+                  "messageSquare",
+                  "messageDotsCircle",
+                  "messageWhatsApp",
+                  "phoneCall01",
+                  "phone",
+                  "phoneOutgoing02",
+                  "fbMessenger",
+                  "instagram"
+                ]
+              },
+              {
+                "type": "string",
+                "format": "uri"
+              }
+            ]
           },
           "enableRevisitMessage": {
             "type": "boolean",
@@ -1560,8 +1616,28 @@
           },
           "locale": {
             "type": "string",
-            "description": "Locale setting",
-            "example": "en_US"
+            "description": "Locale setting. Use \"location\" to inherit from the location's locale, or \"auto\" to detect from the visitor's browser. Otherwise pick a BCP 47 tag in hyphen-lowercase form.",
+            "example": "en-us",
+            "enum": [
+              "location",
+              "auto",
+              "en-us",
+              "en-gb",
+              "de",
+              "fr-fr",
+              "nl",
+              "hu",
+              "pt-pt",
+              "pt-br",
+              "es",
+              "fr-ca",
+              "hr",
+              "it",
+              "sv-se",
+              "da-dk",
+              "fi",
+              "no"
+            ]
           },
           "promptAvatar": {
             "type": "string",
@@ -1635,19 +1711,12 @@
           },
           "theme": {
             "description": "Theme",
-            "example": {
-              "name": "theme1"
-            },
+            "example": {},
             "allOf": [
               {
                 "$ref": "#/components/schemas/WidgetSettingsThemeDTO"
               }
             ]
-          },
-          "useEmailField": {
-            "type": "boolean",
-            "description": "Boolean indicating whether to use an email field",
-            "example": true
           },
           "waNumber": {
             "type": "string",
@@ -1666,9 +1735,7 @@
           },
           "dimensions": {
             "description": "Customizations",
-            "example": {
-              "position": "right"
-            },
+            "example": {},
             "allOf": [
               {
                 "$ref": "#/components/schemas/WidgetSettingsCustomizationDTO"
@@ -1677,9 +1744,7 @@
           },
           "advanceSettings": {
             "description": "Advance Settings",
-            "example": {
-              "enableContactForm": true
-            },
+            "example": {},
             "allOf": [
               {
                 "$ref": "#/components/schemas/AdvanceSettingsDTO"
@@ -1691,21 +1756,25 @@
             "description": "Location Country Code",
             "example": "US"
           },
-          "widgetId": {
-            "type": "string",
-            "description": "Widget Id",
-            "example": "92929283937922"
-          },
           "widgetPlacement": {
             "type": "string",
-            "description": "Widget Placement",
-            "example": "embedded"
+            "description": "Widget Placement. \"sticky\" keeps the widget pinned to a page corner; \"embedded\" renders inline within the host page.",
+            "example": "embedded",
+            "enum": [
+              "sticky",
+              "embedded"
+            ]
+          },
+          "loadStrategy": {
+            "type": "string",
+            "description": "Load strategy for the embed script: \"immediate\" loads on page load (default), \"interaction\" defers until user interacts.",
+            "example": "interaction",
+            "enum": [
+              "immediate",
+              "interaction"
+            ]
           }
-        },
-        "required": [
-          "chatType",
-          "chatIcon"
-        ]
+        }
       },
       "CreateWidgetDTO": {
         "type": "object",
@@ -1717,7 +1786,7 @@
           },
           "chatType": {
             "type": "string",
-            "description": "Chat type",
+            "description": "Chat Type. The public API supports only liveChat and emailChat; any other value is rejected with a 422.",
             "example": "emailChat",
             "enum": [
               "liveChat",
@@ -1747,7 +1816,13 @@
           "settings": {
             "description": "Settings",
             "example": {
-              "chatType": "emailChat"
+              "promptType": "avatar",
+              "locale": "en-us",
+              "heading": "Welcome to Acme",
+              "widgetPrimaryColor": "#4285F4",
+              "theme": {
+                "name": "blue"
+              }
             },
             "allOf": [
               {
@@ -1763,6 +1838,41 @@
           "locationId"
         ]
       },
+      "InvalidLocationDTO": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code for invalid location access",
+            "example": 403
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message describing the location access failure",
+            "example": "The token does not have access to this location"
+          }
+        }
+      },
+      "NotFoundDTO": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code for not found",
+            "example": 404
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message describing the not found failure",
+            "example": "Not Found"
+          },
+          "error": {
+            "type": "string",
+            "description": "Error type identifier",
+            "example": "The requested resource was not found"
+          }
+        }
+      },
       "UpdateWidgetDTO": {
         "type": "object",
         "properties": {
@@ -1773,7 +1883,7 @@
           },
           "chatType": {
             "type": "string",
-            "description": "Chat type",
+            "description": "Chat Type. The public API supports only liveChat and emailChat; any other value is rejected with a 422.",
             "example": "emailChat",
             "enum": [
               "liveChat",
@@ -1793,7 +1903,13 @@
           "settings": {
             "description": "Settings",
             "example": {
-              "chatType": "emailChat"
+              "promptType": "avatar",
+              "locale": "en-us",
+              "heading": "Welcome to Acme",
+              "widgetPrimaryColor": "#4285F4",
+              "theme": {
+                "name": "blue"
+              }
             },
             "allOf": [
               {
@@ -1813,7 +1929,7 @@
           },
           "chatWidgetId": {
             "type": "string",
-            "description": "chat widget ID",
+            "description": "ID of the widget to clone. Cloning is rejected with a 422 when the source widget\u2019s stored chatType is outside liveChat and emailChat \u2014 the restriction is evaluated against the persisted widget, not against this request body.",
             "example": "oHJiAh0wDG3BzmzACVD6"
           },
           "name": {
@@ -1826,12 +1942,313 @@
           "locationId",
           "chatWidgetId"
         ]
+      },
+      "BadRequestDTO": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code for bad request",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message describing bad request",
+            "example": "Bad Request"
+          }
+        }
+      },
+      "UnauthorizedDTO": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code for unauthorized request",
+            "example": 401
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message describing the authorization failure",
+            "example": "Invalid token: access token is invalid"
+          },
+          "error": {
+            "type": "string",
+            "description": "Error type identifier",
+            "example": "Unauthorized"
+          }
+        }
+      },
+      "UnprocessableDTO": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code for unprocessable entity",
+            "example": 422
+          },
+          "message": {
+            "description": "Array of validation error messages",
+            "example": [
+              "Unprocessable Entity"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "error": {
+            "type": "string",
+            "description": "Error type identifier",
+            "example": "Unprocessable Entity"
+          }
+        }
+      },
+      "ChatWidgetDTO": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string",
+            "description": "Chat widget ID",
+            "example": "ve9EPM428h8vShlRWsss"
+          },
+          "version": {
+            "type": "number",
+            "description": "Schema version of the widget",
+            "example": 2
+          },
+          "chatType": {
+            "type": "string",
+            "description": "Chat Type. Reads are not restricted to the public-API write allow-list, so any stored chat type can be returned here.",
+            "example": "emailChat",
+            "enum": [
+              "liveChat",
+              "waChat",
+              "emailChat",
+              "allInOneChat",
+              "voiceAiChat",
+              "facebookChat",
+              "instagramChat"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Widget name",
+            "example": "Chat Widget 1"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "The location ID that owns this widget",
+            "example": "ve9EPM428h8vShlRWsss"
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Whether the widget is soft-deleted",
+            "example": false
+          },
+          "default": {
+            "type": "boolean",
+            "description": "Whether this is the default widget for the location",
+            "example": false
+          },
+          "settings": {
+            "description": "Widget settings",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WidgetSettingsDTO"
+              }
+            ]
+          },
+          "creationSource": {
+            "type": "string",
+            "description": "How the widget was created",
+            "example": "chat-widget",
+            "enum": [
+              "chat-widget",
+              "a2pCompliance",
+              "public-api",
+              "snapshot"
+            ]
+          },
+          "updatedBy": {
+            "type": "string",
+            "description": "ID of the user who last updated the widget",
+            "example": "oHJiAh0wDG3BzmzACVD6"
+          },
+          "originId": {
+            "type": "string",
+            "description": "ID of the widget this one was cloned or imported from",
+            "example": "ve9EPM428h8vShlRWsss"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp (ISO 8601)",
+            "example": "2026-08-17T09:24:11.123Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last update timestamp (ISO 8601)",
+            "example": "2026-08-17T09:24:11.123Z"
+          }
+        },
+        "required": [
+          "_id",
+          "version",
+          "chatType",
+          "name",
+          "locationId",
+          "deleted",
+          "default",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ChatWidgetListItemDTO": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string",
+            "description": "Chat widget ID",
+            "example": "ve9EPM428h8vShlRWsss"
+          },
+          "name": {
+            "type": "string",
+            "description": "Widget name",
+            "example": "Chat Widget 1"
+          },
+          "chatType": {
+            "type": "string",
+            "description": "Chat Type. Reads are not restricted to the public-API write allow-list, so any stored chat type can be returned here.",
+            "example": "emailChat",
+            "enum": [
+              "liveChat",
+              "waChat",
+              "emailChat",
+              "allInOneChat",
+              "voiceAiChat",
+              "facebookChat",
+              "instagramChat"
+            ]
+          },
+          "default": {
+            "type": "boolean",
+            "description": "Whether this is the default widget for the location",
+            "example": false
+          },
+          "creationSource": {
+            "type": "string",
+            "description": "How the widget was created",
+            "example": "chat-widget",
+            "enum": [
+              "chat-widget",
+              "a2pCompliance",
+              "public-api",
+              "snapshot"
+            ]
+          },
+          "settings": {
+            "type": "object",
+            "description": "Projected subset of settings returned for list rows",
+            "example": {
+              "legalMsg": "By submitting you agree to our terms.",
+              "advanceSettings": {
+                "voiceAiAgent": null,
+                "fbPage": null,
+                "instagramPage": null
+              }
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp (ISO 8601)",
+            "example": "2026-08-17T09:24:11.123Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last update timestamp (ISO 8601)",
+            "example": "2026-08-17T09:24:11.123Z"
+          }
+        },
+        "required": [
+          "_id",
+          "name",
+          "chatType",
+          "default",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ChatWidgetListResponseDTO": {
+        "type": "object",
+        "properties": {
+          "chatWidgets": {
+            "description": "Matching chat widgets for this page",
+            "example": [
+              {
+                "_id": "ve9EPM428h8vShlRWsss",
+                "name": "Chat Widget 1",
+                "chatType": "emailChat",
+                "default": false,
+                "creationSource": "chat-widget",
+                "settings": {
+                  "legalMsg": "By submitting you agree to our terms.",
+                  "advanceSettings": {}
+                },
+                "createdAt": "2026-08-14T02:37:09.128Z",
+                "updatedAt": "2026-08-18T07:21:26.939Z"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatWidgetListItemDTO"
+            }
+          },
+          "totalCount": {
+            "type": "number",
+            "description": "Total widgets matching the filters, ignoring limit and offset",
+            "example": 42
+          }
+        },
+        "required": [
+          "chatWidgets",
+          "totalCount"
+        ]
+      },
+      "OpenHoursDTO": {
+        "type": "object",
+        "properties": {
+          "daysOfTheWeek": {
+            "description": "Day of week",
+            "example": [
+              1
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hours": {
+            "description": "Hours",
+            "example": [
+              {
+                "openHour": "09",
+                "openMinute": "00",
+                "closeHour": "16",
+                "closeMinute": "30"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       }
     }
   },
   "x-tagGroups": {
     "name": "Chat Widget",
     "tags": [
+      "chat-widget",
       "Chat Widget"
     ]
   }

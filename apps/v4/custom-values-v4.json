@@ -1,0 +1,833 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/custom-values": {
+      "get": {
+        "operationId": "list-custom-values",
+        "x-version-added": "v4",
+        "summary": "List custom values",
+        "description": "Returns the custom values of the authenticated sub-account, filtered by name with `query`, sorted with `sort` and narrowed with `fields`. To page through them, send `limit` (1 to 1000, default 100) and `skip` (default 0): the next page is `skip` + `limit`. The response carries `total`, the number of matches before paging, so the last page is reached when `skip` + `limit` is `total` or more.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "skip",
+            "required": false,
+            "in": "query",
+            "description": "Number of custom values to skip before the first one returned. The default is 0.",
+            "schema": {
+              "minimum": 0,
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of custom values to return, from 1 to 1000. The default is 100.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "example": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated `field:direction` pairs; direction `asc` (the default) or `desc`. Sortable fields: id, name, fieldKey, value. Without it the list is sorted by `name:asc`.",
+            "schema": {
+              "example": "name:asc",
+              "type": "string"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "description": "Returns only the custom values whose name contains this text; letter case is ignored.",
+            "schema": {
+              "example": "phone",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fields",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated fields to return; `id` is always included. Fields: id, name, fieldKey, value, locationId, documentType, parentId.",
+            "schema": {
+              "example": "id,name,value",
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentType",
+            "required": false,
+            "in": "query",
+            "description": "Which records to list: `DOCUMENT` (custom values, the default), `FOLDER` (folders only) or `ALL` (both).",
+            "schema": {
+              "example": "DOCUMENT",
+              "enum": [
+                "DOCUMENT",
+                "FOLDER",
+                "ALL"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The custom values were returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListCustomValuesResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed: the `Version` header is missing or names a version this endpoint does not serve, or the body is not valid JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access this sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A query parameter failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Custom Value"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "locations/customValues.readonly"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "operationId": "create-custom-value",
+        "x-version-added": "v4",
+        "summary": "Create a custom value",
+        "description": "Creates a custom value (`documentType: DOCUMENT`, the default) or a folder (`documentType: FOLDER`) in the authenticated sub-account. For a custom value, `value` is optional; a folder cannot have a `value` or a `parentId` (422).\n\nThe merge key is built from the name: accented Latin letters become plain (`é` → `e`, `ß` → `ss`), each run of whitespace (spaces, tabs, new lines) becomes `_`, every other character outside a-z, A-Z, 0-9 and `_` is removed, and the result is lowercased. For example `Crème Brûlée` builds the key `creme_brulee`, which the response returns in `fieldKey` wrapped as a merge tag: `{{ custom_values.creme_brulee }}`. A name that builds no key (only spaces, symbols, emoji or non-Latin letters) is refused with 422; folders have no key. The key is set once, at create: renaming keeps it. v3 and older versions do not fold accents, so the same name can give a different key there.\n\nKeys are unique in a sub-account: when the name builds a key another custom value already holds, the request is refused with 409 and `error.details.existingId` names that custom value. A folder whose name another folder already has is refused with 409 too, and `error.details.existingId` names that folder. The name of a deleted custom value or folder can be used again. A `parentId` must be a folder of this sub-account that is not deleted (422 otherwise).",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomValueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The custom value was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomValueDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed: the `Version` header is missing or names a version this endpoint does not serve, or the body is not valid JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access this sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A custom value with the same key exists, or a folder with the same name. `error.details` carries `existingId`, the id of that custom value or folder, and for a custom value its `fieldKey`, so the caller can update it instead. The clash is by key, so that custom value can have a different name. The key without accent folding is checked too: a value created on v3 as `Café Hours` (`caf_hours`) is found rather than duplicated as `cafe_hours`, and an existing `Caf Hours` (also `caf_hours`) blocks `Café Hours` the same way. v3 does not fold, so a v3 create after a v4 one can still add a second custom value with the same name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Custom Value"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "locations/customValues.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/custom-values/{customValueId}": {
+      "get": {
+        "operationId": "get-custom-value",
+        "x-version-added": "v4",
+        "summary": "Get a custom value",
+        "description": "Returns one custom value of the authenticated sub-account.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "customValueId",
+            "required": true,
+            "in": "path",
+            "description": "Unique identifier of the custom value.",
+            "schema": {
+              "example": "kOBjMVAJhFuUeYIojVet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The custom value was returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomValueDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed: the `Version` header is missing or names a version this endpoint does not serve, or the body is not valid JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access this sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such custom value in this sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Custom Value"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "locations/customValues.readonly"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "update-custom-value",
+        "x-version-added": "v4",
+        "summary": "Update a custom value",
+        "description": "Changes the name, value or folder of a custom value; fields left out keep their value. To move a custom value into a folder send that folder's id in `parentId`; to move it out of its folder send `parentId: null`.\n\nRenaming never changes the merge key (`fieldKey`) of the custom value: merge tags already in use keep working. The new name is still checked as a create would check it: if the key it would build is held by another custom value, the rename is refused with 409 (`error.details.existingId` names that custom value), and if it builds no key it is refused with 422 (see Create a custom value for the key rule). A folder has no key, so it can take any name except the name of another folder (409, `error.details.existingId` names that folder).",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "customValueId",
+            "required": true,
+            "in": "path",
+            "description": "Unique identifier of the custom value.",
+            "schema": {
+              "example": "kOBjMVAJhFuUeYIojVet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCustomValueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The custom value was updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomValueDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed: the `Version` header is missing or names a version this endpoint does not serve, or the body is not valid JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access this sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such custom value in this sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A new name builds a key another custom value holds, or, for a folder, is the name of another folder. `error.details` carries `existingId`, the id of that custom value, and `fieldKey`. The clash is by key, so that custom value can have a different name; the key without accent folding is checked too, so an existing `Caf Hours` blocks renaming to `Café Hours`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request failed validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Custom Value"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "locations/customValues.write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "delete-custom-value",
+        "x-version-added": "v4",
+        "summary": "Delete a custom value",
+        "description": "Deletes a custom value, or an empty folder, of the authenticated sub-account. A folder that still holds custom values is not deleted: the request is refused with 422 (`VALIDATION_ERROR`, \"Please delete or move custom values from this folder before deleting.\"). Move them out or delete them first.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "customValueId",
+            "required": true,
+            "in": "path",
+            "description": "Unique identifier of the custom value.",
+            "schema": {
+              "example": "kOBjMVAJhFuUeYIojVet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The custom value was deleted; the response body is empty."
+          },
+          "400": {
+            "description": "The request is malformed: the `Version` header is missing or names a version this endpoint does not serve, or the body is not valid JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token cannot access this sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such custom value in this sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The folder still holds custom values; move them out or delete them first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Custom Value"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "locations/customValues.write"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Custom Values API",
+    "description": "Custom values are reusable pieces of text, such as an office phone number or a booking link, that a sub-account stores once and inserts into messages, emails and pages with a merge tag.\n\nSend the header `Version: v4` with every request; the version is not part of the path.\n\nAuthorize with a Sub-Account access token or a Sub-Account Private Integration Token. The sub-account is read from the token, so no request takes a location id.",
+    "version": "v4",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Custom Value",
+      "description": "Custom values of a sub-account, and the folders that hold them."
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://services.leadconnectorhq.com",
+      "description": "Custom Values API"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "Location-Access": {
+        "scheme": "bearer",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "AipErrorBodyDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "INVALID_FIELD_VALUE",
+              "MISSING_REQUIRED_FIELD",
+              "FIELD_FORMAT_ERROR",
+              "PAYMENT_REQUIRED",
+              "UNAUTHORIZED",
+              "FORBIDDEN",
+              "INVALID_CREDENTIALS",
+              "INSUFFICIENT_PERMISSIONS",
+              "PROXY_AUTH_REQUIRED",
+              "RESOURCE_NOT_FOUND",
+              "ENDPOINT_NOT_FOUND",
+              "RESOURCE_GONE",
+              "METHOD_NOT_ALLOWED",
+              "NOT_ACCEPTABLE",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "REQUEST_TIMEOUT",
+              "PAYLOAD_TOO_LARGE",
+              "URI_TOO_LONG",
+              "REQUEST_HEADER_TOO_LARGE",
+              "RESOURCE_ALREADY_EXISTS",
+              "CONCURRENT_MODIFICATION",
+              "PRECONDITION_FAILED",
+              "RESOURCE_LOCKED",
+              "PRECONDITION_REQUIRED",
+              "FAILED_DEPENDENCY",
+              "UPGRADE_REQUIRED",
+              "RATE_LIMIT_EXCEEDED",
+              "QUOTA_EXCEEDED",
+              "UNAVAILABLE_FOR_LEGAL_REASONS",
+              "INTERNAL_ERROR",
+              "NOT_IMPLEMENTED",
+              "BAD_GATEWAY",
+              "SERVICE_UNAVAILABLE",
+              "GATEWAY_TIMEOUT",
+              "HTTP_VERSION_NOT_SUPPORTED",
+              "INSUFFICIENT_STORAGE",
+              "NETWORK_AUTH_REQUIRED",
+              "TIMEOUT"
+            ],
+            "example": "RESOURCE_NOT_FOUND",
+            "description": "A machine-readable code identifying the error category."
+          },
+          "message": {
+            "type": "string",
+            "example": "The requested App 'abc' was not found.",
+            "description": "A human-readable message providing more details about the error."
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+              "resource": "App",
+              "identifier": "abc"
+            },
+            "description": "Additional structured context about the error."
+          },
+          "resolution": {
+            "type": "string",
+            "example": "Verify the App exists and you have permission to access it.",
+            "description": "Actionable guidance to help resolve the error."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "AipErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "description": "Error response envelope.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AipErrorBodyDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "CustomValueDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the custom value.",
+            "example": "kOBjMVAJhFuUeYIojVet"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the custom value or folder.",
+            "example": "Office Phone"
+          },
+          "fieldKey": {
+            "type": "string",
+            "description": "Merge key used to insert the value in messages, returned wrapped as a merge tag: the key `office_phone` is returned as `{{ custom_values.office_phone }}`. Folders have none.",
+            "example": "{{ custom_values.office_phone }}"
+          },
+          "value": {
+            "type": "string",
+            "description": "Text stored in the custom value.",
+            "example": "+1 555 0100"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Sub-account the custom value belongs to.",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "documentType": {
+            "type": "string",
+            "description": "Kind of record: `DOCUMENT` or `FOLDER`.",
+            "enum": [
+              "DOCUMENT",
+              "FOLDER"
+            ],
+            "example": "DOCUMENT"
+          },
+          "parentId": {
+            "type": "string",
+            "description": "Identifier of the folder that holds the custom value. Absent when it is in no folder.",
+            "example": "pX7qLm2RtB9cVn4KdW8y"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "locationId",
+          "documentType"
+        ]
+      },
+      "ListCustomValuesResponseDto": {
+        "type": "object",
+        "properties": {
+          "customValues": {
+            "description": "Custom values on this page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomValueDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Total number of matching custom values, ignoring skip and limit.",
+            "example": 42
+          }
+        },
+        "required": [
+          "customValues",
+          "total"
+        ]
+      },
+      "CreateCustomValueDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the custom value or folder. A name of spaces alone is refused (422).",
+            "example": "Office Phone"
+          },
+          "value": {
+            "type": "string",
+            "description": "Text stored in the custom value, at most 2000 characters. Optional: a custom value created without it has no value until one is set. `null` is refused (422). A folder has no value: sending one with `documentType: FOLDER` is refused (422). A value longer than that, written through v3 or an older version, is still returned and the custom value can still be renamed; to change the value itself through v4, send one within the limit.",
+            "example": "+1 555 0100",
+            "maxLength": 2000
+          },
+          "documentType": {
+            "type": "string",
+            "description": "Kind of record: `DOCUMENT` (a custom value, the default) or `FOLDER`.",
+            "enum": [
+              "DOCUMENT",
+              "FOLDER"
+            ],
+            "example": "DOCUMENT"
+          },
+          "parentId": {
+            "type": "string",
+            "description": "Identifier of the folder that holds the custom value. Leave it out to create the custom value outside any folder. A folder cannot have one.",
+            "example": "pX7qLm2RtB9cVn4KdW8y"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateCustomValueDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "New name of the custom value or folder; `null` or a name of spaces alone is refused (422).",
+            "example": "Office Phone"
+          },
+          "value": {
+            "type": "string",
+            "description": "New text stored in the custom value, at most 2000 characters; `null` is refused (422). A folder has no value: sending one for a folder is refused (422). A value longer than that, written through v3 or an older version, is still returned and the custom value can still be renamed; to change the value itself through v4, send one within the limit.",
+            "example": "+1 555 0100",
+            "maxLength": 2000
+          },
+          "parentId": {
+            "type": "string",
+            "description": "Identifier of the folder to move the custom value into. Send `null` to move it out of its folder; an empty string is refused (422). A folder cannot have one.",
+            "example": "pX7qLm2RtB9cVn4KdW8y",
+            "nullable": true
+          }
+        }
+      }
+    }
+  },
+  "x-tagGroups": {
+    "name": "Custom Values",
+    "tags": [
+      "Custom Value"
+    ]
+  }
+}
