@@ -381,6 +381,16 @@
               ],
               "example": "2021-07-28"
             }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "description": "User Id",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -467,6 +477,16 @@
                 "2021-07-28"
               ],
               "example": "2021-07-28"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "description": "User Id",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
             }
           }
         ],
