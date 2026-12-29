@@ -88,7 +88,7 @@
         ]
       }
     },
-    "/associations/relations/{recordId}": {
+    "/associations/relations/{id}": {
       "get": {
         "operationId": "get-relations-by-record-id",
         "summary": "Get all relations By record Id",
@@ -107,9 +107,10 @@
             }
           },
           {
-            "name": "recordId",
+            "name": "id",
             "required": true,
             "in": "path",
+            "description": "ID of the record to get relations for",
             "schema": {
               "type": "string"
             }
@@ -207,9 +208,7 @@
             ]
           }
         ]
-      }
-    },
-    "/associations/relations/{relationId}": {
+      },
       "delete": {
         "operationId": "delete-relation",
         "summary": "Delete Relation",
@@ -228,9 +227,10 @@
             }
           },
           {
-            "name": "relationId",
+            "name": "id",
             "required": true,
             "in": "path",
+            "description": "ID of the relation to delete",
             "schema": {
               "type": "string"
             }
@@ -413,7 +413,7 @@
           },
           {
             "name": "objectKey",
-            "required": false,
+            "required": true,
             "in": "path",
             "schema": {
               "example": "custom_objects.car",
@@ -422,7 +422,7 @@
           },
           {
             "name": "locationId",
-            "required": false,
+            "required": true,
             "in": "query",
             "schema": {
               "example": "ve9EPM428h8vShlRW1KT",

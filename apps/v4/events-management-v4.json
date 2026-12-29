@@ -5187,7 +5187,8 @@
         ]
       },
       "delete": {
-        "operationId": "delete-event",
+        "operationId": "events-management-delete-event",
+        "x-docs-slug": "delete-event",
         "x-version-added": "v3",
         "summary": "Delete an event",
         "description": "Deletes an event. Later reads of it answer 404.",
