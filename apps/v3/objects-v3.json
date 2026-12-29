@@ -1893,12 +1893,19 @@
           "searchAfter": {
             "description": "Cursor for paginating through search results using the last sort value from the previous page",
             "example": [
-              "sx6wyHhbFdRXh302Lunr",
-              "sx6wyHhbFdRXh302Lunr"
+              1738683828372,
+              "67a235b49b289431bcf657f8"
             ],
             "type": "array",
             "items": {
-              "type": "string"
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
             }
           },
           "mode": {
@@ -2065,7 +2072,14 @@
             ],
             "type": "array",
             "items": {
-              "type": "number"
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
             }
           }
         },
