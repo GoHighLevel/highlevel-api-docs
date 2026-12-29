@@ -9,7 +9,7 @@
   "tags": [
     {
       "name": "Tickets",
-      "description": "Create, update and delete tickets."
+      "description": "Create, search, update and delete tickets; reply to the customer; add and list internal notes; read activity and SLA."
     },
     {
       "name": "Ticket Statuses",
@@ -107,6 +107,11 @@
             "type": "string",
             "description": "Human-readable detail on authorization failures (401/403), in English.",
             "example": "Forbidden"
+          },
+          "field": {
+            "type": "string",
+            "description": "Name of the offending parameter or field, when one is at fault.",
+            "example": "limit"
           }
         },
         "required": [
@@ -1158,6 +1163,754 @@
             "format": "date-time"
           }
         }
+      },
+      "SearchTicketsResponseDTO": {
+        "type": "object",
+        "properties": {
+          "tickets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketDTO"
+            },
+            "description": "Matching tickets.",
+            "example": [
+              {
+                "id": "Tk9mR2xQ7sLpV4nW1bZc",
+                "displayId": 1042,
+                "locationId": "ve9EPM428h8vShlRW1KT",
+                "subject": "Unable to download last month's invoice",
+                "description": "The download button on the billing page returns a blank page.",
+                "snippet": "The download button on the billing page returns a blank page.",
+                "statusId": "8fJ2kLmN0pQrStUvWxYz",
+                "priorityId": "b7Hk2LmN9pQrStUvWxQ1",
+                "categoryId": "c1Dk7LmN3pQrStUvWxR4",
+                "subCategoryId": "0b6f7c1e-3f5a-4b8e-9d2a-6c4e1f8a7b90",
+                "assigneeId": "Uq1fZbN3x2kQ8wTn5LmA",
+                "assigneeName": "Alex Morgan",
+                "raisedById": "Bv7Rk2XmQ9sLpT4nW1aZ",
+                "dueDate": "2026-11-20T17:00:00Z",
+                "source": "api",
+                "channelId": "",
+                "customFields": [
+                  {
+                    "id": "x7Tq2LmN9pQrStUvWxK3",
+                    "value": "Gold"
+                  }
+                ],
+                "createdByUserId": "Uq1fZbN3x2kQ8wTn5LmA",
+                "visibleToUserIds": [
+                  "Uq1fZbN3x2kQ8wTn5LmA"
+                ],
+                "lastMessageAt": "2026-11-05T10:15:30.123Z",
+                "createdAt": "2026-11-05T10:15:30.123Z",
+                "updatedAt": "2026-11-06T08:02:11.456Z"
+              }
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "description": "Number of matching tickets. Counted exactly up to 10,000; above that it is a lower bound.",
+            "example": 42
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Pass as `startAfter` to get the next page. Absent on the last page.",
+            "example": "WzE3OTc4MTEyMDAwMDAsIlRrOW1SMnhRN3NMcFY0blcxYlpjIl0"
+          }
+        },
+        "required": [
+          "tickets",
+          "total"
+        ]
+      },
+      "CreateTicketNoteDTO": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Sub-account (location) id. Must be the location the access token belongs to.",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "body": {
+            "type": "string",
+            "description": "Note text. HTML is allowed. At most 20,000 characters.",
+            "maxLength": 20000,
+            "example": "Customer confirmed the refund over the phone."
+          }
+        },
+        "required": [
+          "locationId",
+          "body"
+        ]
+      },
+      "TicketNoteDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "Nt4kP9sQ2wLmV7xR1cZb",
+            "description": "Unique id."
+          },
+          "ticketId": {
+            "type": "string",
+            "example": "Tk9mR2xQ7sLpV4nW1bZc",
+            "description": "Id of the ticket."
+          },
+          "author": {
+            "type": "string",
+            "description": "Display name of the author. `Integration` for notes added through the API.",
+            "example": "Integration"
+          },
+          "userId": {
+            "type": "string",
+            "description": "User who added the note. Empty for notes added through the API.",
+            "example": ""
+          },
+          "userName": {
+            "type": "string",
+            "example": "Integration",
+            "description": "Author's display name at the time; `Integration` for API notes."
+          },
+          "source": {
+            "type": "string",
+            "description": "`api` for notes added through the API, `manual` for notes added in the app.",
+            "enum": [
+              "api",
+              "manual"
+            ],
+            "example": "api"
+          },
+          "body": {
+            "type": "string",
+            "example": "Customer confirmed the refund over the phone.",
+            "description": "Note text (HTML)."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-21T09:30:00Z",
+            "description": "When it was created (ISO 8601, UTC)."
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "NOTE_CREATED"
+            ],
+            "description": "Machine-readable result code. `NOTE_CREATED`: The internal note was added to the ticket.",
+            "example": "NOTE_CREATED"
+          }
+        },
+        "required": [
+          "id",
+          "ticketId",
+          "body",
+          "createdAt",
+          "code"
+        ]
+      },
+      "TicketNoteListItemDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "Nt4kP9sQ2wLmV7xR1cZb",
+            "description": "Unique id."
+          },
+          "ticketId": {
+            "type": "string",
+            "example": "Tk9mR2xQ7sLpV4nW1bZc",
+            "description": "Id of the ticket."
+          },
+          "author": {
+            "type": "string",
+            "description": "Display name of the author. `Integration` for notes added through the API.",
+            "example": "Integration"
+          },
+          "userId": {
+            "type": "string",
+            "description": "User who added the note. Empty for notes added through the API.",
+            "example": ""
+          },
+          "userName": {
+            "type": "string",
+            "example": "Integration",
+            "description": "Author's display name at the time; `Integration` for API notes."
+          },
+          "source": {
+            "type": "string",
+            "description": "`manual` (app), `api` (integration) or `automation` (workflow).",
+            "example": "manual"
+          },
+          "body": {
+            "type": "string",
+            "example": "Customer confirmed the refund over the phone.",
+            "description": "Note text (HTML)."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-21T09:30:00Z",
+            "description": "When it was created (ISO 8601, UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "ticketId",
+          "body",
+          "createdAt"
+        ]
+      },
+      "TicketNotesPageDTO": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketNoteListItemDTO"
+            },
+            "description": "Items on this page.",
+            "example": [
+              {
+                "id": "Nt2mQ8sL4wPx7vR1nZcA",
+                "ticketId": "Tk9mR2xQ7sLpV4nW1bZc",
+                "author": "Alex Morgan",
+                "userId": "Uq1fZbN3x2kQ8wTn5LmA",
+                "userName": "Alex Morgan",
+                "source": "manual",
+                "body": "Asked billing to check the invoice export.",
+                "createdAt": "2026-12-21T09:10:00Z"
+              },
+              {
+                "id": "Nt4kP9sQ2wLmV7xR1cZb",
+                "ticketId": "Tk9mR2xQ7sLpV4nW1bZc",
+                "author": "Integration",
+                "userId": "",
+                "userName": "Integration",
+                "source": "api",
+                "body": "Customer confirmed the refund over the phone.",
+                "createdAt": "2026-12-21T09:30:00Z"
+              }
+            ]
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Older items exist before this page.",
+            "example": false
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Id of the newest item on this page.",
+            "example": "bm90ZV8x"
+          },
+          "prevCursor": {
+            "type": "string",
+            "description": "Id of the oldest item on this page. Pass as `before` to get the next older page.",
+            "example": "bm90ZV8w"
+          }
+        },
+        "required": [
+          "items",
+          "hasMore"
+        ]
+      },
+      "TicketActivityDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "Ac7nQ2pLx9VmR4sT1wZb",
+            "description": "Unique id."
+          },
+          "ticketId": {
+            "type": "string",
+            "example": "Tk9mR2xQ7sLpV4nW1bZc",
+            "description": "Id of the ticket."
+          },
+          "action": {
+            "type": "string",
+            "description": "What happened, e.g. `ticket_created`, `status_changed`, `assignee_changed`, `priority_changed`, `custom_field_changed`, `note_added`, `reply_sent`, `ticket_deleted`, `ticket_restored`. New actions may be added.",
+            "example": "status_changed"
+          },
+          "field": {
+            "type": "string",
+            "description": "Changed field, for change actions.",
+            "example": "statusId"
+          },
+          "oldValue": {
+            "type": "string",
+            "example": "Qm3sTq8vXy2LpR5nW0aZ",
+            "description": "Value before the change, for change actions."
+          },
+          "newValue": {
+            "type": "string",
+            "example": "Zx1cV2bN3mL4kJ5hG6fD",
+            "description": "Value after the change, for change actions."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the change came from, e.g. `manual`, `api`, `automation`, `email`.",
+            "example": "api"
+          },
+          "userId": {
+            "type": "string",
+            "description": "User who made the change; empty for integrations and automation.",
+            "example": ""
+          },
+          "userName": {
+            "type": "string",
+            "description": "Display name at the time; `Integration` for API changes, `Workflow` for automation.",
+            "example": "Integration"
+          },
+          "workflowId": {
+            "type": "string",
+            "description": "Workflow that made the change, for automation.",
+            "example": "wf_8d2c"
+          },
+          "data": {
+            "type": "object",
+            "description": "Action-specific extras: `oldName` / `newName` (assignee names), `reason` (reopen), `emailId` (reply), `actorType` / `clientId` (integration).",
+            "additionalProperties": true,
+            "example": {
+              "actorType": "integration",
+              "clientId": "6650f1c2a3b4c5d6e7f80912-lx1abc"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-21T09:30:00Z",
+            "description": "When it was created (ISO 8601, UTC)."
+          }
+        },
+        "required": [
+          "id",
+          "ticketId",
+          "action",
+          "createdAt"
+        ]
+      },
+      "TicketActivityPageDTO": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketActivityDTO"
+            },
+            "description": "Items on this page.",
+            "example": [
+              {
+                "id": "Ac3pL8mQ1xVnR6sT2wZa",
+                "ticketId": "Tk9mR2xQ7sLpV4nW1bZc",
+                "action": "ticket_created",
+                "source": "api",
+                "userId": "",
+                "userName": "Integration",
+                "data": {
+                  "actorType": "integration",
+                  "clientId": "6650f1c2a3b4c5d6e7f80912-lx1abc"
+                },
+                "createdAt": "2026-12-21T09:00:00Z"
+              },
+              {
+                "id": "Ac7nQ2pLx9VmR4sT1wZb",
+                "ticketId": "Tk9mR2xQ7sLpV4nW1bZc",
+                "action": "status_changed",
+                "field": "statusId",
+                "oldValue": "Qm3sTq8vXy2LpR5nW0aZ",
+                "newValue": "Zx1cV2bN3mL4kJ5hG6fD",
+                "source": "manual",
+                "userId": "Uq1fZbN3x2kQ8wTn5LmA",
+                "userName": "Alex Morgan",
+                "createdAt": "2026-12-21T09:30:00Z"
+              }
+            ]
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Older items exist before this page.",
+            "example": false
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Id of the newest item on this page.",
+            "example": "bm90ZV8x"
+          },
+          "prevCursor": {
+            "type": "string",
+            "description": "Id of the oldest item on this page. Pass as `before` to get the next older page.",
+            "example": "bm90ZV8w"
+          }
+        },
+        "required": [
+          "items",
+          "hasMore"
+        ]
+      },
+      "TicketSlaTargetDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "St2kL9mQ4wPx7vR1nZcB",
+            "description": "Unique id."
+          },
+          "policyId": {
+            "type": "string",
+            "example": "Qm3sTq8vXy2LpR5nW0aZ",
+            "description": "Id of the SLA policy that set this target."
+          },
+          "policyName": {
+            "type": "string",
+            "example": "Default Policy",
+            "description": "Name of the SLA policy."
+          },
+          "metric": {
+            "type": "string",
+            "description": "What is measured: `first_reply_time`, `next_reply_time`, `total_resolution_time`, `assignment_time`, `status_time` or `periodic_update_time`.",
+            "example": "first_reply_time"
+          },
+          "status": {
+            "type": "string",
+            "description": "`active`, `paused`, `fulfilled` or `breached`.",
+            "example": "active"
+          },
+          "state": {
+            "type": "string",
+            "description": "Live state for display: `on_track`, `due_soon`, `breached`, `met` or `paused`.",
+            "example": "on_track"
+          },
+          "targetSeconds": {
+            "type": "integer",
+            "example": 14400,
+            "description": "Target duration in seconds."
+          },
+          "businessHours": {
+            "type": "boolean",
+            "description": "Counted only during the schedule's business hours.",
+            "example": true
+          },
+          "scheduleId": {
+            "type": "string",
+            "example": "Sc1aB2cD3eF4gH5iJ6kL",
+            "description": "Id of the business-hours schedule, when the target counts business hours."
+          },
+          "scheduleName": {
+            "type": "string",
+            "example": "Support hours",
+            "description": "Name of the business-hours schedule."
+          },
+          "elapsedSeconds": {
+            "type": "integer",
+            "description": "Time counted so far, in the target's clock (business or calendar).",
+            "example": 3600
+          },
+          "activatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the target started counting.",
+            "example": "2026-12-21T09:30:00Z"
+          },
+          "breachAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the target breaches if it keeps running.",
+            "example": "2026-12-21T13:30:00Z"
+          },
+          "warnAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the target becomes due soon.",
+            "example": "2026-12-21T12:30:00Z"
+          },
+          "pausedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the target was paused, while the ticket sits in an excluded status.",
+            "example": "2026-12-21T09:30:00Z"
+          },
+          "fulfilledAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the target was met.",
+            "example": "2026-12-21T09:30:00Z"
+          },
+          "breachedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the target breached.",
+            "example": "2026-12-21T13:30:00Z"
+          }
+        },
+        "required": [
+          "id",
+          "metric",
+          "status",
+          "targetSeconds",
+          "breachAt"
+        ]
+      },
+      "TicketSlaDTO": {
+        "type": "object",
+        "properties": {
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketSlaTargetDTO"
+            },
+            "description": "The ticket's SLA targets; empty when no policy applies.",
+            "example": [
+              {
+                "id": "St1aK8mQ3wPx6vR2nZcA",
+                "policyId": "Qm3sTq8vXy2LpR5nW0aZ",
+                "policyName": "Default Policy",
+                "metric": "first_reply_time",
+                "status": "fulfilled",
+                "state": "met",
+                "targetSeconds": 3600,
+                "businessHours": true,
+                "scheduleId": "Sc1aB2cD3eF4gH5iJ6kL",
+                "scheduleName": "Support hours",
+                "elapsedSeconds": 1500,
+                "activatedAt": "2026-12-21T09:00:00Z",
+                "breachAt": "2026-12-21T10:00:00Z",
+                "warnAt": "2026-12-21T09:45:00Z",
+                "fulfilledAt": "2026-12-21T09:25:00Z"
+              },
+              {
+                "id": "St2kL9mQ4wPx7vR1nZcB",
+                "policyId": "Qm3sTq8vXy2LpR5nW0aZ",
+                "policyName": "Default Policy",
+                "metric": "total_resolution_time",
+                "status": "active",
+                "state": "on_track",
+                "targetSeconds": 86400,
+                "businessHours": true,
+                "scheduleId": "Sc1aB2cD3eF4gH5iJ6kL",
+                "scheduleName": "Support hours",
+                "elapsedSeconds": 3600,
+                "activatedAt": "2026-12-21T09:00:00Z",
+                "breachAt": "2026-12-22T09:00:00Z",
+                "warnAt": "2026-12-22T07:00:00Z"
+              }
+            ]
+          },
+          "metrics": {
+            "type": "object",
+            "description": "Ticket metrics. Absent before the first one is recorded.",
+            "properties": {
+              "replyTime": {
+                "type": "object",
+                "properties": {
+                  "calendarSeconds": {
+                    "type": "integer",
+                    "example": 5400,
+                    "description": "Duration in calendar time, in seconds."
+                  },
+                  "businessSeconds": {
+                    "type": "integer",
+                    "example": 3600,
+                    "description": "Duration within business hours, in seconds."
+                  }
+                },
+                "description": "Time from creation to the first public agent reply.",
+                "example": {
+                  "calendarSeconds": 5400,
+                  "businessSeconds": 3600
+                }
+              },
+              "firstResolutionTime": {
+                "type": "object",
+                "properties": {
+                  "calendarSeconds": {
+                    "type": "integer",
+                    "example": 5400,
+                    "description": "Duration in calendar time, in seconds."
+                  },
+                  "businessSeconds": {
+                    "type": "integer",
+                    "example": 3600,
+                    "description": "Duration within business hours, in seconds."
+                  }
+                },
+                "description": "Time from creation to the first time the ticket was solved.",
+                "example": {
+                  "calendarSeconds": 86400,
+                  "businessSeconds": 28800
+                }
+              },
+              "fullResolutionTime": {
+                "type": "object",
+                "properties": {
+                  "calendarSeconds": {
+                    "type": "integer",
+                    "example": 5400,
+                    "description": "Duration in calendar time, in seconds."
+                  },
+                  "businessSeconds": {
+                    "type": "integer",
+                    "example": 3600,
+                    "description": "Duration within business hours, in seconds."
+                  }
+                },
+                "description": "Time from creation to the latest time the ticket was solved.",
+                "example": {
+                  "calendarSeconds": 90000,
+                  "businessSeconds": 32400
+                }
+              },
+              "onHoldTime": {
+                "type": "object",
+                "properties": {
+                  "calendarSeconds": {
+                    "type": "integer",
+                    "example": 5400,
+                    "description": "Duration in calendar time, in seconds."
+                  },
+                  "businessSeconds": {
+                    "type": "integer",
+                    "example": 3600,
+                    "description": "Duration within business hours, in seconds."
+                  }
+                },
+                "description": "Time spent in the SLA policy's excluded statuses.",
+                "example": {
+                  "calendarSeconds": 0,
+                  "businessSeconds": 0
+                }
+              },
+              "reopens": {
+                "type": "integer",
+                "example": 0,
+                "description": "How many times the ticket was reopened."
+              },
+              "replies": {
+                "type": "integer",
+                "example": 2,
+                "description": "Number of public agent replies."
+              },
+              "assigneeStations": {
+                "type": "integer",
+                "description": "How many assignees the ticket has had.",
+                "example": 1
+              },
+              "assignedAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the ticket was last assigned.",
+                "example": "2026-12-21T09:30:00Z"
+              },
+              "solvedAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the ticket was last solved.",
+                "example": "2026-12-21T11:00:00Z"
+              }
+            },
+            "example": {
+              "replyTime": {
+                "calendarSeconds": 5400,
+                "businessSeconds": 3600
+              },
+              "reopens": 0,
+              "replies": 2,
+              "assigneeStations": 1
+            }
+          }
+        },
+        "required": [
+          "targets"
+        ]
+      },
+      "CreateTicketReplyDTO": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Location (sub-account) id.",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "body": {
+            "type": "string",
+            "description": "Reply text. HTML is allowed and sanitized. At most 100,000 characters.",
+            "maxLength": 100000,
+            "example": "<p>Your refund has been processed.</p>"
+          },
+          "cc": {
+            "type": "string",
+            "description": "Comma-separated CC addresses. Omit to keep the ticket's CC list; send an empty string to clear it.",
+            "example": "billing@example.com"
+          },
+          "bcc": {
+            "type": "string",
+            "description": "Comma-separated BCC addresses for this reply only.",
+            "example": ""
+          },
+          "statusId": {
+            "type": "string",
+            "description": "Optional status to set after the reply is sent.",
+            "example": "Zx1cV2bN3mL4kJ5hG6fD"
+          }
+        },
+        "required": [
+          "locationId",
+          "body"
+        ]
+      },
+      "TicketReplyDTO": {
+        "type": "object",
+        "properties": {
+          "ticketId": {
+            "type": "string",
+            "example": "Tk9mR2xQ7sLpV4nW1bZc",
+            "description": "Id of the ticket."
+          },
+          "messageId": {
+            "type": "string",
+            "description": "RFC Message-ID of the email.",
+            "example": "<tkt.wf.8f14e45f@ticketing.gohighlevel.com>"
+          },
+          "emailId": {
+            "type": "string",
+            "description": "The email's id on the ticket (support-address sends).",
+            "example": "lce_b190f5c6"
+          },
+          "state": {
+            "type": "string",
+            "description": "Delivery state. Gmail: `accepted`, or `existing` when this Idempotency-Key already sent it. Support address (LC Email): `accepted`, or `queued` / `processing` / `retry_wait` / `acceptance_unknown` while it is still being delivered.",
+            "example": "accepted"
+          },
+          "to": {
+            "type": "string",
+            "description": "Recipient: the contact's email, else the address the ticket came from.",
+            "example": "customer@example.com"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "gmail",
+              "lc_email"
+            ],
+            "example": "lc_email",
+            "description": "Email provider that sent the reply: `gmail` (connected inbox) or `lc_email` (support address)."
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "REPLY_SENT"
+            ],
+            "description": "Machine-readable result code. `REPLY_SENT`: The reply was accepted for sending to the ticket's contact.",
+            "example": "REPLY_SENT"
+          }
+        },
+        "required": [
+          "ticketId",
+          "messageId",
+          "state",
+          "to",
+          "provider",
+          "code"
+        ]
       }
     },
     "responses": {
@@ -1635,7 +2388,7 @@
                 "example": {
                   "statusCode": 409,
                   "code": "DUPLICATE_NAME",
-                  "error": "A record with this name already exists."
+                  "error": "A status with this name already exists."
                 }
               }
             }
@@ -2202,7 +2955,7 @@
                 "example": {
                   "statusCode": 404,
                   "code": "STATUS_NOT_FOUND",
-                  "error": "The status does not exist at this location."
+                  "error": "Status not found."
                 }
               }
             }
@@ -2531,7 +3284,7 @@
                 "example": {
                   "statusCode": 404,
                   "code": "STATUS_NOT_FOUND",
-                  "error": "The status does not exist at this location."
+                  "error": "Status not found."
                 }
               }
             }
@@ -2566,7 +3319,7 @@
                 "example": {
                   "statusCode": 409,
                   "code": "STATUS_IN_USE",
-                  "error": "Tickets still use this status (see count).",
+                  "error": "3 ticket(s) still use this status. Reassign them to another status before deleting.",
                   "count": 3
                 }
               }
@@ -3037,7 +3790,7 @@
                 "example": {
                   "statusCode": 400,
                   "code": "CATEGORY_DEFAULT_ARCHIVED",
-                  "error": "An archived category cannot be the default."
+                  "error": "An archived category can't be the default — turn off Default or keep the category active."
                 }
               }
             }
@@ -3113,7 +3866,7 @@
                 "example": {
                   "statusCode": 409,
                   "code": "DUPLICATE_NAME",
-                  "error": "A record with this name already exists."
+                  "error": "A category with this name already exists."
                 }
               }
             }
@@ -3177,9 +3930,9 @@
                 "example": {
                   "statusCode": 422,
                   "code": "max_categories_reached",
-                  "error": "The location already has the maximum number of active categories (see limit, count).",
-                  "limit": 10,
-                  "count": 10
+                  "error": "This location has reached the maximum of 20 categories. Delete or archive unused categories before adding new ones.",
+                  "limit": 20,
+                  "count": 20
                 }
               }
             }
@@ -3646,7 +4399,7 @@
                 "example": {
                   "statusCode": 400,
                   "code": "CATEGORY_DEFAULT_ARCHIVED",
-                  "error": "An archived category cannot be the default."
+                  "error": "An archived category can't be the default — turn off Default or keep the category active."
                 }
               }
             }
@@ -3722,7 +4475,7 @@
                 "example": {
                   "statusCode": 404,
                   "code": "CATEGORY_NOT_FOUND",
-                  "error": "The category does not exist at this location."
+                  "error": "Category not found."
                 }
               }
             }
@@ -3754,7 +4507,7 @@
                 "example": {
                   "statusCode": 409,
                   "code": "DUPLICATE_NAME",
-                  "error": "A record with this name already exists."
+                  "error": "A category with this name already exists."
                 }
               }
             }
@@ -4051,7 +4804,7 @@
                 "example": {
                   "statusCode": 404,
                   "code": "CATEGORY_NOT_FOUND",
-                  "error": "The category does not exist at this location."
+                  "error": "Category not found."
                 }
               }
             }
@@ -4085,7 +4838,7 @@
                 "example": {
                   "statusCode": 409,
                   "code": "CATEGORY_IN_USE",
-                  "error": "Tickets still use this category (see count).",
+                  "error": "3 ticket(s) still use this category. Reassign them to another category before deleting.",
                   "count": 3
                 }
               }
@@ -4633,7 +5386,7 @@
                 "example": {
                   "statusCode": 409,
                   "code": "DUPLICATE_NAME",
-                  "error": "A record with this name already exists."
+                  "error": "A priority with this name already exists."
                 }
               }
             }
@@ -4697,7 +5450,7 @@
                 "example": {
                   "statusCode": 422,
                   "code": "max_priorities_reached",
-                  "error": "The location already has the maximum number of active priorities (see limit, count).",
+                  "error": "This location has reached the maximum of 10 priorities. Delete or archive unused priorities before adding new ones.",
                   "limit": 10,
                   "count": 10
                 }
@@ -5231,7 +5984,7 @@
                 "example": {
                   "statusCode": 404,
                   "code": "PRIORITY_NOT_FOUND",
-                  "error": "The priority does not exist at this location."
+                  "error": "Priority not found."
                 }
               }
             }
@@ -5263,7 +6016,7 @@
                 "example": {
                   "statusCode": 409,
                   "code": "DUPLICATE_NAME",
-                  "error": "A record with this name already exists."
+                  "error": "A priority with this name already exists."
                 }
               }
             }
@@ -5327,7 +6080,7 @@
                 "example": {
                   "statusCode": 422,
                   "code": "max_priorities_reached",
-                  "error": "The location already has the maximum number of active priorities (see limit, count).",
+                  "error": "This location has reached the maximum of 10 priorities. Delete or archive unused priorities before adding new ones.",
                   "limit": 10,
                   "count": 10
                 }
@@ -5593,7 +6346,7 @@
                 "example": {
                   "statusCode": 404,
                   "code": "PRIORITY_NOT_FOUND",
-                  "error": "The priority does not exist at this location."
+                  "error": "Priority not found."
                 }
               }
             }
@@ -5628,7 +6381,7 @@
                 "example": {
                   "statusCode": 409,
                   "code": "PRIORITY_IN_USE",
-                  "error": "Tickets still use this priority (see count).",
+                  "error": "3 ticket(s) still use this priority. Reassign them to another priority before deleting.",
                   "count": 3
                 }
               }
@@ -5754,7 +6507,7 @@
       "post": {
         "operationId": "create-ticket",
         "summary": "Create ticket",
-        "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nCreates a ticket in the location. `subject` and `raisedById` (a contact of the location) are required. Status and priority fall back to the location defaults when omitted. Settings ids must exist and not be archived.\n\nThe location's ticket layout can make more fields required (Description, Priority, Category, Sub-category, Assignee, Due date, custom fields); the 400 response then lists every missing field in `errors`. The ticket is recorded with source `api` and SLA policies are applied asynchronously.",
+        "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nCreates a ticket in the location. `subject` and `raisedById` (a contact of the location) are required. Status and priority fall back to the location defaults when omitted. Settings ids must exist and not be archived.\n\nThe location's ticket layout can make more fields required (Description, Priority, Category, Sub-category, Assignee, Due date, custom fields); the 400 response then lists every missing field in `errors`. The ticket is recorded with source `api` and SLA policies are applied asynchronously.\n\nSend an `Idempotency-Key` header to retry safely without creating duplicates.",
         "parameters": [
           {
             "name": "Version",
@@ -5769,6 +6522,17 @@
               "example": "v3"
             },
             "example": "v3"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional unique key, at most 255 characters, that makes retries safe. For 24 hours, a retry with the same key and the same body returns the first response (with header `Idempotent-Replayed: true`) instead of creating a second ticket. The same key with a different body returns 422; a retry while the first request is still running returns 409. Only successful responses are stored, so a failed request can be retried with the same key.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "example": "8f14e45f-ea2c-4b6f-9d3e-2a1c5b7e0d91"
+            }
           }
         ],
         "requestBody": {
@@ -5832,6 +6596,7 @@
                             "CUSTOM_FIELDS_LIMIT_EXCEEDED",
                             "CUSTOM_FIELD_ID_REQUIRED",
                             "DESCRIPTION_TOO_LONG",
+                            "IDEMPOTENCY_KEY_INVALID",
                             "INVALID_ASSIGNEE_ID",
                             "INVALID_CATEGORY_ID",
                             "INVALID_DUE_DATE",
@@ -5851,7 +6616,7 @@
                             "UNSUPPORTED_LOCATION_KEY",
                             "VALIDATION_FAILED"
                           ],
-                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `CATEGORY_ARCHIVED`: categoryId refers to an archived category; `CATEGORY_ID_REQUIRED`: subCategoryId was sent without a categoryId; `CUSTOM_FIELDS_LIMIT_EXCEEDED`: customFields has more entries than allowed; `CUSTOM_FIELD_ID_REQUIRED`: A customFields entry has no id; `DESCRIPTION_TOO_LONG`: description exceeds the character limit; `INVALID_ASSIGNEE_ID`: assigneeId is not a user at this location; `INVALID_CATEGORY_ID`: categoryId is not configured for this location; `INVALID_DUE_DATE`: dueDate is not a recognized date/time format; `INVALID_JSON_BODY`: The request body is not valid JSON; `INVALID_PRIORITY_ID`: priorityId is not configured for this location; `INVALID_RAISED_BY_ID`: raisedById is not a contact at this location; `INVALID_STATUS_ID`: statusId is not configured for this location; `INVALID_SUB_CATEGORY_ID`: subCategoryId is not an option of the category; `LOCATION_ID_REQUIRED`: locationId is missing: send it in the query for reads and in the JSON body for writes; `PRIORITY_ARCHIVED`: priorityId refers to an archived priority; `RAISED_BY_ID_REQUIRED`: raisedById is missing or blank; `REFERENCE_LOOKUP_FAILED`: Status/category/priority (or the ticket) could not be loaded to validate the request; retry; `STATUS_ARCHIVED`: statusId refers to an archived status; `SUBJECT_REQUIRED`: subject is missing or blank; `SUBJECT_TOO_LONG`: subject exceeds the character limit; `SUB_CATEGORIES_NOT_ENABLED`: The category does not use sub-categories; `UNSUPPORTED_LOCATION_KEY`: The body carries a case variant of locationId; use exactly \"locationId\"; `VALIDATION_FAILED`: One or more fields failed validation; per-field messages are in `errors`.",
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `CATEGORY_ARCHIVED`: categoryId refers to an archived category; `CATEGORY_ID_REQUIRED`: subCategoryId was sent without a categoryId; `CUSTOM_FIELDS_LIMIT_EXCEEDED`: customFields has more entries than allowed; `CUSTOM_FIELD_ID_REQUIRED`: A customFields entry has no id; `DESCRIPTION_TOO_LONG`: description exceeds the character limit; `IDEMPOTENCY_KEY_INVALID`: The Idempotency-Key header is longer than 255 characters; `INVALID_ASSIGNEE_ID`: assigneeId is not a user at this location; `INVALID_CATEGORY_ID`: categoryId is not configured for this location; `INVALID_DUE_DATE`: dueDate is not a recognized date/time format; `INVALID_JSON_BODY`: The request body is not valid JSON; `INVALID_PRIORITY_ID`: priorityId is not configured for this location; `INVALID_RAISED_BY_ID`: raisedById is not a contact at this location; `INVALID_STATUS_ID`: statusId is not configured for this location; `INVALID_SUB_CATEGORY_ID`: subCategoryId is not an option of the category; `LOCATION_ID_REQUIRED`: locationId is missing: send it in the query for reads and in the JSON body for writes; `PRIORITY_ARCHIVED`: priorityId refers to an archived priority; `RAISED_BY_ID_REQUIRED`: raisedById is missing or blank; `REFERENCE_LOOKUP_FAILED`: Status/category/priority (or the ticket) could not be loaded to validate the request; retry; `STATUS_ARCHIVED`: statusId refers to an archived status; `SUBJECT_REQUIRED`: subject is missing or blank; `SUBJECT_TOO_LONG`: subject exceeds the character limit; `SUB_CATEGORIES_NOT_ENABLED`: The category does not use sub-categories; `UNSUPPORTED_LOCATION_KEY`: The body carries a case variant of locationId; use exactly \"locationId\"; `VALIDATION_FAILED`: One or more fields failed validation; per-field messages are in `errors`.",
                           "example": "CATEGORY_ARCHIVED"
                         }
                       }
@@ -5862,6 +6627,487 @@
                   "statusCode": 400,
                   "code": "CATEGORY_ARCHIVED",
                   "error": "categoryId refers to an archived category."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The token lacks the required scope, the token does not belong to `locationId`, or Ticketing is not enabled for the location. A missing `Authorization` header, an invalid or revoked token, or a missing `Version` header is also refused with 403 by the API gateway, before the request reaches Ticketing; those bodies carry `message` but no `code`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "FORBIDDEN",
+                            "TICKETS_FEATURE_RESTRICTED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `FORBIDDEN`: The caller's token lacks the scope this route requires; `TICKETS_FEATURE_RESTRICTED`: Ticketing is not enabled for this location.",
+                          "example": "FORBIDDEN"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 403,
+                  "code": "FORBIDDEN",
+                  "error": "Forbidden",
+                  "message": "The token is missing the required scope or does not belong to this location."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. A request with the same `Idempotency-Key` is still in progress; retry shortly.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "IDEMPOTENCY_KEY_IN_PROGRESS"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `IDEMPOTENCY_KEY_IN_PROGRESS`: A request with the same Idempotency-Key is still in progress; retry shortly.",
+                          "example": "IDEMPOTENCY_KEY_IN_PROGRESS"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 409,
+                  "code": "IDEMPOTENCY_KEY_IN_PROGRESS",
+                  "error": "A request with the same Idempotency-Key is still in progress; retry shortly."
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Error (413).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "PAYLOAD_TOO_LARGE"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `PAYLOAD_TOO_LARGE`: The request body exceeds the 1 MB limit.",
+                          "example": "PAYLOAD_TOO_LARGE"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 413,
+                  "code": "PAYLOAD_TOO_LARGE",
+                  "error": "The request body exceeds the 1 MB limit."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity. The `Idempotency-Key` was already used with a different request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "IDEMPOTENCY_KEY_REUSED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `IDEMPOTENCY_KEY_REUSED`: The Idempotency-Key was already used with a different request body.",
+                          "example": "IDEMPOTENCY_KEY_REUSED"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 422,
+                  "code": "IDEMPOTENCY_KEY_REUSED",
+                  "error": "The Idempotency-Key was already used with a different request body."
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INTERNAL_ERROR"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `INTERNAL_ERROR`: Unexpected server error; retry later.",
+                          "example": "INTERNAL_ERROR"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 500,
+                  "code": "INTERNAL_ERROR",
+                  "error": "Unexpected server error; retry later."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error (503).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TICKETS_ACCESS_CHECK_FAILED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `TICKETS_ACCESS_CHECK_FAILED`: Ticketing access could not be verified; retry.",
+                          "example": "TICKETS_ACCESS_CHECK_FAILED"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 503,
+                  "code": "TICKETS_ACCESS_CHECK_FAILED",
+                  "error": "Ticketing access could not be verified; retry."
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        },
+        "tags": [
+          "Tickets"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "ticketing/tickets.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/ticketing/tickets/search": {
+      "get": {
+        "operationId": "search-tickets",
+        "summary": "Search tickets",
+        "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nLists the location's tickets, newest first by default. Every filter is optional: with none, all tickets are returned page by page. Filters combine with AND; the ids in one comma-separated filter combine with OR. Deleted tickets are never returned.\n\nPage with `limit` and either `skip` (up to 10,000 results) or `startAfter`, which takes the previous page's `nextCursor`. Requires the `ticketing/tickets.readonly` scope.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            },
+            "example": "v3"
+          },
+          {
+            "name": "locationId",
+            "in": "query",
+            "required": true,
+            "description": "Sub-account (location) id. Must be the location the access token belongs to.",
+            "schema": {
+              "type": "string",
+              "example": "ve9EPM428h8vShlRW1KT"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "description": "Free-text search over subject, description, ticket number, contact name and contact email. At most 200 characters.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "example": "refund"
+            }
+          },
+          {
+            "name": "statusId",
+            "in": "query",
+            "required": false,
+            "description": "Only tickets in these statuses. Comma-separated status ids, at most 50.",
+            "schema": {
+              "type": "string",
+              "example": "Qm3sTq8vXy2LpR5nW0aZ,Zx1cV2bN3mL4kJ5hG6fD"
+            },
+            "example": "Qm3sTq8vXy2LpR5nW0aZ"
+          },
+          {
+            "name": "priorityId",
+            "in": "query",
+            "required": false,
+            "description": "Only tickets with these priorities. Comma-separated priority ids, at most 50.",
+            "schema": {
+              "type": "string",
+              "example": "Pr7mN8bV9cX0zL1kJ2hG"
+            },
+            "example": "Pr7mN8bV9cX0zL1kJ2hG"
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "required": false,
+            "description": "Only tickets in these categories. Comma-separated category ids, at most 50.",
+            "schema": {
+              "type": "string",
+              "example": "Cf1aB2cD3eF4gH5iJ6kL"
+            },
+            "example": "Cf1aB2cD3eF4gH5iJ6kL"
+          },
+          {
+            "name": "assigneeId",
+            "in": "query",
+            "required": false,
+            "description": "Only tickets assigned to these users. Comma-separated user ids, at most 50.",
+            "schema": {
+              "type": "string",
+              "example": "Ab3kL9mQ2wPx7vR1nZcB"
+            },
+            "example": "Ab3kL9mQ2wPx7vR1nZcB"
+          },
+          {
+            "name": "raisedById",
+            "in": "query",
+            "required": false,
+            "description": "Only tickets raised by these contacts. Comma-separated contact ids, at most 50.",
+            "schema": {
+              "type": "string",
+              "example": "Ct9mR2xQ7sLpV4nW1bZc"
+            },
+            "example": "Ct9mR2xQ7sLpV4nW1bZc"
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "required": false,
+            "description": "Only tickets created at or after this time, as a Unix timestamp in milliseconds.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 1796083200000
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "required": false,
+            "description": "Only tickets created at or before this time, as a Unix timestamp in milliseconds.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 1798761599000
+            }
+          },
+          {
+            "name": "updatedAfter",
+            "in": "query",
+            "required": false,
+            "description": "Only tickets changed at or after this time, as a Unix timestamp in milliseconds. Use it to sync changes incrementally.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 1797811200000
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "description": "Field to sort by. `updatedAt` is the time of the last change to the ticket.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "updatedAt",
+                "lastMessageAt",
+                "dueDate",
+                "priority",
+                "status"
+              ],
+              "default": "createdAt",
+              "example": "createdAt"
+            },
+            "example": "createdAt"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "Sort direction.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc",
+              "example": "desc"
+            },
+            "example": "desc"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Tickets per page, 1 to 100.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "example": 20
+            },
+            "example": 20
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "description": "Tickets to skip. `skip + limit` must be at most 10,000; page further with `startAfter`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "example": 0
+            },
+            "example": 0
+          },
+          {
+            "name": "startAfter",
+            "in": "query",
+            "required": false,
+            "description": "The `nextCursor` of the previous page. Pass the same filters and sort. Do not combine with `skip`.",
+            "schema": {
+              "type": "string",
+              "example": "eyJzIjpbMTc5Nzg0MzE5ODcxMCwiVGs5bVIyIl19"
+            },
+            "example": "eyJzIjpbMTc5Nzg0MzE5ODcxMCwiVGs5bVIyIl19"
+          }
+        ],
+        "tags": [
+          "Tickets"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "ticketing/tickets.readonly"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of matching tickets.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchTicketsResponseDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. Missing `locationId`, or a query parameter is invalid (`field` names it).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INVALID_SEARCH_PARAM",
+                            "LOCATION_ID_REQUIRED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `INVALID_SEARCH_PARAM`: A search query parameter is invalid; `field` names it; `LOCATION_ID_REQUIRED`: locationId is missing: send it in the query for reads and in the JSON body for writes.",
+                          "example": "INVALID_SEARCH_PARAM"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 400,
+                  "code": "INVALID_SEARCH_PARAM",
+                  "error": "A search query parameter is invalid; `field` names it."
                 }
               }
             }
@@ -5978,7 +7224,7 @@
             }
           },
           "503": {
-            "description": "Error (503).",
+            "description": "Service Unavailable. Search or the Ticketing access check is temporarily unavailable; retry.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5992,10 +7238,11 @@
                         "code": {
                           "type": "string",
                           "enum": [
+                            "SEARCH_UNAVAILABLE",
                             "TICKETS_ACCESS_CHECK_FAILED"
                           ],
-                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `TICKETS_ACCESS_CHECK_FAILED`: Ticketing access could not be verified; retry.",
-                          "example": "TICKETS_ACCESS_CHECK_FAILED"
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `SEARCH_UNAVAILABLE`: Ticket search is temporarily unavailable; retry; `TICKETS_ACCESS_CHECK_FAILED`: Ticketing access could not be verified; retry.",
+                          "example": "SEARCH_UNAVAILABLE"
                         }
                       }
                     }
@@ -6003,8 +7250,8 @@
                 },
                 "example": {
                   "statusCode": 503,
-                  "code": "TICKETS_ACCESS_CHECK_FAILED",
-                  "error": "Ticketing access could not be verified; retry."
+                  "code": "SEARCH_UNAVAILABLE",
+                  "error": "Ticket search is temporarily unavailable; retry."
                 }
               }
             }
@@ -6012,17 +7259,7 @@
           "default": {
             "$ref": "#/components/responses/UnexpectedError"
           }
-        },
-        "tags": [
-          "Tickets"
-        ],
-        "security": [
-          {
-            "Location-Access": [
-              "ticketing/tickets.write"
-            ]
-          }
-        ]
+        }
       }
     },
     "/ticketing/tickets/{ticketId}": {
@@ -6786,6 +8023,1526 @@
           },
           "404": {
             "description": "Ticket not found in this location, or already deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TICKET_NOT_FOUND"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `TICKET_NOT_FOUND`: The ticket does not exist or is not visible to the caller.",
+                          "example": "TICKET_NOT_FOUND"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 404,
+                  "code": "TICKET_NOT_FOUND",
+                  "error": "The ticket does not exist or is not visible to the caller."
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Error (413).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "PAYLOAD_TOO_LARGE"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `PAYLOAD_TOO_LARGE`: The request body exceeds the 1 MB limit.",
+                          "example": "PAYLOAD_TOO_LARGE"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 413,
+                  "code": "PAYLOAD_TOO_LARGE",
+                  "error": "The request body exceeds the 1 MB limit."
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INTERNAL_ERROR"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `INTERNAL_ERROR`: Unexpected server error; retry later.",
+                          "example": "INTERNAL_ERROR"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 500,
+                  "code": "INTERNAL_ERROR",
+                  "error": "Unexpected server error; retry later."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable. Ticketing access could not be verified; retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TICKETS_ACCESS_CHECK_FAILED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `TICKETS_ACCESS_CHECK_FAILED`: Ticketing access could not be verified; retry.",
+                          "example": "TICKETS_ACCESS_CHECK_FAILED"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 503,
+                  "code": "TICKETS_ACCESS_CHECK_FAILED",
+                  "error": "Ticketing access could not be verified; retry."
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/ticketing/tickets/{ticketId}/replies": {
+      "post": {
+        "operationId": "reply-to-ticket",
+        "summary": "Reply to customer",
+        "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nEmails a reply to the ticket's contact, on the ticket's email thread, from the ticket's own sender (Gmail inbox or support address), or the location's default sender when the ticket has none. Recipient, subject and threading are set by the server. The reply is attributed to `Integration`, counts as an agent reply for SLAs, and can set a status.\n\nRequires the `ticketing/replies.write` scope.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            },
+            "example": "v3"
+          },
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "description": "Ticket id (the `id` returned by Create ticket).",
+            "schema": {
+              "type": "string",
+              "example": "Tk9mR2xQ7sLpV4nW1bZc"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional unique key, at most 255 characters. Strongly recommended: a retry with the same key never sends the email twice, even if the first response was lost. For 24 hours, the same key and body return the first response (header `Idempotent-Replayed: true`); a different body returns 422; a retry while the first is still running returns 409.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "example": "8f14e45f-ea2c-4b6f-9d3e-2a1c5b7e0d91"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTicketReplyDTO"
+              }
+            }
+          }
+        },
+        "tags": [
+          "Tickets"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "ticketing/replies.write"
+            ]
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Reply accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketReplyDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. Missing `locationId`, `ticketId` or `body`, `body` too long, invalid `bcc`/`cc`, or unknown or archived `statusId`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "IDEMPOTENCY_KEY_INVALID",
+                            "INVALID_JSON_BODY",
+                            "INVALID_RECIPIENTS",
+                            "INVALID_STATUS_ID",
+                            "LOCATION_ID_REQUIRED",
+                            "REFERENCE_LOOKUP_FAILED",
+                            "REPLY_BODY_REQUIRED",
+                            "REPLY_BODY_TOO_LONG",
+                            "STATUS_ARCHIVED",
+                            "TICKET_ID_REQUIRED",
+                            "UNSUPPORTED_LOCATION_KEY"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `IDEMPOTENCY_KEY_INVALID`: The Idempotency-Key header is longer than 255 characters; `INVALID_JSON_BODY`: The request body is not valid JSON; `INVALID_RECIPIENTS`: `bcc` (or `cc`) is not a valid list of email addresses; `INVALID_STATUS_ID`: statusId is not configured for this location; `LOCATION_ID_REQUIRED`: locationId is missing: send it in the query for reads and in the JSON body for writes; `REFERENCE_LOOKUP_FAILED`: Status/category/priority (or the ticket) could not be loaded to validate the request; retry; `REPLY_BODY_REQUIRED`: The reply `body` is missing or has no visible text; `REPLY_BODY_TOO_LONG`: The reply `body` exceeds 100,000 characters; `STATUS_ARCHIVED`: statusId refers to an archived status; `TICKET_ID_REQUIRED`: The :ticketId path parameter is empty; `UNSUPPORTED_LOCATION_KEY`: The body carries a case variant of locationId; use exactly \"locationId\".",
+                          "example": "IDEMPOTENCY_KEY_INVALID"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 400,
+                  "code": "REPLY_BODY_REQUIRED",
+                  "error": "body is required."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The token lacks the required scope, the token does not belong to `locationId`, or Ticketing is not enabled for the location. A missing `Authorization` header, an invalid or revoked token, or a missing `Version` header is also refused with 403 by the API gateway, before the request reaches Ticketing; those bodies carry `message` but no `code`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "FORBIDDEN",
+                            "TICKETS_FEATURE_RESTRICTED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `FORBIDDEN`: The caller's token lacks the scope this route requires; `TICKETS_FEATURE_RESTRICTED`: Ticketing is not enabled for this location.",
+                          "example": "FORBIDDEN"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 403,
+                  "code": "FORBIDDEN",
+                  "error": "Forbidden",
+                  "message": "The token is missing the required scope or does not belong to this location."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found in this location, or deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TICKET_NOT_FOUND"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `TICKET_NOT_FOUND`: The ticket does not exist or is not visible to the caller.",
+                          "example": "TICKET_NOT_FOUND"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 404,
+                  "code": "TICKET_NOT_FOUND",
+                  "error": "The ticket does not exist or is not visible to the caller."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict. The ticket can't be replied to by email (the message says why), another reply is still being sent, or the same `Idempotency-Key` is in progress.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "IDEMPOTENCY_KEY_IN_PROGRESS",
+                            "REPLY_IN_FLIGHT",
+                            "REPLY_NOT_SENDABLE"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `IDEMPOTENCY_KEY_IN_PROGRESS`: A request with the same Idempotency-Key is still in progress; retry shortly; `REPLY_IN_FLIGHT`: Another reply on this ticket is still being sent; retry shortly; `REPLY_NOT_SENDABLE`: The ticket can't be replied to by email (no sender, contact deleted or without email, archived address, LC Email not enabled or out of balance); the message says which.",
+                          "example": "IDEMPOTENCY_KEY_IN_PROGRESS"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 409,
+                  "code": "REPLY_NOT_SENDABLE",
+                  "error": "The email provider rejected this message."
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Error (413).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "PAYLOAD_TOO_LARGE"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `PAYLOAD_TOO_LARGE`: The request body exceeds the 1 MB limit.",
+                          "example": "PAYLOAD_TOO_LARGE"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 413,
+                  "code": "PAYLOAD_TOO_LARGE",
+                  "error": "The request body exceeds the 1 MB limit."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity. The `Idempotency-Key` was already used with a different request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "IDEMPOTENCY_KEY_REUSED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `IDEMPOTENCY_KEY_REUSED`: The Idempotency-Key was already used with a different request body.",
+                          "example": "IDEMPOTENCY_KEY_REUSED"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 422,
+                  "code": "IDEMPOTENCY_KEY_REUSED",
+                  "error": "The Idempotency-Key was already used with a different request body."
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INTERNAL_ERROR"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `INTERNAL_ERROR`: Unexpected server error; retry later.",
+                          "example": "INTERNAL_ERROR"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 500,
+                  "code": "INTERNAL_ERROR",
+                  "error": "Unexpected server error; retry later."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable. The email provider failed temporarily; retry with the same `Idempotency-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "REPLY_SEND_FAILED",
+                            "REPLY_UNAVAILABLE",
+                            "TICKETS_ACCESS_CHECK_FAILED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `REPLY_SEND_FAILED`: The email provider failed temporarily; retry with the same Idempotency-Key; `REPLY_UNAVAILABLE`: Replies are temporarily unavailable; retry; `TICKETS_ACCESS_CHECK_FAILED`: Ticketing access could not be verified; retry.",
+                          "example": "REPLY_SEND_FAILED"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 503,
+                  "code": "REPLY_SEND_FAILED",
+                  "error": "The email provider failed temporarily; retry with the same Idempotency-Key."
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/ticketing/tickets/{ticketId}/notes": {
+      "post": {
+        "operationId": "add-ticket-note",
+        "summary": "Add internal note",
+        "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nAdds an internal note to a ticket. Notes are visible to the location's users only and are never emailed to the customer. The note is attributed to `Integration`.\n\nRequires the `ticketing/tickets.write` scope.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            },
+            "example": "v3"
+          },
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "description": "Ticket id (the `id` returned by Create ticket).",
+            "schema": {
+              "type": "string",
+              "example": "Tk9mR2xQ7sLpV4nW1bZc"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTicketNoteDTO"
+              }
+            }
+          }
+        },
+        "tags": [
+          "Tickets"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "ticketing/tickets.write"
+            ]
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Note added.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketNoteDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. Missing `locationId`, `ticketId` or `body`, or `body` is too long.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INVALID_JSON_BODY",
+                            "LOCATION_ID_REQUIRED",
+                            "NOTE_BODY_REQUIRED",
+                            "NOTE_BODY_TOO_LONG",
+                            "TICKET_ID_REQUIRED",
+                            "UNSUPPORTED_LOCATION_KEY"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `INVALID_JSON_BODY`: The request body is not valid JSON; `LOCATION_ID_REQUIRED`: locationId is missing: send it in the query for reads and in the JSON body for writes; `NOTE_BODY_REQUIRED`: The note `body` is missing or has no visible text; `NOTE_BODY_TOO_LONG`: The note `body` exceeds 20,000 characters; `TICKET_ID_REQUIRED`: The :ticketId path parameter is empty; `UNSUPPORTED_LOCATION_KEY`: The body carries a case variant of locationId; use exactly \"locationId\".",
+                          "example": "NOTE_BODY_REQUIRED"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 400,
+                  "code": "NOTE_BODY_REQUIRED",
+                  "error": "The note `body` is missing or has no visible text."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The token lacks the required scope, the token does not belong to `locationId`, or Ticketing is not enabled for the location. A missing `Authorization` header, an invalid or revoked token, or a missing `Version` header is also refused with 403 by the API gateway, before the request reaches Ticketing; those bodies carry `message` but no `code`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "FORBIDDEN",
+                            "TICKETS_FEATURE_RESTRICTED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `FORBIDDEN`: The caller's token lacks the scope this route requires; `TICKETS_FEATURE_RESTRICTED`: Ticketing is not enabled for this location.",
+                          "example": "FORBIDDEN"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 403,
+                  "code": "FORBIDDEN",
+                  "error": "Forbidden",
+                  "message": "The token is missing the required scope or does not belong to this location."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found in this location, or deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TICKET_NOT_FOUND"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `TICKET_NOT_FOUND`: The ticket does not exist or is not visible to the caller.",
+                          "example": "TICKET_NOT_FOUND"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 404,
+                  "code": "TICKET_NOT_FOUND",
+                  "error": "The ticket does not exist or is not visible to the caller."
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Error (413).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "PAYLOAD_TOO_LARGE"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `PAYLOAD_TOO_LARGE`: The request body exceeds the 1 MB limit.",
+                          "example": "PAYLOAD_TOO_LARGE"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 413,
+                  "code": "PAYLOAD_TOO_LARGE",
+                  "error": "The request body exceeds the 1 MB limit."
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INTERNAL_ERROR"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `INTERNAL_ERROR`: Unexpected server error; retry later.",
+                          "example": "INTERNAL_ERROR"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 500,
+                  "code": "INTERNAL_ERROR",
+                  "error": "Unexpected server error; retry later."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error (503).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TICKETS_ACCESS_CHECK_FAILED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `TICKETS_ACCESS_CHECK_FAILED`: Ticketing access could not be verified; retry.",
+                          "example": "TICKETS_ACCESS_CHECK_FAILED"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 503,
+                  "code": "TICKETS_ACCESS_CHECK_FAILED",
+                  "error": "Ticketing access could not be verified; retry."
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      },
+      "get": {
+        "operationId": "list-ticket-notes",
+        "summary": "List internal notes",
+        "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nLists a ticket's internal notes. The first call returns the newest page; items in a page are oldest first. Pass `prevCursor` as `before` to page back to older items. Requires the `ticketing/tickets.readonly` scope.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            },
+            "example": "v3"
+          },
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "description": "Ticket id (the `id` returned by Create ticket).",
+            "schema": {
+              "type": "string",
+              "example": "Tk9mR2xQ7sLpV4nW1bZc"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "query",
+            "required": true,
+            "description": "Sub-account (location) id. Must be the location the access token belongs to.",
+            "schema": {
+              "type": "string",
+              "example": "ve9EPM428h8vShlRW1KT"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Items per page, 1 to 200 (larger values are capped at 200).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 10,
+              "example": 20
+            },
+            "example": 20
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "description": "The `prevCursor` of the previous page, to get the next older page.",
+            "schema": {
+              "type": "string",
+              "example": "Nt4kP9sQ2wLmV7xR1cZb"
+            },
+            "example": "Nt4kP9sQ2wLmV7xR1cZb"
+          }
+        ],
+        "tags": [
+          "Tickets"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "ticketing/tickets.readonly"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of notes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketNotesPageDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. Missing `locationId` or `ticketId`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "LOCATION_ID_REQUIRED",
+                            "TICKET_ID_REQUIRED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `LOCATION_ID_REQUIRED`: locationId is missing: send it in the query for reads and in the JSON body for writes; `TICKET_ID_REQUIRED`: The :ticketId path parameter is empty.",
+                          "example": "TICKET_ID_REQUIRED"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 400,
+                  "code": "TICKET_ID_REQUIRED",
+                  "error": "The :ticketId path parameter is empty."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The token lacks the required scope, the token does not belong to `locationId`, or Ticketing is not enabled for the location. A missing `Authorization` header, an invalid or revoked token, or a missing `Version` header is also refused with 403 by the API gateway, before the request reaches Ticketing; those bodies carry `message` but no `code`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "FORBIDDEN",
+                            "TICKETS_FEATURE_RESTRICTED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `FORBIDDEN`: The caller's token lacks the scope this route requires; `TICKETS_FEATURE_RESTRICTED`: Ticketing is not enabled for this location.",
+                          "example": "FORBIDDEN"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 403,
+                  "code": "FORBIDDEN",
+                  "error": "Forbidden",
+                  "message": "The token is missing the required scope or does not belong to this location."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found in this location, or deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TICKET_NOT_FOUND"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `TICKET_NOT_FOUND`: The ticket does not exist or is not visible to the caller.",
+                          "example": "TICKET_NOT_FOUND"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 404,
+                  "code": "TICKET_NOT_FOUND",
+                  "error": "The ticket does not exist or is not visible to the caller."
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Error (413).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "PAYLOAD_TOO_LARGE"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `PAYLOAD_TOO_LARGE`: The request body exceeds the 1 MB limit.",
+                          "example": "PAYLOAD_TOO_LARGE"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 413,
+                  "code": "PAYLOAD_TOO_LARGE",
+                  "error": "The request body exceeds the 1 MB limit."
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INTERNAL_ERROR"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `INTERNAL_ERROR`: Unexpected server error; retry later.",
+                          "example": "INTERNAL_ERROR"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 500,
+                  "code": "INTERNAL_ERROR",
+                  "error": "Unexpected server error; retry later."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable. Ticketing access could not be verified; retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TICKETS_ACCESS_CHECK_FAILED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `TICKETS_ACCESS_CHECK_FAILED`: Ticketing access could not be verified; retry.",
+                          "example": "TICKETS_ACCESS_CHECK_FAILED"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 503,
+                  "code": "TICKETS_ACCESS_CHECK_FAILED",
+                  "error": "Ticketing access could not be verified; retry."
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/ticketing/tickets/{ticketId}/activity": {
+      "get": {
+        "operationId": "get-ticket-activity",
+        "summary": "Get ticket activity",
+        "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nReturns the ticket's activity log (who changed what, and when). The first call returns the newest page; items in a page are oldest first. Pass `prevCursor` as `before` to page back to older items. Requires the `ticketing/tickets.readonly` scope.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            },
+            "example": "v3"
+          },
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "description": "Ticket id (the `id` returned by Create ticket).",
+            "schema": {
+              "type": "string",
+              "example": "Tk9mR2xQ7sLpV4nW1bZc"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "query",
+            "required": true,
+            "description": "Sub-account (location) id. Must be the location the access token belongs to.",
+            "schema": {
+              "type": "string",
+              "example": "ve9EPM428h8vShlRW1KT"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Items per page, 1 to 200 (larger values are capped at 200).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 10,
+              "example": 20
+            },
+            "example": 20
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "description": "The `prevCursor` of the previous page, to get the next older page.",
+            "schema": {
+              "type": "string",
+              "example": "Nt4kP9sQ2wLmV7xR1cZb"
+            },
+            "example": "Nt4kP9sQ2wLmV7xR1cZb"
+          }
+        ],
+        "tags": [
+          "Tickets"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "ticketing/tickets.readonly"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of activity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketActivityPageDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. Missing `locationId` or `ticketId`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "LOCATION_ID_REQUIRED",
+                            "TICKET_ID_REQUIRED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `LOCATION_ID_REQUIRED`: locationId is missing: send it in the query for reads and in the JSON body for writes; `TICKET_ID_REQUIRED`: The :ticketId path parameter is empty.",
+                          "example": "TICKET_ID_REQUIRED"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 400,
+                  "code": "TICKET_ID_REQUIRED",
+                  "error": "The :ticketId path parameter is empty."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The token lacks the required scope, the token does not belong to `locationId`, or Ticketing is not enabled for the location. A missing `Authorization` header, an invalid or revoked token, or a missing `Version` header is also refused with 403 by the API gateway, before the request reaches Ticketing; those bodies carry `message` but no `code`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "FORBIDDEN",
+                            "TICKETS_FEATURE_RESTRICTED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `FORBIDDEN`: The caller's token lacks the scope this route requires; `TICKETS_FEATURE_RESTRICTED`: Ticketing is not enabled for this location.",
+                          "example": "FORBIDDEN"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 403,
+                  "code": "FORBIDDEN",
+                  "error": "Forbidden",
+                  "message": "The token is missing the required scope or does not belong to this location."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found in this location, or deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TICKET_NOT_FOUND"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `TICKET_NOT_FOUND`: The ticket does not exist or is not visible to the caller.",
+                          "example": "TICKET_NOT_FOUND"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 404,
+                  "code": "TICKET_NOT_FOUND",
+                  "error": "The ticket does not exist or is not visible to the caller."
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Error (413).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "PAYLOAD_TOO_LARGE"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `PAYLOAD_TOO_LARGE`: The request body exceeds the 1 MB limit.",
+                          "example": "PAYLOAD_TOO_LARGE"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 413,
+                  "code": "PAYLOAD_TOO_LARGE",
+                  "error": "The request body exceeds the 1 MB limit."
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INTERNAL_ERROR"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `INTERNAL_ERROR`: Unexpected server error; retry later.",
+                          "example": "INTERNAL_ERROR"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 500,
+                  "code": "INTERNAL_ERROR",
+                  "error": "Unexpected server error; retry later."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable. Ticketing access could not be verified; retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TICKETS_ACCESS_CHECK_FAILED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `TICKETS_ACCESS_CHECK_FAILED`: Ticketing access could not be verified; retry.",
+                          "example": "TICKETS_ACCESS_CHECK_FAILED"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 503,
+                  "code": "TICKETS_ACCESS_CHECK_FAILED",
+                  "error": "Ticketing access could not be verified; retry."
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/ticketing/tickets/{ticketId}/sla": {
+      "get": {
+        "operationId": "get-ticket-sla",
+        "summary": "Get ticket SLA",
+        "description": ":::info\nTicketing is in Labs and is only available to agencies on the Founder's Plan ($497).\n:::\n\nReturns the ticket's SLA targets with their live state and elapsed time, plus the ticket's metrics (reply and resolution times). Requires the `ticketing/tickets.readonly` scope.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            },
+            "example": "v3"
+          },
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "description": "Ticket id (the `id` returned by Create ticket).",
+            "schema": {
+              "type": "string",
+              "example": "Tk9mR2xQ7sLpV4nW1bZc"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "query",
+            "required": true,
+            "description": "Sub-account (location) id. Must be the location the access token belongs to.",
+            "schema": {
+              "type": "string",
+              "example": "ve9EPM428h8vShlRW1KT"
+            }
+          }
+        ],
+        "tags": [
+          "Tickets"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "ticketing/tickets.readonly"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SLA targets and metrics.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketSlaDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. Missing `locationId` or `ticketId`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "LOCATION_ID_REQUIRED",
+                            "TICKET_ID_REQUIRED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `LOCATION_ID_REQUIRED`: locationId is missing: send it in the query for reads and in the JSON body for writes; `TICKET_ID_REQUIRED`: The :ticketId path parameter is empty.",
+                          "example": "TICKET_ID_REQUIRED"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 400,
+                  "code": "TICKET_ID_REQUIRED",
+                  "error": "The :ticketId path parameter is empty."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden. The token lacks the required scope, the token does not belong to `locationId`, or Ticketing is not enabled for the location. A missing `Authorization` header, an invalid or revoked token, or a missing `Version` header is also refused with 403 by the API gateway, before the request reaches Ticketing; those bodies carry `message` but no `code`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TicketingErrorDTO"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "FORBIDDEN",
+                            "TICKETS_FEATURE_RESTRICTED"
+                          ],
+                          "description": "Machine-readable error code. Branch on this value, not on the text, and show your own (translated) message. Possible values: `FORBIDDEN`: The caller's token lacks the scope this route requires; `TICKETS_FEATURE_RESTRICTED`: Ticketing is not enabled for this location.",
+                          "example": "FORBIDDEN"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "statusCode": 403,
+                  "code": "FORBIDDEN",
+                  "error": "Forbidden",
+                  "message": "The token is missing the required scope or does not belong to this location."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found in this location, or deleted.",
             "content": {
               "application/json": {
                 "schema": {

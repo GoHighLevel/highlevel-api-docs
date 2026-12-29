@@ -132,7 +132,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -337,7 +337,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -489,7 +489,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -639,7 +639,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -799,7 +799,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -1065,7 +1065,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SearchSuccessfulResponseDto"
+                  "$ref": "#/components/schemas/OpportunitiesSearchSuccessfulResponseDto"
                 }
               }
             }
@@ -1159,7 +1159,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -1319,7 +1319,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -1417,7 +1417,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -1491,7 +1491,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -1516,7 +1516,7 @@
       "get": {
         "operationId": "list-pipeline-permissions",
         "summary": "List Pipeline Permissions",
-        "description": "A pipeline permission rule sets which users of the sub-account can see and edit a pipeline. Admin users always have full access. A sub-account token is not limited by these rules, but the users it acts for are: for example, creating an opportunity with an `assignedTo` user who cannot see the pipeline fails with 400 `OPPORTUNITY_NO_OWNER_PERMISSION`.\n\nReturns one entry for every pipeline of the location. A pipeline with no saved rule is returned with the built-in rule (`defaultAccess: all`, `defaultAccessType: view`) and `isDefault: true`.",
+        "description": "A pipeline permission rule sets which users of the sub-account can see and edit a pipeline. Admin users always have full access. A sub-account token is not limited by these rules, but the users it acts for are: for example, creating an opportunity with an `assignedTo` user who cannot see the pipeline fails with 400 `OPPORTUNITY_NO_OWNER_PERMISSION`.\n\nReturns one entry for every pipeline of the location. A pipeline with no saved rule is returned with the built-in rule (`defaultAccess: all`, `defaultAccessType: view`) and `isDefault: true`. For a user token of a non-admin, pipelines the user cannot view are left out.",
         "parameters": [
           {
             "name": "Version",
@@ -1599,7 +1599,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -1691,11 +1691,11 @@
             }
           },
           "404": {
-            "description": "The pipeline or its rule was not found, or it belongs to another location (`PERMISSIONS_NOT_FOUND`)",
+            "description": "The pipeline was not found or belongs to another location (`PIPELINE_NOT_FOUND`), or the caller has no access to the location (`PERMISSIONS_NOT_FOUND`)",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -1725,7 +1725,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -1750,7 +1750,7 @@
       "get": {
         "operationId": "get-pipeline-permissions",
         "summary": "Get Pipeline Permissions",
-        "description": "A pipeline permission rule sets which users of the sub-account can see and edit a pipeline. Admin users always have full access. A sub-account token is not limited by these rules, but the users it acts for are: for example, creating an opportunity with an `assignedTo` user who cannot see the pipeline fails with 400 `OPPORTUNITY_NO_OWNER_PERMISSION`.\n\nReturns the rule of one pipeline. A pipeline with no saved rule returns the built-in rule (`defaultAccess: all`, `defaultAccessType: view`) with `isDefault: true`.",
+        "description": "A pipeline permission rule sets which users of the sub-account can see and edit a pipeline. Admin users always have full access. A sub-account token is not limited by these rules, but the users it acts for are: for example, creating an opportunity with an `assignedTo` user who cannot see the pipeline fails with 400 `OPPORTUNITY_NO_OWNER_PERMISSION`.\n\nReturns the rule of one pipeline. A pipeline with no saved rule returns the built-in rule (`defaultAccess: all`, `defaultAccessType: view`) with `isDefault: true`. A user token of a non-admin who cannot view the pipeline gets 401 `PIPELINE_NO_ACCESS`.",
         "parameters": [
           {
             "name": "Version",
@@ -1799,7 +1799,7 @@
             }
           },
           "401": {
-            "description": "Unauthorized",
+            "description": "Unauthorized, or the user cannot view the pipeline (`PIPELINE_NO_ACCESS`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1823,7 +1823,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -1853,7 +1853,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -1959,7 +1959,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -1989,7 +1989,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -2085,7 +2085,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -2115,7 +2115,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -2247,7 +2247,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -2398,7 +2398,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -2486,7 +2486,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -2550,7 +2550,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -2647,7 +2647,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -2711,7 +2711,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -2798,7 +2798,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -2862,7 +2862,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -2960,7 +2960,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -3024,7 +3024,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -3132,7 +3132,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -3196,7 +3196,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -3314,7 +3314,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -3388,7 +3388,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -3487,7 +3487,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -3551,7 +3551,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -3703,7 +3703,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -3889,7 +3889,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -4041,7 +4041,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -4201,7 +4201,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -4351,7 +4351,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -4503,7 +4503,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -4621,7 +4621,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -4740,7 +4740,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -4859,7 +4859,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -4947,7 +4947,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -5021,7 +5021,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -5108,7 +5108,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -5182,7 +5182,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -5279,7 +5279,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -5353,7 +5353,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -5452,7 +5452,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -5526,7 +5526,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -5625,7 +5625,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -5699,7 +5699,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -5788,7 +5788,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -5862,7 +5862,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -5919,7 +5919,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/FollowersDTO"
+                "$ref": "#/components/schemas/OpportunitiesFollowersDTO"
               }
             }
           }
@@ -5930,7 +5930,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreateAddFollowersSuccessfulResponseDto"
+                  "$ref": "#/components/schemas/OpportunitiesCreateAddFollowersSuccessfulResponseDto"
                 }
               }
             }
@@ -5960,7 +5960,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -6034,7 +6034,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -6110,7 +6110,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DeleteFollowersSuccessfulResponseDto"
+                  "$ref": "#/components/schemas/OpportunitiesDeleteFollowersSuccessfulResponseDto"
                 }
               }
             }
@@ -6140,7 +6140,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -6214,7 +6214,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -6303,7 +6303,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                  "$ref": "#/components/schemas/OpportunitiesResourceNotFoundDTO"
                 }
               }
             }
@@ -6377,7 +6377,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                  "$ref": "#/components/schemas/OpportunitiesInternalServerErrorDTO"
                 }
               }
             }
@@ -6513,7 +6513,7 @@
           }
         }
       },
-      "InternalServerErrorDTO": {
+      "OpportunitiesInternalServerErrorDTO": {
         "type": "object",
         "properties": {
           "statusCode": {
@@ -7148,7 +7148,7 @@
           }
         }
       },
-      "SearchSuccessfulResponseDto": {
+      "OpportunitiesSearchSuccessfulResponseDto": {
         "type": "object",
         "properties": {
           "opportunities": {
@@ -7657,7 +7657,7 @@
           "pipeline"
         ]
       },
-      "ResourceNotFoundDTO": {
+      "OpportunitiesResourceNotFoundDTO": {
         "type": "object",
         "properties": {
           "statusCode": {
@@ -7756,7 +7756,7 @@
         "type": "object",
         "properties": {
           "permissions": {
-            "description": "One entry for every pipeline of the location, including pipelines with no saved rule (`isDefault: true`).",
+            "description": "One entry for every pipeline of the location, including pipelines with no saved rule (`isDefault: true`). For a user token of a non-admin, pipelines the user cannot view are left out.",
             "example": [
               {
                 "pipelineId": "TUcmRxWrjqzJS8EjkxNK",
@@ -11998,7 +11998,7 @@
           }
         }
       },
-      "FollowersDTO": {
+      "OpportunitiesFollowersDTO": {
         "type": "object",
         "properties": {
           "followers": {
@@ -12017,7 +12017,7 @@
           "followers"
         ]
       },
-      "CreateAddFollowersSuccessfulResponseDto": {
+      "OpportunitiesCreateAddFollowersSuccessfulResponseDto": {
         "type": "object",
         "properties": {
           "followers": {
@@ -12059,7 +12059,7 @@
           }
         }
       },
-      "DeleteFollowersSuccessfulResponseDto": {
+      "OpportunitiesDeleteFollowersSuccessfulResponseDto": {
         "type": "object",
         "properties": {
           "followers": {

@@ -6112,9 +6112,9 @@
           },
           "customFields": {
             "type": "object",
-            "description": "Location-defined custom field values keyed by the task field key (without the `task.` prefix). Discover keys via the Custom Fields API (`objectKey: \"task\"`). Example: definition `task.project_phase` → `{ \"project_phase\": \"discovery\" }`.",
+            "description": "Location-defined custom field values keyed by the task field key (without the `task.` prefix). Discover keys via the Custom Fields API (`objectKey: \"task\"`). Example: definition `task.project_phase` → `{ \"project_phase\": \"discovery\" }`. File upload fields are changed with two lists of file links: `add` attaches new files and `remove` detaches files already on the field (send either or both). Example: definition `task.custom_file` → `{ \"custom_file\": { \"add\": [{ \"url\": \"https://.../new-file.pdf\" }], \"remove\": [{ \"url\": \"https://.../old-file.pdf\" }] } }`. A plain list is rejected on update. Upload the file first (for example Upload File into Media Storage, `POST /medias/upload-file`) and send the returned `url`. Each link must be HTTPS, publicly reachable, and a file type the field accepts.",
             "additionalProperties": {
-              "description": "Value for one custom field. Type depends on the field definition (string, number, boolean, array, or null).",
+              "description": "Value for one custom field. Type depends on the field definition (string, number, boolean, array, file changes, or null).",
               "oneOf": [
                 {
                   "type": "string",
@@ -6137,12 +6137,79 @@
                   "example": [
                     "option_a"
                   ]
+                },
+                {
+                  "type": "object",
+                  "description": "File upload field: files to attach (`add`) and files to detach (`remove`), each as a link.",
+                  "properties": {
+                    "add": {
+                      "type": "array",
+                      "maxItems": 10,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "url"
+                        ],
+                        "properties": {
+                          "url": {
+                            "type": "string",
+                            "description": "HTTPS link to the file",
+                            "example": "url"
+                          }
+                        }
+                      },
+                      "description": "Add",
+                      "example": []
+                    },
+                    "remove": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "url"
+                        ],
+                        "properties": {
+                          "url": {
+                            "type": "string",
+                            "description": "Link of a file already on the field",
+                            "example": "url"
+                          }
+                        }
+                      },
+                      "description": "Remove",
+                      "example": []
+                    }
+                  },
+                  "example": {
+                    "add": [
+                      {
+                        "url": "https://storage.example.com/new-file.pdf"
+                      }
+                    ],
+                    "remove": [
+                      {
+                        "url": "https://storage.example.com/old-file.pdf"
+                      }
+                    ]
+                  }
                 }
               ]
             },
             "example": {
               "connections": 42,
-              "project_phase": "discovery"
+              "project_phase": "discovery",
+              "custom_file": {
+                "add": [
+                  {
+                    "url": "https://storage.example.com/new-file.pdf"
+                  }
+                ],
+                "remove": [
+                  {
+                    "url": "https://storage.example.com/old-file.pdf"
+                  }
+                ]
+              }
             }
           }
         }
@@ -6217,13 +6284,18 @@
           },
           "customFields": {
             "type": "object",
-            "description": "Location-defined custom field values keyed by the task field key (without the `task.` prefix). Values are validated against the location task schema — use the Custom Fields API (`objectKey: \"task\"`) to discover available keys and types. Example: definition `task.project_phase` → `{ \"project_phase\": \"discovery\" }`.",
+            "description": "Location-defined custom field values keyed by the task field key (without the `task.` prefix). Values are validated against the location task schema — use the Custom Fields API (`objectKey: \"task\"`) to discover available keys and types. Example: definition `task.project_phase` → `{ \"project_phase\": \"discovery\" }`. File upload fields take a list of file links. Example: definition `task.custom_file` → `{ \"custom_file\": [{ \"url\": \"https://...\" }] }`. Upload the file first (for example Upload File into Media Storage, `POST /medias/upload-file`) and send the returned `url`. Each link must be HTTPS, publicly reachable, and a file type the field accepts.",
             "example": {
               "connections": 42,
-              "project_phase": "discovery"
+              "project_phase": "discovery",
+              "custom_file": [
+                {
+                  "url": "https://storage.example.com/file.pdf"
+                }
+              ]
             },
             "additionalProperties": {
-              "description": "Value for one custom field. Type depends on the field definition (string, number, boolean, array, or null).",
+              "description": "Value for one custom field. Type depends on the field definition (string, number, boolean, array, list of file links, or null).",
               "oneOf": [
                 {
                   "type": "string",
@@ -6245,6 +6317,28 @@
                   },
                   "example": [
                     "option_a"
+                  ]
+                },
+                {
+                  "type": "array",
+                  "description": "File upload field: the files to attach, each as a link.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "url"
+                    ],
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "description": "HTTPS link to the file",
+                        "example": "url"
+                      }
+                    }
+                  },
+                  "example": [
+                    {
+                      "url": "https://storage.example.com/file.pdf"
+                    }
                   ]
                 }
               ]
