@@ -16,7 +16,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
@@ -125,7 +126,9 @@
             "name": "enabled2waySync",
             "required": false,
             "in": "query",
+            "description": "Filter users by whether 2-way sync is enabled",
             "schema": {
+              "example": true,
               "type": "boolean"
             }
           }
@@ -204,7 +207,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           }
         ],
@@ -279,6 +283,16 @@
         "description": "Get User",
         "parameters": [
           {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "description": "User Id",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          },
+          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
@@ -287,17 +301,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
-            }
-          },
-          {
-            "name": "userId",
-            "required": true,
-            "in": "path",
-            "description": "User Id",
-            "schema": {
-              "example": "ve9EPM428h8vShlRW1KT",
-              "type": "string"
+              ],
+              "example": "2021-07-28"
             }
           }
         ],
@@ -373,7 +378,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           }
         ],
@@ -459,7 +465,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           }
         ],
@@ -525,10 +532,20 @@
     "/users/": {
       "get": {
         "operationId": "get-user-by-location",
+        "x-version-removed": "v3",
         "summary": "Get User by Location",
         "description": "Deprecated. Use `GET /users/search` instead. Pass `locationId` as a query parameter to filter results by location, along with the required `companyId` and other search filters as needed.",
         "deprecated": true,
         "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "s4BtzHFWmT28mbb85uPa",
+              "type": "string"
+            }
+          },
           {
             "name": "Version",
             "in": "header",
@@ -538,16 +555,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "example": "s4BtzHFWmT28mbb85uPa",
-              "type": "string"
+              ],
+              "example": "2021-07-28"
             }
           }
         ],
@@ -608,7 +617,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           }
         ],
@@ -753,192 +763,230 @@
           "campaignsEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether campaigns are enabled for this user"
           },
           "campaignsReadOnly": {
             "type": "boolean",
             "example": false,
-            "default": false
+            "default": false,
+            "description": "Whether campaigns are in read-only mode for this user"
           },
           "contactsEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether contacts are enabled for this user"
           },
           "workflowsEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether workflows are enabled for this user"
           },
           "workflowsReadOnly": {
             "type": "boolean",
             "example": true,
-            "default": false
+            "default": false,
+            "description": "Whether workflows are in read-only mode for this user"
           },
           "triggersEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether triggers are enabled for this user"
           },
           "funnelsEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether funnels are enabled for this user"
           },
           "websitesEnabled": {
             "type": "boolean",
             "example": false,
-            "default": false
+            "default": false,
+            "description": "Whether websites are enabled for this user"
           },
           "opportunitiesEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether opportunities are enabled for this user"
           },
           "dashboardStatsEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether dashboard statistics are enabled for this user"
           },
           "bulkRequestsEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether bulk requests are enabled for this user"
           },
           "appointmentsEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether appointments are enabled for this user"
           },
           "reviewsEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether reviews are enabled for this user"
           },
           "onlineListingsEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether online listings are enabled for this user"
           },
           "phoneCallEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether phone calls are enabled for this user"
           },
           "conversationsEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether conversations are enabled for this user"
           },
           "assignedDataOnly": {
             "type": "boolean",
             "example": false,
-            "default": false
+            "default": false,
+            "description": "Whether the user can only access data assigned to them"
           },
           "adwordsReportingEnabled": {
             "type": "boolean",
             "example": false,
-            "default": false
+            "default": false,
+            "description": "Whether AdWords reporting is enabled for this user"
           },
           "membershipEnabled": {
             "type": "boolean",
             "example": false,
-            "default": false
+            "default": false,
+            "description": "Whether membership features are enabled for this user"
           },
           "facebookAdsReportingEnabled": {
             "type": "boolean",
             "example": false,
-            "default": false
+            "default": false,
+            "description": "Whether Facebook Ads reporting is enabled for this user"
           },
           "attributionsReportingEnabled": {
             "type": "boolean",
             "example": false,
-            "default": false
+            "default": false,
+            "description": "Whether attributions reporting is enabled for this user"
           },
           "settingsEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether settings are enabled for this user"
           },
           "tagsEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether tags are enabled for this user"
           },
           "leadValueEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether lead value features are enabled for this user"
           },
           "marketingEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether marketing features are enabled for this user"
           },
           "agentReportingEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether agent reporting is enabled for this user"
           },
           "botService": {
             "type": "boolean",
             "example": false,
-            "default": false
+            "default": false,
+            "description": "Whether the bot service is enabled for this user"
           },
           "socialPlanner": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether the social planner is enabled for this user"
           },
           "bloggingEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether blogging is enabled for this user"
           },
           "invoiceEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether invoices are enabled for this user"
           },
           "affiliateManagerEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether the affiliate manager is enabled for this user"
           },
           "contentAiEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether Content AI is enabled for this user"
           },
           "refundsEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether refunds are enabled for this user"
           },
           "recordPaymentEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether recording payments is enabled for this user"
           },
           "cancelSubscriptionEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether cancelling subscriptions is enabled for this user"
           },
           "paymentsEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether payments are enabled for this user"
           },
           "communitiesEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether communities are enabled for this user"
           },
           "exportPaymentsEnabled": {
             "type": "boolean",
             "example": true,
-            "default": true
+            "default": true,
+            "description": "Whether exporting payments is enabled for this user"
           }
         }
       },
@@ -947,16 +995,19 @@
         "properties": {
           "type": {
             "type": "string",
-            "example": "account"
+            "example": "account",
+            "description": "User account type (account for sub-account users, agency for agency-level users)"
           },
           "role": {
             "type": "string",
-            "example": "admin"
+            "example": "admin",
+            "description": "User role within the account (admin or user)"
           },
           "locationIds": {
             "example": [
               "ve9EPM428h8vShlRW1KT"
             ],
+            "description": "List of location IDs the user has access to",
             "type": "array",
             "items": {
               "type": "string"
@@ -964,7 +1015,8 @@
           },
           "restrictSubAccount": {
             "type": "boolean",
-            "example": true
+            "example": true,
+            "description": "Whether the user is restricted to specific sub-accounts only"
           }
         }
       },
@@ -973,37 +1025,60 @@
         "properties": {
           "id": {
             "type": "string",
-            "example": "0IHuJvc2ofPAAA8GzTRi"
+            "example": "0IHuJvc2ofPAAA8GzTRi",
+            "description": "Unique identifier of the user"
           },
           "name": {
             "type": "string",
-            "example": "John Deo"
+            "example": "John Deo",
+            "description": "Full name of the user"
           },
           "firstName": {
             "type": "string",
-            "example": "John"
+            "example": "John",
+            "description": "First name of the user"
           },
           "lastName": {
             "type": "string",
-            "example": "Deo"
+            "example": "Deo",
+            "description": "Last name of the user"
           },
           "email": {
             "type": "string",
-            "example": "john@deo.com"
+            "example": "john@deo.com",
+            "description": "Email address of the user"
           },
           "phone": {
             "type": "string",
-            "example": "+1 808-868-8888"
+            "example": "+1 808-868-8888",
+            "description": "Phone number of the user"
           },
           "extension": {
             "type": "string",
-            "example": ""
+            "example": "",
+            "description": "Phone extension of the user"
           },
           "permissions": {
-            "$ref": "#/components/schemas/PermissionsDto"
+            "description": "User permissions controlling access to various features",
+            "example": {
+              "campaignsEnabled": true,
+              "campaignsReadOnly": false,
+              "contactsEnabled": true,
+              "workflowsEnabled": true
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PermissionsDto"
+              }
+            ]
           },
           "scopes": {
             "type": "string",
+            "description": "List of OAuth scopes granted to this user",
+            "example": [
+              "contacts.write",
+              "campaigns.readonly"
+            ],
             "enum": [
               "campaigns.readonly",
               "campaigns.write",
@@ -1026,6 +1101,7 @@
               "opportunities.write",
               "opportunities/leadValue.readonly",
               "opportunities/bulkActions.write",
+              "pipelines.create",
               "reporting/phone.readonly",
               "reporting/adwords.readonly",
               "reporting/facebookAds.readonly",
@@ -1080,6 +1156,8 @@
               "conversations/message.readonly",
               "conversations/message.write",
               "contentAI.write",
+              "ai-studio.readonly",
+              "ai-studio.write",
               "dashboard/stats.readonly",
               "locations/tags.write",
               "locations/tags.readonly",
@@ -1186,6 +1264,8 @@
               "text-ai-agents-dashboard.readonly",
               "locations.create",
               "locations.delete",
+              "askai.write",
+              "copilot.readonly",
               "locations.export.list",
               "locations.features-limits.manage",
               "locations.pause-resume",
@@ -1197,11 +1277,24 @@
             ]
           },
           "roles": {
-            "$ref": "#/components/schemas/RoleSchema"
+            "description": "Role and access configuration for the user",
+            "example": {
+              "type": "account",
+              "role": "admin",
+              "locationIds": [
+                "ve9EPM428h8vShlRW1KT"
+              ]
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoleSchema"
+              }
+            ]
           },
           "deleted": {
             "type": "boolean",
-            "example": false
+            "example": false,
+            "description": "Whether the user has been deleted"
           },
           "lcPhone": {
             "type": "object",
@@ -1236,6 +1329,15 @@
         "type": "object",
         "properties": {
           "users": {
+            "description": "List of users matching the search criteria",
+            "example": [
+              {
+                "id": "0IHuJvc2ofPAAA8GzTRi",
+                "firstName": "John",
+                "lastName": "Deo",
+                "email": "john@deo.com"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UserSchema"
@@ -1243,7 +1345,8 @@
           },
           "count": {
             "type": "number",
-            "example": 1231
+            "example": 1231,
+            "description": "Total number of users matching the search criteria"
           }
         }
       },
@@ -1305,37 +1408,60 @@
         "properties": {
           "id": {
             "type": "string",
-            "example": "0IHuJvc2ofPAAA8GzTRi"
+            "example": "0IHuJvc2ofPAAA8GzTRi",
+            "description": "Unique identifier of the user"
           },
           "name": {
             "type": "string",
-            "example": "John Deo"
+            "example": "John Deo",
+            "description": "Full name of the user"
           },
           "firstName": {
             "type": "string",
-            "example": "John"
+            "example": "John",
+            "description": "First name of the user"
           },
           "lastName": {
             "type": "string",
-            "example": "Deo"
+            "example": "Deo",
+            "description": "Last name of the user"
           },
           "email": {
             "type": "string",
-            "example": "john@deo.com"
+            "example": "john@deo.com",
+            "description": "Email address of the user"
           },
           "phone": {
             "type": "string",
-            "example": "+1 808-868-8888"
+            "example": "+1 808-868-8888",
+            "description": "Phone number of the user"
           },
           "extension": {
             "type": "string",
-            "example": ""
+            "example": "",
+            "description": "Phone extension of the user"
           },
           "permissions": {
-            "$ref": "#/components/schemas/PermissionsDto"
+            "description": "User permissions controlling access to various features",
+            "example": {
+              "campaignsEnabled": true,
+              "campaignsReadOnly": false,
+              "contactsEnabled": true,
+              "workflowsEnabled": true
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PermissionsDto"
+              }
+            ]
           },
           "scopes": {
             "type": "string",
+            "description": "List of OAuth scopes granted to this user",
+            "example": [
+              "contacts.write",
+              "campaigns.readonly"
+            ],
             "enum": [
               "campaigns.readonly",
               "campaigns.write",
@@ -1358,6 +1484,7 @@
               "opportunities.write",
               "opportunities/leadValue.readonly",
               "opportunities/bulkActions.write",
+              "pipelines.create",
               "reporting/phone.readonly",
               "reporting/adwords.readonly",
               "reporting/facebookAds.readonly",
@@ -1412,6 +1539,8 @@
               "conversations/message.readonly",
               "conversations/message.write",
               "contentAI.write",
+              "ai-studio.readonly",
+              "ai-studio.write",
               "dashboard/stats.readonly",
               "locations/tags.write",
               "locations/tags.readonly",
@@ -1518,6 +1647,8 @@
               "text-ai-agents-dashboard.readonly",
               "locations.create",
               "locations.delete",
+              "askai.write",
+              "copilot.readonly",
               "locations.export.list",
               "locations.features-limits.manage",
               "locations.pause-resume",
@@ -1529,7 +1660,19 @@
             ]
           },
           "roles": {
-            "$ref": "#/components/schemas/RoleSchema"
+            "description": "Role and access configuration for the user",
+            "example": {
+              "type": "account",
+              "role": "admin",
+              "locationIds": [
+                "ve9EPM428h8vShlRW1KT"
+              ]
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoleSchema"
+              }
+            ]
           },
           "lcPhone": {
             "type": "object",
@@ -1565,47 +1708,57 @@
         "properties": {
           "companyId": {
             "type": "string",
-            "example": "ve9EPM428h8vShlRW1KT"
-          },
-          "firstName": {
-            "type": "string",
-            "example": "John"
-          },
-          "lastName": {
-            "type": "string",
-            "example": "Deo"
+            "example": "ve9EPM428h8vShlRW1KT",
+            "description": "Company/Agency ID to associate the user with"
           },
           "email": {
             "type": "string",
-            "example": "john@deo.com"
+            "example": "john@deo.com",
+            "description": "Email address of the user (used for login)"
           },
           "password": {
             "type": "string",
-            "example": "*******"
+            "example": "************",
+            "description": "Password for the user account. All passwords will be required to meet the following criteria:\n\n- Minimum 12 characters\n- At least one uppercase letter (A–Z)\n- At least one lowercase letter (a–z)\n- At least one number (0–9)\n- At least one special character (e.g., !, @, #, $)"
           },
           "phone": {
             "type": "string",
-            "example": "+18832327657"
+            "example": "+18832327657",
+            "description": "Phone number of the user in E.164 format"
           },
           "type": {
             "type": "string",
-            "example": "account"
+            "example": "account",
+            "description": "User account type (account for sub-account users, agency for agency-level users)"
           },
           "role": {
             "type": "string",
-            "example": "admin"
+            "example": "admin",
+            "description": "User role within the account (admin or user)"
           },
           "locationIds": {
             "example": [
               "C2QujeCh8ZnC7al2InWR"
             ],
+            "description": "List of location IDs to assign to the user",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "permissions": {
-            "$ref": "#/components/schemas/PermissionsDto"
+            "description": "User permissions controlling access to various features",
+            "example": {
+              "campaignsEnabled": true,
+              "campaignsReadOnly": false,
+              "contactsEnabled": true,
+              "workflowsEnabled": true
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PermissionsDto"
+              }
+            ]
           },
           "scopes": {
             "type": "array",
@@ -1638,6 +1791,7 @@
                 "opportunities.write",
                 "opportunities/leadValue.readonly",
                 "opportunities/bulkActions.write",
+                "pipelines.create",
                 "reporting/phone.readonly",
                 "reporting/adwords.readonly",
                 "reporting/facebookAds.readonly",
@@ -1692,6 +1846,8 @@
                 "conversations/message.readonly",
                 "conversations/message.write",
                 "contentAI.write",
+                "ai-studio.readonly",
+                "ai-studio.write",
                 "dashboard/stats.readonly",
                 "locations/tags.write",
                 "locations/tags.readonly",
@@ -1798,6 +1954,8 @@
                 "text-ai-agents-dashboard.readonly",
                 "locations.create",
                 "locations.delete",
+                "askai.write",
+                "copilot.readonly",
                 "locations.export.list",
                 "locations.features-limits.manage",
                 "locations.pause-resume",
@@ -1840,6 +1998,7 @@
                 "opportunities.write",
                 "opportunities/leadValue.readonly",
                 "opportunities/bulkActions.write",
+                "pipelines.create",
                 "reporting/phone.readonly",
                 "reporting/adwords.readonly",
                 "reporting/facebookAds.readonly",
@@ -1894,6 +2053,8 @@
                 "conversations/message.readonly",
                 "conversations/message.write",
                 "contentAI.write",
+                "ai-studio.readonly",
+                "ai-studio.write",
                 "dashboard/stats.readonly",
                 "locations/tags.write",
                 "locations/tags.readonly",
@@ -2000,6 +2161,8 @@
                 "text-ai-agents-dashboard.readonly",
                 "locations.create",
                 "locations.delete",
+                "askai.write",
+                "copilot.readonly",
                 "locations.export.list",
                 "locations.features-limits.manage",
                 "locations.pause-resume",
@@ -2013,7 +2176,8 @@
           },
           "profilePhoto": {
             "type": "string",
-            "example": "https://img.png"
+            "example": "https://img.png",
+            "description": "URL of the user profile photo"
           },
           "twilioPhone": {
             "type": "object",
@@ -2045,17 +2209,27 @@
               "fi",
               "no"
             ]
+          },
+          "firstName": {
+            "type": "string",
+            "example": "John",
+            "description": "First name of the user"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Deo",
+            "description": "Last name of the user"
           }
         },
         "required": [
           "companyId",
-          "firstName",
-          "lastName",
           "email",
           "password",
           "type",
           "role",
-          "locationIds"
+          "locationIds",
+          "firstName",
+          "lastName"
         ]
       },
       "UpdateUserDto": {
@@ -2063,11 +2237,13 @@
         "properties": {
           "firstName": {
             "type": "string",
-            "example": "John"
+            "example": "John",
+            "description": "First name of the user"
           },
           "lastName": {
             "type": "string",
-            "example": "Deo"
+            "example": "Deo",
+            "description": "Last name of the user"
           },
           "email": {
             "type": "string",
@@ -2077,19 +2253,23 @@
           },
           "password": {
             "type": "string",
-            "example": "*******"
+            "example": "************",
+            "description": "New password for the user account. All passwords will be required to meet the following criteria:\n\n- Minimum 12 characters\n- At least one uppercase letter (A–Z)\n- At least one lowercase letter (a–z)\n- At least one number (0–9)\n- At least one special character (e.g., !, @, #, $)"
           },
           "phone": {
             "type": "string",
-            "example": "+18832327657"
+            "example": "+18832327657",
+            "description": "Phone number of the user in E.164 format"
           },
           "type": {
             "type": "string",
-            "example": "account"
+            "example": "account",
+            "description": "User account type (account for sub-account users, agency for agency-level users)"
           },
           "role": {
             "type": "string",
-            "example": "admin"
+            "example": "admin",
+            "description": "User role within the account (admin or user)"
           },
           "companyId": {
             "type": "string",
@@ -2100,13 +2280,25 @@
             "example": [
               "C2QujeCh8ZnC7al2InWR"
             ],
+            "description": "List of sub-account location IDs the user should have access to",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "permissions": {
-            "$ref": "#/components/schemas/PermissionsDto"
+            "description": "User permissions controlling access to various features",
+            "example": {
+              "campaignsEnabled": true,
+              "campaignsReadOnly": false,
+              "contactsEnabled": true,
+              "workflowsEnabled": true
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PermissionsDto"
+              }
+            ]
           },
           "scopes": {
             "type": "array",
@@ -2139,6 +2331,7 @@
                 "opportunities.write",
                 "opportunities/leadValue.readonly",
                 "opportunities/bulkActions.write",
+                "pipelines.create",
                 "reporting/phone.readonly",
                 "reporting/adwords.readonly",
                 "reporting/facebookAds.readonly",
@@ -2193,6 +2386,8 @@
                 "conversations/message.readonly",
                 "conversations/message.write",
                 "contentAI.write",
+                "ai-studio.readonly",
+                "ai-studio.write",
                 "dashboard/stats.readonly",
                 "locations/tags.write",
                 "locations/tags.readonly",
@@ -2299,6 +2494,8 @@
                 "text-ai-agents-dashboard.readonly",
                 "locations.create",
                 "locations.delete",
+                "askai.write",
+                "copilot.readonly",
                 "locations.export.list",
                 "locations.features-limits.manage",
                 "locations.pause-resume",
@@ -2341,6 +2538,7 @@
                 "opportunities.write",
                 "opportunities/leadValue.readonly",
                 "opportunities/bulkActions.write",
+                "pipelines.create",
                 "reporting/phone.readonly",
                 "reporting/adwords.readonly",
                 "reporting/facebookAds.readonly",
@@ -2395,6 +2593,8 @@
                 "conversations/message.readonly",
                 "conversations/message.write",
                 "contentAI.write",
+                "ai-studio.readonly",
+                "ai-studio.write",
                 "dashboard/stats.readonly",
                 "locations/tags.write",
                 "locations/tags.readonly",
@@ -2501,6 +2701,8 @@
                 "text-ai-agents-dashboard.readonly",
                 "locations.create",
                 "locations.delete",
+                "askai.write",
+                "copilot.readonly",
                 "locations.export.list",
                 "locations.features-limits.manage",
                 "locations.pause-resume",
@@ -2514,7 +2716,8 @@
           },
           "profilePhoto": {
             "type": "string",
-            "example": "https://img.png"
+            "example": "https://img.png",
+            "description": "URL of the user profile photo"
           },
           "twilioPhone": {
             "type": "object",
@@ -2554,11 +2757,14 @@
         "properties": {
           "succeded": {
             "type": "boolean",
-            "example": true
+            "example": true,
+            "description": "Indicates whether the user deletion was queued successfully. Deprecated: use `succeeded` (v3+)",
+            "deprecated": true
           },
           "message": {
             "type": "string",
-            "example": "Queued deleting user with e-mail john@deo.com and name John Deo. Will take effect in a few minutes."
+            "example": "Queued deleting user with e-mail john@deo.com and name John Deo. Will take effect in a few minutes.",
+            "description": "Message describing the result of the deletion request"
           }
         }
       }

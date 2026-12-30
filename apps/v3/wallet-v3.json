@@ -1,0 +1,1130 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/wallet/balance": {
+      "get": {
+        "operationId": "getWalletBalance",
+        "summary": "Get wallet balance",
+        "description": "Fetch the current wallet balance and complimentary credits for the sub-account resolved from the access token.\n\nAn Agency token reads the agency wallet, or a named sub-account via `locationId`. A Sub-Account token always reads its own wallet. Complimentary credits apply to sub-account wallets only and are omitted for an agency read.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": false,
+            "in": "query",
+            "description": "Narrows an Agency token to one of its sub-accounts. Omit it and an Agency token reads the agency wallet. A Sub-Account token may only name its own sub-account: a different one is refused with 403, not ignored.",
+            "schema": {
+              "example": "AUKAtFVo0lWezBsBQ3FE",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Wallet balance retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationWalletBalanceDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Too many requests"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "tags": [
+          "Wallet"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "wallet.readonly"
+            ]
+          },
+          {
+            "Location-Access": [
+              "wallet.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/wallet/transactions": {
+      "post": {
+        "operationId": "listWalletTransactions",
+        "summary": "List wallet transactions",
+        "description": "Fetch paginated wallet transactions for the sub-account resolved from the access token. Supports skip/limit pagination, date-range and charge-type filters, and timezone normalization.\n\nScope follows the access token: an Agency token reads the agency, a Sub-Account token reads its own sub-account. No tenant id appears in the URL.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListWalletTransactionsRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Wallet transactions retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListWalletTransactionsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Too many requests"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "tags": [
+          "Transactions"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "wallet.readonly"
+            ]
+          },
+          {
+            "Location-Access": [
+              "wallet.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/wallet/transactions/{transactionId}": {
+      "get": {
+        "operationId": "getWalletTransaction",
+        "summary": "Get wallet transaction",
+        "description": "Fetch a single wallet transaction for the sub-account resolved from the access token, including its charge-type specific breakdown. The required settlementTime is taken from the matching record in the transaction list response.\n\nScope follows the access token: an Agency token reads the agency, or one of its own sub-accounts via `locationId`. A Sub-Account token reads its own sub-account and is refused if it names a different one. No tenant id appears in the URL.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "transactionId",
+            "required": true,
+            "in": "path",
+            "description": "ID of the transaction to fetch",
+            "schema": {
+              "example": "6512bd43d9caa6e02c990b0a",
+              "type": "string"
+            }
+          },
+          {
+            "name": "settlementTime",
+            "required": true,
+            "in": "query",
+            "description": "Settlement time of the transaction, as returned by the wallet transaction list endpoint. Accepts an ISO 8601 timestamp or epoch milliseconds.",
+            "schema": {
+              "example": "2024-03-14T09:21:00.000Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "timezone",
+            "required": false,
+            "in": "query",
+            "description": "IANA timezone used to normalize timestamps in the response",
+            "schema": {
+              "example": "America/New_York",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": false,
+            "in": "query",
+            "description": "Narrows an Agency token to one of its own sub-accounts. Omit it and an Agency token reads the agency. A Sub-Account token may only name its own sub-account: a different one is refused with 403, not ignored.",
+            "schema": {
+              "example": "AUKAtFVo0lWezBsBQ3FE",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Wallet transaction retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletTransactionDetailResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Too many requests"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "tags": [
+          "Transactions"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "wallet.readonly"
+            ]
+          },
+          {
+            "Location-Access": [
+              "wallet.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/wallet/usage-records": {
+      "get": {
+        "operationId": "getUsageRecords",
+        "summary": "Get usage records",
+        "description": "Fetch monthly usage totals for the sub-account resolved from the access token, across the reported window.\n\nScope follows the access token: an Agency token reads the agency, a Sub-Account token reads its own sub-account. No tenant id appears in the URL.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usage records retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageRecordsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Too many requests"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "tags": [
+          "Dashboards"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "wallet.readonly"
+            ]
+          },
+          {
+            "Location-Access": [
+              "wallet.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/wallet/usage-records/top-products": {
+      "get": {
+        "operationId": "getTopUsageProducts",
+        "summary": "Get top usage products",
+        "description": "Fetch the products accounting for the most spend for the sub-account resolved from the access token.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Top products retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopProductsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Too many requests"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "tags": [
+          "Dashboards"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "wallet.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/wallet/billing-summary": {
+      "get": {
+        "operationId": "getBillingSummary",
+        "summary": "Get billing summary",
+        "description": "Fetch billing summary cards for the sub-account resolved from the access token: current spend, the previous period, and the change between them.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "month",
+            "required": false,
+            "in": "query",
+            "description": "Month to report on, as YYYY-MM. Defaults to the last six months when omitted.",
+            "schema": {
+              "example": "2024-03",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Billing summary retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingSummaryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Too many requests"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "tags": [
+          "Dashboards"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "wallet.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/wallet/balance/complimentary-credits": {
+      "post": {
+        "operationId": "addComplimentaryCredits",
+        "summary": "Add complimentary credits to a sub-account wallet",
+        "description": "Adds complimentary credits to one of the agency's sub-account wallets and returns the resulting balance. The agency is resolved from the access token; the sub-account is named by the required locationId field. The amount is added to the existing complimentary credit balance. Requires an Idempotency-Key header: the same key replays the original response instead of granting the credits a second time, so a timed-out request is safe to retry.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Unique key identifying this grant, for example a UUID. Reusing a key returns the original response without crediting the wallet again. Keys are remembered for 24 hours and are scoped to the sub-account.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "2f1c7e9a-5b3d-4f8a-9c21-7d6e4b0a1f33"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplimentaryCreditDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Complimentary credits added successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationWalletBalanceDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "409": {
+            "description": "A request with this Idempotency-Key is still in progress. Retry once it completes."
+          },
+          "429": {
+            "description": "Too many requests"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "tags": [
+          "Wallet"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "wallet.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/wallet/usage-records/by-location": {
+      "get": {
+        "operationId": "listCompanyLocationUsageRecords",
+        "summary": "List usage records per sub-account",
+        "description": "Fetch per-sub-account usage rows for the agency resolved from the access token. Supports skip/limit pagination, a name search, and sorting by total or by a specific month.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "skip",
+            "required": false,
+            "in": "query",
+            "description": "Number of sub-accounts to skip for pagination. Defaults to 0.",
+            "schema": {
+              "minimum": 0,
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of sub-accounts to return. Capped at 100 per request.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "example": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search across sub-account names.",
+            "schema": {
+              "example": "acme",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Field to sort by: `total`, or a specific month as YYYY-MM. Allowlisted -- an arbitrary value is rejected rather than passed to the query.",
+            "schema": {
+              "example": "total",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort direction.",
+            "schema": {
+              "example": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usage records retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationUsageRecordsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Too many requests"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "tags": [
+          "Dashboards"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "wallet.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/wallet/usage-summary": {
+      "get": {
+        "operationId": "getCompanyUsageSummary",
+        "summary": "Get company usage summary",
+        "description": "Fetch aggregated usage for the agency resolved from the access token, including per-product totals. Defaults to the last six months, or a single month when month is supplied.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "month",
+            "required": false,
+            "in": "query",
+            "description": "Month to report on, as YYYY-MM. Defaults to the last six months when omitted.",
+            "schema": {
+              "example": "2024-03",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usage summary retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageSummaryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource not found"
+          },
+          "429": {
+            "description": "Too many requests"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "tags": [
+          "Dashboards"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "wallet.readonly"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Wallet API v3",
+    "description": "Wallet and billing APIs for agencies and sub-accounts - v3 (AIP-compliant)",
+    "version": "v3",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Wallet",
+      "description": "Wallet balances and complimentary credits for agencies and sub-accounts."
+    },
+    {
+      "name": "Transactions",
+      "description": "Wallet transaction history and per-transaction breakdowns."
+    },
+    {
+      "name": "Dashboards",
+      "description": "Usage records, top products, and billing summaries."
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://services.leadconnectorhq.com"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "Location-Access": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
+        "type": "http"
+      },
+      "Agency-Access": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Agency (OR) Private Integration Token of Agency.",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "LocationWalletBalanceDto": {
+        "type": "object",
+        "properties": {
+          "walletId": {
+            "type": "string",
+            "description": "Wallet the balance belongs to: the sub-account id for a Sub-Account token, the agency id for an Agency token reading its own wallet.",
+            "example": "xyz789"
+          },
+          "balance": {
+            "type": "number",
+            "description": "Current wallet balance",
+            "example": 1500.5
+          },
+          "complimentaryCredits": {
+            "type": "number",
+            "description": "Complimentary credits on the wallet. Sub-account wallets only -- agency wallets have no complimentary credits, and the field is omitted rather than reported as zero.",
+            "example": 100
+          }
+        },
+        "required": [
+          "walletId",
+          "balance"
+        ]
+      },
+      "WalletTransactionsFilterDto": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Filter by a specific sub-account within the agency",
+            "example": "AUKAtFVo0lWezBsBQ3FE"
+          },
+          "settlementTime": {
+            "type": "object",
+            "description": "Settlement time range to filter on",
+            "example": {
+              "from": "2024-03-01T00:00:00.000Z",
+              "to": "2024-03-31T23:59:59.999Z"
+            }
+          },
+          "transactionType": {
+            "type": "string",
+            "description": "Restrict to debit or credit transactions",
+            "enum": [
+              "DEBIT",
+              "CREDIT"
+            ],
+            "example": "DEBIT"
+          },
+          "chargeType": {
+            "description": "Charge type, or a list of charge types, to filter on",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "example": "Email"
+          }
+        }
+      },
+      "ListWalletTransactionsRequestDto": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Narrows an Agency token to one of its own sub-accounts; omit it and an Agency token reads the whole agency. A Sub-Account token may only name its own sub-account: a different one is refused with 403, not ignored.",
+            "example": "AUKAtFVo0lWezBsBQ3FE"
+          },
+          "skip": {
+            "type": "number",
+            "description": "Number of records to skip for pagination. Defaults to 0.",
+            "example": 0,
+            "minimum": 0
+          },
+          "limit": {
+            "type": "number",
+            "description": "Maximum number of records to return. Capped at 1000 per request.",
+            "example": 100,
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "filters": {
+            "description": "Transaction filters",
+            "example": {
+              "transactionType": "DEBIT",
+              "chargeType": "Email",
+              "settlementTime": {
+                "from": "2024-03-01T00:00:00.000Z",
+                "to": "2024-03-31T23:59:59.999Z"
+              }
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WalletTransactionsFilterDto"
+              }
+            ]
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA timezone used to normalize timestamps in the response",
+            "example": "America/New_York"
+          },
+          "additionalFilter": {
+            "type": "object",
+            "description": "Additional non-indexed filters applied after the primary query",
+            "example": {
+              "chargeDoc": {
+                "messageType": "Email"
+              }
+            }
+          }
+        }
+      },
+      "ListWalletTransactionsResponseDto": {
+        "type": "object",
+        "properties": {
+          "transactions": {
+            "description": "Flat list of normalized wallet transaction records",
+            "items": {
+              "type": "array"
+            },
+            "example": [
+              {
+                "_id": "6512bd43d9caa6e02c990b0a",
+                "locationId": "AUKAtFVo0lWezBsBQ3FE",
+                "chargeType": "Email",
+                "amount": 0.00675,
+                "currency": "USD",
+                "settlementTime": "2024-03-14T09:21:00.000Z"
+              }
+            ],
+            "type": "array"
+          }
+        },
+        "required": [
+          "transactions"
+        ]
+      },
+      "WalletTransactionDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "transaction": {
+            "type": "object",
+            "description": "The wallet transaction record",
+            "additionalProperties": true,
+            "example": {
+              "_id": "6512bd43d9caa6e02c990b0a",
+              "locationId": "AUKAtFVo0lWezBsBQ3FE",
+              "chargeType": "Email",
+              "amount": 0.00675,
+              "currency": "USD",
+              "settlementTime": "2024-03-14T09:21:00.000Z"
+            }
+          },
+          "details": {
+            "type": "object",
+            "description": "Charge-type specific breakdown for the transaction. An empty object when the transaction carries no itemized detail.",
+            "additionalProperties": true,
+            "example": {
+              "messageType": "Email",
+              "emailsSent": 3
+            }
+          }
+        },
+        "required": [
+          "transaction",
+          "details"
+        ]
+      },
+      "UsageRecordsResponseDto": {
+        "type": "object",
+        "properties": {
+          "usageRecords": {
+            "description": "Monthly usage totals for the tenant, one entry per month in the reported window.",
+            "items": {
+              "type": "array"
+            },
+            "example": [
+              {
+                "month": "2024-03",
+                "amount": 128.45,
+                "count": 19023
+              }
+            ],
+            "type": "array"
+          }
+        },
+        "required": [
+          "usageRecords"
+        ]
+      },
+      "TopProductsResponseDto": {
+        "type": "object",
+        "properties": {
+          "products": {
+            "description": "Top products by spend for the sub-account.",
+            "items": {
+              "type": "array"
+            },
+            "example": [
+              {
+                "product": "Email",
+                "amount": 42.1,
+                "count": 9021
+              }
+            ],
+            "type": "array"
+          },
+          "months": {
+            "description": "Months covered by the reported window, oldest first.",
+            "items": {
+              "type": "array"
+            },
+            "example": [
+              "2024-01",
+              "2024-02",
+              "2024-03"
+            ],
+            "type": "array"
+          }
+        },
+        "required": [
+          "products",
+          "months"
+        ]
+      },
+      "BillingSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "billingSummary": {
+            "type": "object",
+            "description": "Billing summary cards for the sub-account: current spend, previous period, and the change between them.",
+            "additionalProperties": true,
+            "example": {
+              "currentMonthSpend": 42.1,
+              "previousMonthSpend": 38.9,
+              "percentageChange": 8.2
+            }
+          }
+        },
+        "required": [
+          "billingSummary"
+        ]
+      },
+      "ComplimentaryCreditDto": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Sub-account whose wallet is credited. Required: credits are granted by an agency to one of its sub-accounts.",
+            "example": "AUKAtFVo0lWezBsBQ3FE"
+          },
+          "complimentaryCreditsAmount": {
+            "type": "number",
+            "description": "Credits to add to the sub-account wallet. Added to the existing complimentary credit balance rather than replacing it, so two calls with 100 leave the wallet 200 higher. Must be greater than zero -- this route only grants credits, it cannot take them away.",
+            "example": 100,
+            "minimum": 0,
+            "exclusiveMinimum": true
+          }
+        },
+        "required": [
+          "locationId",
+          "complimentaryCreditsAmount"
+        ]
+      },
+      "LocationUsageRecordsResponseDto": {
+        "type": "object",
+        "properties": {
+          "locations": {
+            "description": "Per-sub-account usage rows for the agency, ordered by the requested sort.",
+            "items": {
+              "type": "array"
+            },
+            "example": [
+              {
+                "locationId": "AUKAtFVo0lWezBsBQ3FE",
+                "locationName": "Acme Dental",
+                "total": 128.45,
+                "months": {
+                  "2024-03": 42.1
+                }
+              }
+            ],
+            "type": "array"
+          },
+          "months": {
+            "description": "Months covered by the reported window, oldest first.",
+            "items": {
+              "type": "array"
+            },
+            "example": [
+              "2024-01",
+              "2024-02",
+              "2024-03"
+            ],
+            "type": "array"
+          }
+        },
+        "required": [
+          "locations",
+          "months"
+        ]
+      },
+      "UsageSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "usageSummary": {
+            "type": "object",
+            "description": "Aggregated usage for the agency across the reported window, including per-product totals.",
+            "additionalProperties": true,
+            "example": {
+              "total": 1284.5,
+              "locationCount": 42,
+              "products": [
+                {
+                  "product": "Email",
+                  "amount": 420.1
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "usageSummary"
+        ]
+      }
+    }
+  },
+  "x-tagGroups": {
+    "name": "Wallet & Transactions",
+    "tags": [
+      "Wallet",
+      "Transactions",
+      "Dashboards"
+    ]
+  }
+}

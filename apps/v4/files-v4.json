@@ -1,0 +1,202 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/files/d/{slug}": {
+      "get": {
+        "operationId": "get-file-by-slug",
+        "summary": "Get File",
+        "description": "Get the file by slug.",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Share-link slug identifying the file.",
+            "schema": {
+              "type": "string",
+              "example": "4JpFVX1F57j8"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns a short-lived download URL and the file's metadata.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileResponseDto"
+                },
+                "example": {
+                  "allow_download": true,
+                  "asset_id": "019ee07c-564f-785b-bc68-305b4fe30768",
+                  "content_type": "application/pdf",
+                  "filename": "🗃️ A Sample File - 11.pdf",
+                  "size": 18810,
+                  "url": "https://assets-registry.leadconnectorhq.com/5DP4iH6HLkQsiKESj6rh/4DkigiMRTkqxyAcHwGnO/document/YQPAlfnG8Hzptjg59Anv/019ee07c-564f-785b-bc68-305b4fe30768?Expires=1782375949&KeyName=assets-registry-key&Signature=tnFXYal8xDNonieCM6i4HngcUEM="
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileErrorDto"
+                },
+                "example": {
+                  "error": "Authentication required. Please provide a valid token."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token is not authorized to access this file.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileErrorDto"
+                },
+                "example": {
+                  "error": "You do not have access to this resource."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No file exists for this link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileErrorDto"
+                },
+                "example": {
+                  "error": "not found"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "This link has expired or is no longer available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileErrorDto"
+                },
+                "example": {
+                  "error": "This link has expired"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Files"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "files.readonly"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Files API",
+    "description": "Documentation for the Files API",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Files",
+      "description": "Get files by slug"
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://services.leadconnectorhq.com"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Access token authorizing the request.",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "FileResponseDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Short-lived, signed URL to download the file.",
+            "example": "https://assets-registry.leadconnectorhq.com/5DP4iH6HLkQsiKESj6rh/4DkigiMRTkqxyAcHwGnO/document/YQPAlfnG8Hzptjg59Anv/019ee07c-564f-785b-bc68-305b4fe30768?Expires=1782375949&KeyName=assets-registry-key&Signature=tnFXYal8xDNonieCM6i4HngcUEM="
+          },
+          "asset_id": {
+            "type": "string",
+            "description": "Identifier of the file.",
+            "example": "019ee07c-564f-785b-bc68-305b4fe30768"
+          },
+          "content_type": {
+            "type": "string",
+            "description": "MIME type of the file.",
+            "example": "application/pdf"
+          },
+          "filename": {
+            "type": "string",
+            "description": "Original filename.",
+            "example": "🗃️ A Sample File - 11.pdf"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "description": "File size in bytes.",
+            "example": 18810
+          },
+          "allow_download": {
+            "type": "boolean",
+            "description": "Whether the file may be downloaded.",
+            "example": true
+          }
+        },
+        "required": [
+          "url",
+          "asset_id",
+          "content_type",
+          "filename",
+          "size",
+          "allow_download"
+        ]
+      },
+      "FileErrorDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Human-readable error message.",
+            "example": "This link has expired"
+          }
+        }
+      }
+    }
+  },
+  "x-tagGroups": {
+    "name": "Files",
+    "tags": [
+      "Files"
+    ]
+  },
+  "security": [
+    {
+      "bearer": []
+    }
+  ]
+}

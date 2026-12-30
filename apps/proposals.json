@@ -8,16 +8,6 @@
         "description": "List documents for a location",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "locationId",
             "required": true,
             "in": "query",
@@ -164,16 +154,6 @@
         "description": "Send document to a client",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
@@ -237,16 +217,6 @@
         "summary": "List templates",
         "description": "List document contract templates for a location",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "locationId",
             "required": true,
@@ -392,16 +362,6 @@
         "description": "Send template to a client",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "Version",
             "in": "header",
             "description": "API Version",
@@ -468,15 +428,15 @@
   },
   "tags": [
     {
-      "name": "documents",
+      "name": "Documents",
       "description": "Documentation for Documents and Contracts API"
     },
     {
-      "name": "contracts",
+      "name": "Templates",
       "description": "Documentation for Documents and Contracts API"
     },
     {
-      "name": "proposals",
+      "name": "Proposals",
       "description": "Documentation for Documents and Contracts API"
     }
   ],
@@ -1416,5 +1376,12 @@
         }
       }
     }
+  },
+  "x-tagGroups": {
+    "name": "Proposals",
+    "tags": [
+      "Documents",
+      "Templates"
+    ]
   }
 }

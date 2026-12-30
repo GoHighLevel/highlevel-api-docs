@@ -26,7 +26,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
@@ -45,7 +46,8 @@
             "in": "path",
             "description": "Link Id",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "example": "ve9EPM428h8vShlRW1KT"
             }
           }
         ],
@@ -61,11 +63,37 @@
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad Request — locationId is missing or invalid, or linkId has an invalid format.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
+                  "$ref": "#/components/schemas/LinksBadRequestResponseDto"
+                },
+                "examples": {
+                  "missingLocationId": {
+                    "summary": "Missing locationId",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "locationId is required"
+                    }
+                  },
+                  "invalidLocationId": {
+                    "summary": "Invalid locationId format",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "Invalid locationId format"
+                    }
+                  },
+                  "invalidLinkId": {
+                    "summary": "Invalid linkId format",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "Invalid linkId format"
+                    }
+                  }
                 }
               }
             }
@@ -75,7 +103,22 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found — no trigger link exists with the supplied linkId.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkNotFoundResponseDto"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "error": "Not Found",
+                  "message": "Link with id missing-link not found"
                 }
               }
             }
@@ -86,7 +129,9 @@
         ],
         "security": [
           {
-            "bearer": []
+            "bearer": [
+              "links.readonly"
+            ]
           }
         ]
       }
@@ -106,7 +151,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
@@ -115,7 +161,8 @@
             "in": "path",
             "description": "Link Id",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "example": "ve9EPM428h8vShlRW1KT"
             }
           }
         ],
@@ -141,11 +188,21 @@
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad Request — linkId has an invalid format.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                  "$ref": "#/components/schemas/LinksBadRequestResponseDto"
+                },
+                "examples": {
+                  "invalidLinkId": {
+                    "summary": "Invalid linkId format",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "Invalid linkId format"
+                    }
+                  }
                 }
               }
             }
@@ -156,6 +213,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found — no trigger link exists with the supplied linkId.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkNotFoundResponseDto"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "error": "Not Found",
+                  "message": "Link with id missing-link not found"
                 }
               }
             }
@@ -196,7 +268,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
@@ -205,7 +278,8 @@
             "in": "path",
             "description": "Link Id",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "example": "ve9EPM428h8vShlRW1KT"
             }
           }
         ],
@@ -221,11 +295,21 @@
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad Request — linkId has an invalid format.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                  "$ref": "#/components/schemas/LinksBadRequestResponseDto"
+                },
+                "examples": {
+                  "invalidLinkId": {
+                    "summary": "Invalid linkId format",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "Invalid linkId format"
+                    }
+                  }
                 }
               }
             }
@@ -236,6 +320,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found — no trigger link exists with the supplied linkId.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkNotFoundResponseDto"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "error": "Not Found",
+                  "message": "Link with id missing-link not found"
                 }
               }
             }
@@ -287,8 +386,9 @@
             "schema": {
               "type": "string",
               "enum": [
-                "2021-04-15"
-              ]
+                "2021-07-28"
+              ],
+              "example": "2021-04-15"
             }
           },
           {
@@ -332,6 +432,43 @@
               "example": 10,
               "type": "number"
             }
+          },
+          {
+            "name": "folderId",
+            "required": false,
+            "in": "query",
+            "description": "Only return trigger links in this folder",
+            "schema": {
+              "example": "G9w5Klh4BWvaEIhY8TEJ",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Field to sort results by",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "dateUpdated"
+              ],
+              "example": "dateUpdated"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "description": "Sort direction",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "example": "desc"
+            }
           }
         ],
         "responses": {
@@ -350,7 +487,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
                 }
               }
             }
@@ -360,7 +497,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
                 }
               }
             }
@@ -371,7 +508,9 @@
         ],
         "security": [
           {
-            "bearer": []
+            "bearer": [
+              "links.readonly"
+            ]
           }
         ]
       }
@@ -391,13 +530,15 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           },
           {
             "name": "locationId",
             "required": true,
             "in": "query",
+            "description": "Location ID of the business profile",
             "schema": {
               "example": "ve9EPM428h8vShlRW1KT",
               "type": "string"
@@ -461,7 +602,8 @@
               "type": "string",
               "enum": [
                 "2021-07-28"
-              ]
+              ],
+              "example": "2021-07-28"
             }
           }
         ],
@@ -528,6 +670,848 @@
           }
         ]
       }
+    },
+    "/links/folders/list": {
+      "get": {
+        "operationId": "list-trigger-link-folders",
+        "summary": "List Trigger Link Folders",
+        "description": "Returns every active trigger link folder for a location, with the number of trigger links in each folder.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "query",
+            "description": "Location ID of the business profile",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListLinkFoldersResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — locationId is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinksBadRequestResponseDto"
+                },
+                "examples": {
+                  "missingLocationId": {
+                    "summary": "Missing locationId",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "locationId is required"
+                    }
+                  },
+                  "invalidLocationId": {
+                    "summary": "Invalid locationId format",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "Invalid locationId format"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Trigger Link Folders"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "links.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/links/folders": {
+      "post": {
+        "operationId": "create-trigger-link-folder",
+        "summary": "Create Trigger Link Folder",
+        "description": "Creates a trigger link folder for a location. Folder names are not required to be unique.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLinkFolderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkFolderMutationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — locationId is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinksBadRequestResponseDto"
+                },
+                "examples": {
+                  "missingLocationId": {
+                    "summary": "Missing locationId",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "locationId is required"
+                    }
+                  },
+                  "invalidLocationId": {
+                    "summary": "Invalid locationId format",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "Invalid locationId format"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity — the folder name is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinksUnprocessableResponseDto"
+                },
+                "examples": {
+                  "missingName": {
+                    "summary": "Missing folder name",
+                    "value": {
+                      "statusCode": 422,
+                      "error": "Unprocessable Entity",
+                      "message": "Folder name is required"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Trigger Link Folders"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "links.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/links/folders/move": {
+      "post": {
+        "operationId": "move-trigger-links-to-folder",
+        "summary": "Move Trigger Links To Folder",
+        "description": "Moves up to 100 trigger links into a folder. Send `folderId: null` to move them out of their folder.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveLinksToFolderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoveLinksToFolderResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — locationId is invalid, the folder does not exist, or a trigger link cannot be moved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinksBadRequestResponseDto"
+                },
+                "examples": {
+                  "missingLocationId": {
+                    "summary": "Missing locationId",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "locationId is required"
+                    }
+                  },
+                  "folderNotFound": {
+                    "summary": "Folder not found",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "Folder with id G9w5Klh4BWvaEIhY8TEJ not found"
+                    }
+                  },
+                  "linksNotFound": {
+                    "summary": "Trigger links not found",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "One or more selected trigger links could not be found or modified. Refresh and try again."
+                    }
+                  },
+                  "internalLinks": {
+                    "summary": "Internal trigger links",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "Internal trigger links cannot be moved into folders."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity — linkIds or folderId is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinksUnprocessableResponseDto"
+                },
+                "examples": {
+                  "missingFolderId": {
+                    "summary": "Missing folderId",
+                    "value": {
+                      "statusCode": 422,
+                      "error": "Unprocessable Entity",
+                      "message": "Folder ID is required. Use null to move links to the root."
+                    }
+                  },
+                  "emptyLinkIds": {
+                    "summary": "No trigger links selected",
+                    "value": {
+                      "statusCode": 422,
+                      "error": "Unprocessable Entity",
+                      "message": "At least one link ID is required"
+                    }
+                  },
+                  "tooManyLinkIds": {
+                    "summary": "More than 100 trigger links",
+                    "value": {
+                      "statusCode": 422,
+                      "error": "Unprocessable Entity",
+                      "message": "Maximum 100 link IDs allowed per request"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Trigger Link Folders"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "links.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/links/folders/bulk/delete": {
+      "post": {
+        "operationId": "bulk-delete-trigger-link-folders",
+        "summary": "Bulk Delete Trigger Link Folders",
+        "description": "Deletes up to 100 trigger link folders. Trigger links inside them are kept and moved out of the folders.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteLinkFoldersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDeleteLinkFoldersResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — locationId is invalid or a folder ID is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinksBadRequestResponseDto"
+                },
+                "examples": {
+                  "missingLocationId": {
+                    "summary": "Missing locationId",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "locationId is required"
+                    }
+                  },
+                  "invalidFolderIds": {
+                    "summary": "Invalid folder IDs",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "One or more trigger link folder IDs are invalid."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity — folderIds is missing, empty or has more than 100 entries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinksUnprocessableResponseDto"
+                },
+                "examples": {
+                  "emptyFolderIds": {
+                    "summary": "No folders selected",
+                    "value": {
+                      "statusCode": 422,
+                      "error": "Unprocessable Entity",
+                      "message": "At least one folder ID is required"
+                    }
+                  },
+                  "tooManyFolderIds": {
+                    "summary": "More than 100 folders",
+                    "value": {
+                      "statusCode": 422,
+                      "error": "Unprocessable Entity",
+                      "message": "Maximum 100 folder IDs allowed per request"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Trigger Link Folders"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "links.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/links/folders/{folderId}": {
+      "put": {
+        "operationId": "rename-trigger-link-folder",
+        "summary": "Rename Trigger Link Folder",
+        "description": "Renames a trigger link folder.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            }
+          },
+          {
+            "name": "folderId",
+            "required": true,
+            "in": "path",
+            "description": "Trigger link folder ID",
+            "schema": {
+              "example": "G9w5Klh4BWvaEIhY8TEJ",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLinkFolderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkFolderMutationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — locationId is invalid, folderId has an invalid format, or the folder does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinksBadRequestResponseDto"
+                },
+                "examples": {
+                  "missingLocationId": {
+                    "summary": "Missing locationId",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "locationId is required"
+                    }
+                  },
+                  "invalidFolderId": {
+                    "summary": "Invalid folderId format",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "Invalid folder ID."
+                    }
+                  },
+                  "folderNotFound": {
+                    "summary": "Folder not found",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "Folder with id G9w5Klh4BWvaEIhY8TEJ not found"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity — the folder name is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinksUnprocessableResponseDto"
+                },
+                "examples": {
+                  "missingName": {
+                    "summary": "Missing folder name",
+                    "value": {
+                      "statusCode": 422,
+                      "error": "Unprocessable Entity",
+                      "message": "Folder name is required"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Trigger Link Folders"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "links.write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "delete-trigger-link-folder",
+        "summary": "Delete Trigger Link Folder",
+        "description": "Deletes a trigger link folder. Trigger links inside it are kept and moved out of the folder.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            }
+          },
+          {
+            "name": "folderId",
+            "required": true,
+            "in": "path",
+            "description": "Trigger link folder ID",
+            "schema": {
+              "example": "G9w5Klh4BWvaEIhY8TEJ",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "query",
+            "description": "Location ID of the business profile",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteLinkFolderResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — locationId is missing or invalid, folderId has an invalid format, or the folder does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinksBadRequestResponseDto"
+                },
+                "examples": {
+                  "missingLocationId": {
+                    "summary": "Missing locationId",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "locationId is required"
+                    }
+                  },
+                  "invalidFolderId": {
+                    "summary": "Invalid folderId format",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "Invalid folder ID."
+                    }
+                  },
+                  "folderNotFound": {
+                    "summary": "Folder not found",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "Folder with id G9w5Klh4BWvaEIhY8TEJ not found"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Trigger Link Folders"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "links.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/links/bulk/delete": {
+      "post": {
+        "operationId": "bulk-delete-trigger-links",
+        "summary": "Bulk Delete Trigger Links",
+        "description": "Deletes up to 100 trigger links in one request. Either all of the trigger links are deleted or none are.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteLinksDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDeleteLinksResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — locationId is invalid, a trigger link ID is invalid, or a trigger link cannot be deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinksBadRequestResponseDto"
+                },
+                "examples": {
+                  "missingLocationId": {
+                    "summary": "Missing locationId",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "locationId is required"
+                    }
+                  },
+                  "invalidLinkIds": {
+                    "summary": "Invalid trigger link IDs",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "One or more trigger link IDs are invalid."
+                    }
+                  },
+                  "linksNotFound": {
+                    "summary": "Trigger links not found",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "One or more selected trigger links could not be found or modified. Refresh and try again."
+                    }
+                  },
+                  "internalLinks": {
+                    "summary": "Internal trigger links",
+                    "value": {
+                      "statusCode": 400,
+                      "error": "Bad Request",
+                      "message": "Internal trigger links cannot be bulk deleted."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity — linkIds is missing, empty or has more than 100 entries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinksUnprocessableResponseDto"
+                },
+                "examples": {
+                  "emptyLinkIds": {
+                    "summary": "No trigger links selected",
+                    "value": {
+                      "statusCode": 422,
+                      "error": "Unprocessable Entity",
+                      "message": "At least one link ID is required"
+                    }
+                  },
+                  "tooManyLinkIds": {
+                    "summary": "More than 100 trigger links",
+                    "value": {
+                      "statusCode": 422,
+                      "error": "Unprocessable Entity",
+                      "message": "Maximum 100 link IDs allowed per request"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Trigger Links"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "links.write"
+            ]
+          }
+        ]
+      }
     }
   },
   "info": {
@@ -547,6 +1531,10 @@
     },
     {
       "name": "Trigger Links Redirection",
+      "description": "Documentation for links API"
+    },
+    {
+      "name": "Trigger Link Folders",
       "description": "Documentation for links API"
     }
   ],
@@ -596,23 +1584,34 @@
         "properties": {
           "id": {
             "type": "string",
+            "description": "Unique identifier of the trigger link",
             "example": "n4AriwEnFrGh3tu08W0U"
           },
           "name": {
             "type": "string",
+            "description": "Display name of the trigger link",
             "example": "first tag"
           },
           "redirectTo": {
             "type": "string",
+            "description": "URL or variable to redirect to when the trigger link is clicked",
             "example": "https://www.google.com/"
           },
           "fieldKey": {
             "type": "string",
+            "description": "Template variable key used to reference this trigger link",
             "example": "{{trigger_link.n4AriwEnFrGh3tu08W0U}}"
           },
           "locationId": {
             "type": "string",
+            "description": "Location ID this trigger link belongs to",
             "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "folderId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Folder containing this trigger link. Null means the trigger link is not in a folder.",
+            "example": "G9w5Klh4BWvaEIhY8TEJ"
           }
         }
       },
@@ -621,6 +1620,8 @@
         "properties": {
           "links": {
             "type": "array",
+            "description": "List of trigger links",
+            "example": [{"id": "n4AriwEnFrGh3tu08W0U", "name": "first tag", "redirectTo": "https://www.google.com/", "fieldKey": "{{trigger_link.n4AriwEnFrGh3tu08W0U}}", "locationId": "ve9EPM428h8vShlRW1KT"}],
             "items": {
               "$ref": "#/components/schemas/LinkSchema"
             }
@@ -632,15 +1633,24 @@
         "properties": {
           "locationId": {
             "type": "string",
+            "description": "Location ID of the business profile",
             "example": "ve9EPM428h8vShlRW1KT"
           },
           "name": {
             "type": "string",
+            "description": "Display name of the trigger link",
             "example": "first tag"
           },
           "redirectTo": {
             "type": "string",
+            "description": "URL or variable to redirect to when the trigger link is clicked",
             "example": "https://www.google.com/"
+          },
+          "folderId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Folder to add the new trigger link to. Omit or send null to leave it outside folders.",
+            "example": "G9w5Klh4BWvaEIhY8TEJ"
           }
         },
         "required": [
@@ -653,7 +1663,13 @@
         "type": "object",
         "properties": {
           "link": {
-            "$ref": "#/components/schemas/LinkSchema"
+            "description": "The trigger link object",
+            "example": {"id": "n4AriwEnFrGh3tu08W0U", "name": "first tag", "redirectTo": "https://www.google.com/", "fieldKey": "{{trigger_link.n4AriwEnFrGh3tu08W0U}}", "locationId": "ve9EPM428h8vShlRW1KT"},
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LinkSchema"
+              }
+            ]
           }
         }
       },
@@ -662,10 +1678,12 @@
         "properties": {
           "name": {
             "type": "string",
+            "description": "Display name of the trigger link",
             "example": "first tag"
           },
           "redirectTo": {
             "type": "string",
+            "description": "URL or variable to redirect to when the trigger link is clicked",
             "example": "https://www.google.com/"
           }
         },
@@ -679,7 +1697,400 @@
         "properties": {
           "succeded": {
             "type": "boolean",
+            "description": "Indicates whether the link was successfully deleted (legacy field, misspelled). Use `succeeded` with x-api-version: v3.",
+            "example": true,
+            "deprecated": true
+          },
+          "succeeded": {
+            "type": "boolean",
+            "description": "Indicates whether the link was successfully deleted.",
             "example": true
+          }
+        }
+      },
+      "LinksBadRequestResponseDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "enum": [
+              400
+            ],
+            "example": 400
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "Bad Request"
+            ],
+            "example": "Bad Request"
+          },
+          "message": {
+            "type": "string",
+            "description": "Explanation of why the request is invalid.",
+            "example": "Invalid linkId format"
+          }
+        }
+      },
+      "LinkNotFoundResponseDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "enum": [
+              404
+            ],
+            "example": 404
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "Not Found"
+            ],
+            "example": "Not Found"
+          },
+          "message": {
+            "type": "string",
+            "description": "Identifies the trigger link that could not be found.",
+            "example": "Link with id missing-link not found"
+          }
+        }
+      },
+      "CreateLinkFolderDto": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Location ID of the business profile",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "name": {
+            "type": "string",
+            "description": "Folder name",
+            "example": "Sales"
+          }
+        },
+        "required": [
+          "locationId",
+          "name"
+        ]
+      },
+      "UpdateLinkFolderDto": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Location ID of the business profile",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "name": {
+            "type": "string",
+            "description": "New folder name",
+            "example": "Sales Q4"
+          }
+        },
+        "required": [
+          "locationId",
+          "name"
+        ]
+      },
+      "MoveLinksToFolderDto": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Location ID of the business profile",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "linkIds": {
+            "type": "array",
+            "description": "Trigger link IDs to move",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "example": [
+              "n4AriwEnFrGh3tu08W0U",
+              "m3BriwEnFrGh3tu08W0V"
+            ]
+          },
+          "folderId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Destination folder ID. Send null to move the trigger links out of their folder.",
+            "example": "G9w5Klh4BWvaEIhY8TEJ"
+          }
+        },
+        "required": [
+          "locationId",
+          "linkIds",
+          "folderId"
+        ]
+      },
+      "BulkDeleteLinkFoldersDto": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Location ID of the business profile",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "folderIds": {
+            "type": "array",
+            "description": "Folder IDs to delete",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "example": [
+              "G9w5Klh4BWvaEIhY8TEJ"
+            ]
+          }
+        },
+        "required": [
+          "locationId",
+          "folderIds"
+        ]
+      },
+      "BulkDeleteLinksDto": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Location ID of the business profile",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "linkIds": {
+            "type": "array",
+            "description": "Trigger link IDs to delete",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "example": [
+              "n4AriwEnFrGh3tu08W0U",
+              "m3BriwEnFrGh3tu08W0V"
+            ]
+          }
+        },
+        "required": [
+          "locationId",
+          "linkIds"
+        ]
+      },
+      "LinkFolderSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the folder",
+            "example": "G9w5Klh4BWvaEIhY8TEJ"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location ID this folder belongs to",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "name": {
+            "type": "string",
+            "description": "Folder name",
+            "example": "Sales"
+          },
+          "deleted": {
+            "type": "boolean",
+            "example": false
+          },
+          "dateAdded": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-25T10:15:30.000Z"
+          },
+          "dateUpdated": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-26T08:00:00.000Z"
+          }
+        }
+      },
+      "LinkFolderWithCountSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the folder",
+            "example": "G9w5Klh4BWvaEIhY8TEJ"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location ID this folder belongs to",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "name": {
+            "type": "string",
+            "description": "Folder name",
+            "example": "Sales"
+          },
+          "deleted": {
+            "type": "boolean",
+            "example": false
+          },
+          "dateAdded": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-25T10:15:30.000Z"
+          },
+          "dateUpdated": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-26T08:00:00.000Z"
+          },
+          "totalLinks": {
+            "type": "integer",
+            "description": "Number of active trigger links in the folder",
+            "example": 3
+          }
+        }
+      },
+      "ListLinkFoldersResponseDto": {
+        "type": "object",
+        "properties": {
+          "folders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkFolderWithCountSchema"
+            }
+          }
+        }
+      },
+      "LinkFolderMutationResponseDto": {
+        "type": "object",
+        "properties": {
+          "folder": {
+            "$ref": "#/components/schemas/LinkFolderSchema"
+          }
+        }
+      },
+      "DeleteLinkFolderResponseDto": {
+        "type": "object",
+        "properties": {
+          "succeeded": {
+            "type": "boolean",
+            "example": true
+          },
+          "unfiledCount": {
+            "type": "integer",
+            "description": "Number of trigger links moved out of the folder",
+            "example": 12
+          }
+        }
+      },
+      "BulkDeleteLinkFoldersResponseDto": {
+        "type": "object",
+        "properties": {
+          "succeeded": {
+            "type": "boolean",
+            "example": true
+          },
+          "unfiledCount": {
+            "type": "integer",
+            "description": "Number of trigger links moved out of the deleted folders",
+            "example": 12
+          },
+          "deletedCount": {
+            "type": "integer",
+            "description": "Number of folders deleted",
+            "example": 2
+          },
+          "folderIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "G9w5Klh4BWvaEIhY8TEJ",
+              "Hk2mP0qWz8RtY3uV6xLa"
+            ]
+          }
+        }
+      },
+      "MoveLinksToFolderResponseDto": {
+        "type": "object",
+        "properties": {
+          "succeeded": {
+            "type": "boolean",
+            "example": true
+          },
+          "movedCount": {
+            "type": "integer",
+            "description": "Number of trigger links moved",
+            "example": 2
+          },
+          "folderId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Destination folder ID, or null when the trigger links were moved out of their folder",
+            "example": "G9w5Klh4BWvaEIhY8TEJ"
+          },
+          "linkIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "n4AriwEnFrGh3tu08W0U",
+              "m3BriwEnFrGh3tu08W0V"
+            ]
+          }
+        }
+      },
+      "BulkDeleteLinksResponseDto": {
+        "type": "object",
+        "properties": {
+          "succeeded": {
+            "type": "boolean",
+            "example": true
+          },
+          "deletedCount": {
+            "type": "integer",
+            "description": "Number of trigger links deleted",
+            "example": 2
+          },
+          "linkIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "n4AriwEnFrGh3tu08W0U",
+              "m3BriwEnFrGh3tu08W0V"
+            ]
+          }
+        }
+      },
+      "LinksUnprocessableResponseDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "enum": [
+              422
+            ],
+            "example": 422
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "Unprocessable Entity"
+            ],
+            "example": "Unprocessable Entity"
+          },
+          "message": {
+            "type": "string",
+            "description": "Validation failures, joined with `; ` when there is more than one.",
+            "example": "At least one link ID is required"
           }
         }
       }
@@ -690,7 +2101,8 @@
     "tags": [
       "Trigger Links",
       "Trigger Links Search",
-      "Trigger Links Redirection"
+      "Trigger Links Redirection",
+      "Trigger Link Folders"
     ]
   }
 }

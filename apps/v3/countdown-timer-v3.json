@@ -1,0 +1,2086 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/countdown-timer/timers": {
+      "get": {
+        "operationId": "list-countdown-timers",
+        "x-version-added": "v3",
+        "summary": "List Countdown Timers",
+        "description": "Get a paginated list of the countdown timers belonging to the access token's location",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of timers to return",
+            "schema": {
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "skip",
+            "required": false,
+            "in": "query",
+            "description": "Number of timers to skip for pagination",
+            "schema": {
+              "default": 0,
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Filter by timer type",
+            "schema": {
+              "example": "all",
+              "enum": [
+                "fixed",
+                "dynamic",
+                "recurring",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filter by timer status",
+            "schema": {
+              "example": "draft",
+              "enum": [
+                "active",
+                "draft",
+                "archived",
+                "all",
+                "active_draft"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "required": false,
+            "in": "query",
+            "description": "Search by timer name",
+            "schema": {
+              "maxLength": 100,
+              "example": "Flash Sale",
+              "type": "string"
+            }
+          },
+          {
+            "name": "isExpired",
+            "required": false,
+            "in": "query",
+            "description": "Filter by expired state",
+            "schema": {
+              "example": "false",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Timer list retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListCountdownTimersPublicV1ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not have access to this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Countdown Timers"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "countdown-timer/timer.readonly"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "operationId": "create-countdown-timer",
+        "x-version-added": "v3",
+        "summary": "Create Countdown Timer",
+        "description": "Create a countdown timer for the access token's location",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCountdownTimerPublicV1BodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Timer created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCountdownTimerPublicV1ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not have access to this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Countdown Timers"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "countdown-timer/timer.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/countdown-timer/templates": {
+      "get": {
+        "operationId": "list-countdown-timer-templates",
+        "x-version-added": "v3",
+        "summary": "List Timer Templates",
+        "description": "Get the available countdown timer templates with their default design configuration",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Templates retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListCountdownTimerTemplatesPublicV1ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not have access to this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Countdown Timers"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "countdown-timer/timer.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/countdown-timer/timers/{timerId}": {
+      "get": {
+        "operationId": "get-countdown-timer",
+        "x-version-added": "v3",
+        "summary": "Get Countdown Timer",
+        "description": "Get a countdown timer by ID",
+        "parameters": [
+          {
+            "name": "timerId",
+            "required": true,
+            "in": "path",
+            "description": "Countdown Timer ID",
+            "schema": {
+              "example": "60d5f484f0f3c2001f2d5e4a",
+              "type": "string"
+            }
+          },
+          {
+            "name": "contactId",
+            "required": false,
+            "in": "query",
+            "description": "Contact ID for dynamic timer personalisation",
+            "schema": {
+              "example": "abc123contactId",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Timer retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCountdownTimerPublicV1ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not have access to this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Countdown Timers"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "countdown-timer/timer.readonly"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "update-countdown-timer",
+        "x-version-added": "v3",
+        "summary": "Update Countdown Timer",
+        "description": "Update an existing countdown timer",
+        "parameters": [
+          {
+            "name": "timerId",
+            "required": true,
+            "in": "path",
+            "description": "Countdown Timer ID",
+            "schema": {
+              "example": "60d5f484f0f3c2001f2d5e4a",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCountdownTimerPublicV1BodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Timer updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateCountdownTimerPublicV1ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not have access to this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Countdown Timers"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "countdown-timer/timer.write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "delete-countdown-timer",
+        "x-version-added": "v3",
+        "summary": "Delete Countdown Timer",
+        "description": "Soft-delete a countdown timer",
+        "parameters": [
+          {
+            "name": "timerId",
+            "required": true,
+            "in": "path",
+            "description": "Countdown Timer ID",
+            "schema": {
+              "example": "60d5f484f0f3c2001f2d5e4a",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Timer deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteCountdownTimerPublicV1ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not have access to this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Countdown Timers"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "countdown-timer/timer.write"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Countdown Timer API v3",
+    "description": "Documentation for Countdown Timer API\n\n## API Version v3\n\nAll APIs available via `/v3` route prefix with AIP-compliant responses.",
+    "version": "v3",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Countdown Timer",
+      "description": "Documentation for Countdown Timer API"
+    },
+    {
+      "name": "Countdown Timers",
+      "description": "Documentation for Countdown Timer API"
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://services.leadconnectorhq.com",
+      "description": "Countdown Timer API v3"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
+        "type": "http"
+      },
+      "Location-Access": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
+        "type": "http"
+      },
+      "Location-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account.",
+        "type": "http"
+      },
+      "Agency-Access": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Agency (OR) Private Integration Token of Agency.",
+        "type": "http"
+      },
+      "Agency-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Agency.",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "InvalidLocationDTO": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code for invalid location access",
+            "example": 403
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message describing the location access failure",
+            "example": "The token does not have access to this location"
+          }
+        }
+      },
+      "DesignLabelsDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "string",
+            "description": "Label for days unit",
+            "example": "Days"
+          },
+          "hours": {
+            "type": "string",
+            "description": "Label for hours unit",
+            "example": "Hours"
+          },
+          "minutes": {
+            "type": "string",
+            "description": "Label for minutes unit",
+            "example": "Minutes"
+          },
+          "seconds": {
+            "type": "string",
+            "description": "Label for seconds unit",
+            "example": "Seconds"
+          }
+        }
+      },
+      "UnitVisibilityDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "boolean",
+            "description": "Show days",
+            "example": true
+          },
+          "hours": {
+            "type": "boolean",
+            "description": "Show hours",
+            "example": true
+          },
+          "minutes": {
+            "type": "boolean",
+            "description": "Show minutes",
+            "example": true
+          },
+          "seconds": {
+            "type": "boolean",
+            "description": "Show seconds",
+            "example": true
+          }
+        }
+      },
+      "PaddingDto": {
+        "type": "object",
+        "properties": {
+          "top": {
+            "type": "number",
+            "description": "Top padding in px",
+            "example": 16
+          },
+          "bottom": {
+            "type": "number",
+            "description": "Bottom padding in px",
+            "example": 16
+          },
+          "left": {
+            "type": "number",
+            "description": "Left padding in px",
+            "example": 16
+          },
+          "right": {
+            "type": "number",
+            "description": "Right padding in px",
+            "example": 16
+          }
+        }
+      },
+      "DesignMetaApiDto": {
+        "type": "object",
+        "properties": {
+          "counterFontSize": {
+            "type": "number",
+            "description": "Counter font size in px",
+            "example": 50
+          },
+          "counterFontFamily": {
+            "type": "string",
+            "description": "Counter font family",
+            "example": "inter"
+          },
+          "counterFontWeight": {
+            "type": "string",
+            "description": "Counter font weight",
+            "example": "normal"
+          },
+          "labelFontSize": {
+            "type": "number",
+            "description": "Label font size in px",
+            "example": 15
+          },
+          "labelFontFamily": {
+            "type": "string",
+            "description": "Label font family",
+            "example": "inter"
+          },
+          "labelFontWeight": {
+            "type": "string",
+            "description": "Label font weight",
+            "example": "normal"
+          },
+          "digitColor": {
+            "type": "string",
+            "description": "Digit color (hex)",
+            "example": "#a21043"
+          },
+          "labelColor": {
+            "type": "string",
+            "description": "Label color (hex)",
+            "example": "#a21043"
+          },
+          "separatorColor": {
+            "type": "string",
+            "description": "Separator color (hex)",
+            "example": "#feccd6"
+          },
+          "backgroundColor": {
+            "type": "string",
+            "description": "Background color (hex)",
+            "example": "#ffffff"
+          },
+          "circleBorderColor": {
+            "type": "string",
+            "description": "Circle border color (hex)",
+            "example": "#000000"
+          },
+          "circleFillColor": {
+            "type": "string",
+            "description": "Circle fill color (hex)",
+            "example": "#ffffff"
+          },
+          "boxColor": {
+            "type": "string",
+            "description": "Box color (hex)",
+            "example": "#101828"
+          },
+          "borderColor": {
+            "type": "string",
+            "description": "Border color (hex)",
+            "example": "#101828"
+          },
+          "isTransparent": {
+            "type": "boolean",
+            "description": "Transparent background",
+            "example": false
+          },
+          "hasSeparator": {
+            "type": "boolean",
+            "description": "Show separator between units",
+            "example": true
+          },
+          "hasFillingBorder": {
+            "type": "boolean",
+            "description": "Show filling border animation",
+            "example": false
+          },
+          "hasBoxColor": {
+            "type": "boolean",
+            "description": "Show box color behind digits",
+            "example": false
+          },
+          "labels": {
+            "description": "Unit labels",
+            "example": {
+              "days": "Days",
+              "hours": "Hours",
+              "minutes": "Minutes",
+              "seconds": "Seconds"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DesignLabelsDto"
+              }
+            ]
+          },
+          "unitVisibility": {
+            "description": "Unit visibility toggles",
+            "example": {
+              "days": true,
+              "hours": true,
+              "minutes": true,
+              "seconds": true
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UnitVisibilityDto"
+              }
+            ]
+          },
+          "borderRadius": {
+            "type": "number",
+            "description": "Border radius in px",
+            "example": 12
+          },
+          "hasPadding": {
+            "type": "boolean",
+            "description": "Enable padding",
+            "example": true
+          },
+          "padding": {
+            "description": "Padding values",
+            "example": {
+              "top": 16,
+              "bottom": 16,
+              "left": 16,
+              "right": 16
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaddingDto"
+              }
+            ]
+          },
+          "previewUrl": {
+            "type": "string",
+            "description": "Preview image URL from template",
+            "example": "https://storage.googleapis.com/cdn/countdown-timer/templates/minimal/preview.png"
+          }
+        }
+      },
+      "CountdownTimerResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Timer ID",
+            "example": "60d5f484f0f3c2001f2d5e4a"
+          },
+          "name": {
+            "type": "string",
+            "description": "Timer name",
+            "example": "Flash Sale Timer"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "Template ID",
+            "example": "minimal"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location ID",
+            "example": "X9COWUStXtcLXTgBdqhm"
+          },
+          "status": {
+            "type": "string",
+            "description": "Timer status",
+            "enum": [
+              "active",
+              "draft",
+              "archived"
+            ],
+            "example": "draft"
+          },
+          "timerType": {
+            "type": "string",
+            "description": "Timer type",
+            "enum": [
+              "fixed",
+              "dynamic",
+              "recurring"
+            ],
+            "example": "fixed"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "End date (ISO 8601)",
+            "example": "2026-04-01T00:00:00.000Z"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Start date (ISO 8601)",
+            "example": "2026-03-20T00:00:00.000Z"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Timezone",
+            "example": "America/New_York"
+          },
+          "designMeta": {
+            "description": "Design metadata for timer appearance",
+            "example": {
+              "digitColor": "#a21043",
+              "labelColor": "#a21043",
+              "backgroundColor": "#ffffff",
+              "counterFontSize": 50
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DesignMetaApiDto"
+              }
+            ]
+          },
+          "timerDuration": {
+            "type": "object",
+            "description": "Timer duration",
+            "example": {
+              "days": 1,
+              "hours": 2,
+              "minutes": 0,
+              "seconds": 0
+            }
+          },
+          "links": {
+            "type": "object",
+            "description": "Timer links",
+            "example": {
+              "activeLink": "https://example.com",
+              "expiryLink": "https://example.com/expired"
+            }
+          },
+          "trackingLink": {
+            "type": "string",
+            "description": "Tracking link URL",
+            "example": "https://t.example.com/abc123"
+          },
+          "hasLink": {
+            "type": "boolean",
+            "description": "Whether timer has an active link",
+            "example": true
+          },
+          "previewUrl": {
+            "type": "string",
+            "description": "Preview image URL",
+            "example": "https://storage.googleapis.com/cdn/countdown-timer/preview/abc123.gif"
+          },
+          "thumbnailUrl": {
+            "type": "string",
+            "description": "Thumbnail image URL",
+            "example": "https://storage.googleapis.com/cdn/countdown-timer/thumbnail/abc123.png"
+          },
+          "expiryImageLink": {
+            "type": "string",
+            "description": "Expiry image link",
+            "example": "https://example.com/expiry.png"
+          },
+          "loopCount": {
+            "type": "number",
+            "description": "Number of recurring loops",
+            "example": 3
+          },
+          "waitTime": {
+            "type": "object",
+            "description": "Wait time between loops",
+            "example": {
+              "minutes": 30
+            }
+          },
+          "hideTimerForAppleMail": {
+            "type": "boolean",
+            "description": "Hide timer for Apple Mail clients",
+            "example": false
+          },
+          "hideRecurringTimerFunnels": {
+            "type": "boolean",
+            "description": "Hide recurring timer in funnels",
+            "example": false
+          },
+          "dynamicTimerParams": {
+            "type": "object",
+            "description": "Dynamic timer parameters",
+            "example": {
+              "endTime": "17:00",
+              "trigger": "sent"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Created timestamp",
+            "example": "2026-03-20T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Updated timestamp",
+            "example": "2026-03-20T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "locationId",
+          "status",
+          "timerType"
+        ]
+      },
+      "ListCountdownTimersPublicV1ResponseDto": {
+        "type": "object",
+        "properties": {
+          "countdownTimers": {
+            "description": "List of countdown timers",
+            "example": [
+              {
+                "id": "60d5f484f0f3c2001f2d5e4a",
+                "name": "Flash Sale Timer",
+                "timerType": "fixed",
+                "status": "draft",
+                "locationId": "X9COWUStXtcLXTgBdqhm"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CountdownTimerResponseDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Total count of matching timers",
+            "example": 25
+          }
+        },
+        "required": [
+          "countdownTimers",
+          "total"
+        ]
+      },
+      "DynamicTimerDurationApiDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number",
+            "description": "Number of days",
+            "example": 0
+          },
+          "hours": {
+            "type": "number",
+            "description": "Number of hours",
+            "example": 2
+          },
+          "minutes": {
+            "type": "number",
+            "description": "Number of minutes",
+            "example": 30
+          },
+          "seconds": {
+            "type": "number",
+            "description": "Number of seconds",
+            "example": 0
+          }
+        },
+        "required": [
+          "days",
+          "hours",
+          "minutes",
+          "seconds"
+        ]
+      },
+      "DynamicTimerParamsApiDto": {
+        "type": "object",
+        "properties": {
+          "endTime": {
+            "type": "string",
+            "description": "End time for dynamic timer",
+            "example": "17:00"
+          },
+          "trigger": {
+            "type": "string",
+            "description": "Trigger event",
+            "enum": [
+              "sent",
+              "opened",
+              "whatsapp_sent",
+              "whatsapp_opened"
+            ],
+            "example": "sent"
+          }
+        },
+        "required": [
+          "endTime",
+          "trigger"
+        ]
+      },
+      "TimerLinkApiDto": {
+        "type": "object",
+        "properties": {
+          "activeLink": {
+            "type": "string",
+            "description": "Active state redirect link",
+            "example": "https://example.com/offer"
+          },
+          "expiryLink": {
+            "type": "string",
+            "description": "Expired state redirect link",
+            "example": "https://example.com/expired"
+          },
+          "notUserLink": {
+            "type": "string",
+            "description": "Non-user redirect link",
+            "example": "https://example.com"
+          }
+        }
+      },
+      "CreateCountdownTimerPublicV1BodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Timer name",
+            "example": "Flash Sale Timer"
+          },
+          "timerType": {
+            "type": "string",
+            "description": "Timer type",
+            "enum": [
+              "fixed",
+              "dynamic",
+              "recurring"
+            ],
+            "example": "fixed"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "Template ID from the list-templates endpoint",
+            "example": "minimal"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "End date in ISO 8601 format. Required for fixed timers.",
+            "example": "2026-04-01T00:00:00.000Z"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Valid IANA timezone identifier",
+            "example": "America/New_York"
+          },
+          "timerDuration": {
+            "description": "Timer duration. Required for dynamic and recurring timers.",
+            "example": {
+              "days": 1,
+              "hours": 2,
+              "minutes": 0,
+              "seconds": 0
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DynamicTimerDurationApiDto"
+              }
+            ]
+          },
+          "waitTime": {
+            "description": "Wait time between recurring loops",
+            "example": {
+              "days": 0,
+              "hours": 0,
+              "minutes": 30,
+              "seconds": 0
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DynamicTimerDurationApiDto"
+              }
+            ]
+          },
+          "designMeta": {
+            "description": "Design metadata for timer appearance. Get defaults from the templates endpoint and customize as needed.",
+            "example": {
+              "backgroundColor": "#ffffff",
+              "textColor": "#111827",
+              "separatorColor": "#e5e7eb",
+              "labels": {
+                "days": "Days",
+                "hours": "Hours",
+                "minutes": "Minutes",
+                "seconds": "Seconds"
+              }
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DesignMetaApiDto"
+              }
+            ]
+          },
+          "hideTimerForAppleMail": {
+            "type": "boolean",
+            "description": "Hide timer for Apple Mail clients",
+            "default": false,
+            "example": false
+          },
+          "dynamicTimerParams": {
+            "description": "Dynamic timer parameters. Required for dynamic timers.",
+            "example": {
+              "endTime": "17:00",
+              "trigger": "sent"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DynamicTimerParamsApiDto"
+              }
+            ]
+          },
+          "links": {
+            "description": "Timer redirect links for active, expired, and non-user states",
+            "example": {
+              "activeLink": "https://example.com/sale",
+              "expiryLink": "https://example.com/expired",
+              "notUserLink": "https://example.com/signup"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimerLinkApiDto"
+              }
+            ]
+          },
+          "expiryImageLink": {
+            "type": "string",
+            "description": "Image to show when timer expires",
+            "example": "https://example.com/expiry.png"
+          },
+          "bgImageLink": {
+            "type": "string",
+            "description": "Background image for timer",
+            "example": "https://example.com/bg.png"
+          }
+        },
+        "required": [
+          "name",
+          "timerType",
+          "templateId",
+          "designMeta"
+        ]
+      },
+      "CreateCountdownTimerPublicV1ResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Timer ID",
+            "example": "60d5f484f0f3c2001f2d5e4a"
+          },
+          "name": {
+            "type": "string",
+            "description": "Timer name",
+            "example": "Flash Sale Timer"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "Template ID",
+            "example": "minimal"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location ID",
+            "example": "X9COWUStXtcLXTgBdqhm"
+          },
+          "status": {
+            "type": "string",
+            "description": "Timer status",
+            "enum": [
+              "active",
+              "draft",
+              "archived"
+            ],
+            "example": "draft"
+          },
+          "timerType": {
+            "type": "string",
+            "description": "Timer type",
+            "enum": [
+              "fixed",
+              "dynamic",
+              "recurring"
+            ],
+            "example": "fixed"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "End date (ISO 8601)",
+            "example": "2026-04-01T00:00:00.000Z"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Start date (ISO 8601)",
+            "example": "2026-03-20T00:00:00.000Z"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Timezone",
+            "example": "America/New_York"
+          },
+          "designMeta": {
+            "description": "Design metadata for timer appearance",
+            "example": {
+              "digitColor": "#a21043",
+              "labelColor": "#a21043",
+              "backgroundColor": "#ffffff",
+              "counterFontSize": 50
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DesignMetaApiDto"
+              }
+            ]
+          },
+          "timerDuration": {
+            "type": "object",
+            "description": "Timer duration",
+            "example": {
+              "days": 1,
+              "hours": 2,
+              "minutes": 0,
+              "seconds": 0
+            }
+          },
+          "links": {
+            "type": "object",
+            "description": "Timer links",
+            "example": {
+              "activeLink": "https://example.com",
+              "expiryLink": "https://example.com/expired"
+            }
+          },
+          "trackingLink": {
+            "type": "string",
+            "description": "Tracking link URL",
+            "example": "https://t.example.com/abc123"
+          },
+          "hasLink": {
+            "type": "boolean",
+            "description": "Whether timer has an active link",
+            "example": true
+          },
+          "previewUrl": {
+            "type": "string",
+            "description": "Preview image URL",
+            "example": "https://storage.googleapis.com/cdn/countdown-timer/preview/abc123.gif"
+          },
+          "thumbnailUrl": {
+            "type": "string",
+            "description": "Thumbnail image URL",
+            "example": "https://storage.googleapis.com/cdn/countdown-timer/thumbnail/abc123.png"
+          },
+          "expiryImageLink": {
+            "type": "string",
+            "description": "Expiry image link",
+            "example": "https://example.com/expiry.png"
+          },
+          "loopCount": {
+            "type": "number",
+            "description": "Number of recurring loops",
+            "example": 3
+          },
+          "waitTime": {
+            "type": "object",
+            "description": "Wait time between loops",
+            "example": {
+              "minutes": 30
+            }
+          },
+          "hideTimerForAppleMail": {
+            "type": "boolean",
+            "description": "Hide timer for Apple Mail clients",
+            "example": false
+          },
+          "hideRecurringTimerFunnels": {
+            "type": "boolean",
+            "description": "Hide recurring timer in funnels",
+            "example": false
+          },
+          "dynamicTimerParams": {
+            "type": "object",
+            "description": "Dynamic timer parameters",
+            "example": {
+              "endTime": "17:00",
+              "trigger": "sent"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Created timestamp",
+            "example": "2026-03-20T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Updated timestamp",
+            "example": "2026-03-20T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "locationId",
+          "status",
+          "timerType"
+        ]
+      },
+      "CountdownTimerTemplateDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Template ID",
+            "example": "minimal"
+          },
+          "alias": {
+            "type": "string",
+            "description": "Template display name",
+            "example": "Minimalist"
+          },
+          "designConfig": {
+            "description": "Default design configuration for the template",
+            "example": {
+              "digitColor": "#a21043",
+              "labelColor": "#a21043",
+              "backgroundColor": "#ffffff",
+              "counterFontSize": 50
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DesignMetaApiDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "alias",
+          "designConfig"
+        ]
+      },
+      "ListCountdownTimerTemplatesPublicV1ResponseDto": {
+        "type": "object",
+        "properties": {
+          "templates": {
+            "description": "List of available templates",
+            "example": [
+              {
+                "id": "minimal",
+                "alias": "Minimalist",
+                "designConfig": {
+                  "digitColor": "#a21043",
+                  "backgroundColor": "#ffffff"
+                }
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CountdownTimerTemplateDto"
+            }
+          }
+        },
+        "required": [
+          "templates"
+        ]
+      },
+      "GetCountdownTimerPublicV1ResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Timer ID",
+            "example": "60d5f484f0f3c2001f2d5e4a"
+          },
+          "name": {
+            "type": "string",
+            "description": "Timer name",
+            "example": "Flash Sale Timer"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "Template ID",
+            "example": "minimal"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location ID",
+            "example": "X9COWUStXtcLXTgBdqhm"
+          },
+          "status": {
+            "type": "string",
+            "description": "Timer status",
+            "enum": [
+              "active",
+              "draft",
+              "archived"
+            ],
+            "example": "draft"
+          },
+          "timerType": {
+            "type": "string",
+            "description": "Timer type",
+            "enum": [
+              "fixed",
+              "dynamic",
+              "recurring"
+            ],
+            "example": "fixed"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "End date (ISO 8601)",
+            "example": "2026-04-01T00:00:00.000Z"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Start date (ISO 8601)",
+            "example": "2026-03-20T00:00:00.000Z"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Timezone",
+            "example": "America/New_York"
+          },
+          "designMeta": {
+            "description": "Design metadata for timer appearance",
+            "example": {
+              "digitColor": "#a21043",
+              "labelColor": "#a21043",
+              "backgroundColor": "#ffffff",
+              "counterFontSize": 50
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DesignMetaApiDto"
+              }
+            ]
+          },
+          "timerDuration": {
+            "type": "object",
+            "description": "Timer duration",
+            "example": {
+              "days": 1,
+              "hours": 2,
+              "minutes": 0,
+              "seconds": 0
+            }
+          },
+          "links": {
+            "type": "object",
+            "description": "Timer links",
+            "example": {
+              "activeLink": "https://example.com",
+              "expiryLink": "https://example.com/expired"
+            }
+          },
+          "trackingLink": {
+            "type": "string",
+            "description": "Tracking link URL",
+            "example": "https://t.example.com/abc123"
+          },
+          "hasLink": {
+            "type": "boolean",
+            "description": "Whether timer has an active link",
+            "example": true
+          },
+          "previewUrl": {
+            "type": "string",
+            "description": "Preview image URL",
+            "example": "https://storage.googleapis.com/cdn/countdown-timer/preview/abc123.gif"
+          },
+          "thumbnailUrl": {
+            "type": "string",
+            "description": "Thumbnail image URL",
+            "example": "https://storage.googleapis.com/cdn/countdown-timer/thumbnail/abc123.png"
+          },
+          "expiryImageLink": {
+            "type": "string",
+            "description": "Expiry image link",
+            "example": "https://example.com/expiry.png"
+          },
+          "loopCount": {
+            "type": "number",
+            "description": "Number of recurring loops",
+            "example": 3
+          },
+          "waitTime": {
+            "type": "object",
+            "description": "Wait time between loops",
+            "example": {
+              "minutes": 30
+            }
+          },
+          "hideTimerForAppleMail": {
+            "type": "boolean",
+            "description": "Hide timer for Apple Mail clients",
+            "example": false
+          },
+          "hideRecurringTimerFunnels": {
+            "type": "boolean",
+            "description": "Hide recurring timer in funnels",
+            "example": false
+          },
+          "dynamicTimerParams": {
+            "type": "object",
+            "description": "Dynamic timer parameters",
+            "example": {
+              "endTime": "17:00",
+              "trigger": "sent"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Created timestamp",
+            "example": "2026-03-20T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Updated timestamp",
+            "example": "2026-03-20T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "locationId",
+          "status",
+          "timerType"
+        ]
+      },
+      "NotFoundDTO": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code for not found",
+            "example": 404
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message describing the not found failure",
+            "example": "Not Found"
+          },
+          "error": {
+            "type": "string",
+            "description": "Error type identifier",
+            "example": "The requested resource was not found"
+          }
+        }
+      },
+      "UpdateCountdownTimerPublicV1BodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Timer name",
+            "example": "Updated Timer Name"
+          },
+          "timerType": {
+            "type": "string",
+            "description": "Timer type",
+            "enum": [
+              "fixed",
+              "dynamic",
+              "recurring"
+            ],
+            "example": "fixed"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "Template ID from the list-templates endpoint",
+            "example": "minimal"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "End date (ISO 8601)",
+            "example": "2026-04-01T00:00:00.000Z"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Start date (ISO 8601)",
+            "example": "2026-03-20T00:00:00.000Z"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Valid IANA timezone identifier",
+            "example": "America/New_York"
+          },
+          "timerDuration": {
+            "description": "Timer duration",
+            "example": {
+              "days": 1,
+              "hours": 2,
+              "minutes": 0,
+              "seconds": 0
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DynamicTimerDurationApiDto"
+              }
+            ]
+          },
+          "waitTime": {
+            "description": "Wait time between recurring loops",
+            "example": {
+              "days": 0,
+              "hours": 0,
+              "minutes": 30,
+              "seconds": 0
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DynamicTimerDurationApiDto"
+              }
+            ]
+          },
+          "loopCount": {
+            "type": "number",
+            "description": "Number of recurring loops",
+            "example": 3
+          },
+          "designMeta": {
+            "description": "Design metadata for timer appearance. Get defaults from the templates endpoint and customize as needed.",
+            "example": {
+              "backgroundColor": "#ffffff",
+              "textColor": "#111827",
+              "separatorColor": "#e5e7eb",
+              "labels": {
+                "days": "Days",
+                "hours": "Hours",
+                "minutes": "Minutes",
+                "seconds": "Seconds"
+              }
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DesignMetaApiDto"
+              }
+            ]
+          },
+          "expiryImageLink": {
+            "type": "string",
+            "description": "Expiry image link",
+            "example": "https://example.com/expiry.png"
+          },
+          "bgImageLink": {
+            "type": "string",
+            "description": "Background image link",
+            "example": "https://example.com/bg.png"
+          },
+          "links": {
+            "description": "Timer redirect links for active, expired, and non-user states",
+            "example": {
+              "activeLink": "https://example.com/sale",
+              "expiryLink": "https://example.com/expired",
+              "notUserLink": "https://example.com/signup"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimerLinkApiDto"
+              }
+            ]
+          },
+          "hideTimerForAppleMail": {
+            "type": "boolean",
+            "description": "Hide timer for Apple Mail clients",
+            "example": false
+          },
+          "hideRecurringTimerFunnels": {
+            "type": "boolean",
+            "description": "Hide recurring timer in funnels preview",
+            "example": false
+          },
+          "dynamicTimerParams": {
+            "description": "Dynamic timer parameters",
+            "example": {
+              "endTime": "17:00",
+              "trigger": "sent"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DynamicTimerParamsApiDto"
+              }
+            ]
+          }
+        }
+      },
+      "UpdateCountdownTimerPublicV1ResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Timer ID",
+            "example": "60d5f484f0f3c2001f2d5e4a"
+          },
+          "name": {
+            "type": "string",
+            "description": "Timer name",
+            "example": "Flash Sale Timer"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "Template ID",
+            "example": "minimal"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location ID",
+            "example": "X9COWUStXtcLXTgBdqhm"
+          },
+          "status": {
+            "type": "string",
+            "description": "Timer status",
+            "enum": [
+              "active",
+              "draft",
+              "archived"
+            ],
+            "example": "draft"
+          },
+          "timerType": {
+            "type": "string",
+            "description": "Timer type",
+            "enum": [
+              "fixed",
+              "dynamic",
+              "recurring"
+            ],
+            "example": "fixed"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "End date (ISO 8601)",
+            "example": "2026-04-01T00:00:00.000Z"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Start date (ISO 8601)",
+            "example": "2026-03-20T00:00:00.000Z"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Timezone",
+            "example": "America/New_York"
+          },
+          "designMeta": {
+            "description": "Design metadata for timer appearance",
+            "example": {
+              "digitColor": "#a21043",
+              "labelColor": "#a21043",
+              "backgroundColor": "#ffffff",
+              "counterFontSize": 50
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DesignMetaApiDto"
+              }
+            ]
+          },
+          "timerDuration": {
+            "type": "object",
+            "description": "Timer duration",
+            "example": {
+              "days": 1,
+              "hours": 2,
+              "minutes": 0,
+              "seconds": 0
+            }
+          },
+          "links": {
+            "type": "object",
+            "description": "Timer links",
+            "example": {
+              "activeLink": "https://example.com",
+              "expiryLink": "https://example.com/expired"
+            }
+          },
+          "trackingLink": {
+            "type": "string",
+            "description": "Tracking link URL",
+            "example": "https://t.example.com/abc123"
+          },
+          "hasLink": {
+            "type": "boolean",
+            "description": "Whether timer has an active link",
+            "example": true
+          },
+          "previewUrl": {
+            "type": "string",
+            "description": "Preview image URL",
+            "example": "https://storage.googleapis.com/cdn/countdown-timer/preview/abc123.gif"
+          },
+          "thumbnailUrl": {
+            "type": "string",
+            "description": "Thumbnail image URL",
+            "example": "https://storage.googleapis.com/cdn/countdown-timer/thumbnail/abc123.png"
+          },
+          "expiryImageLink": {
+            "type": "string",
+            "description": "Expiry image link",
+            "example": "https://example.com/expiry.png"
+          },
+          "loopCount": {
+            "type": "number",
+            "description": "Number of recurring loops",
+            "example": 3
+          },
+          "waitTime": {
+            "type": "object",
+            "description": "Wait time between loops",
+            "example": {
+              "minutes": 30
+            }
+          },
+          "hideTimerForAppleMail": {
+            "type": "boolean",
+            "description": "Hide timer for Apple Mail clients",
+            "example": false
+          },
+          "hideRecurringTimerFunnels": {
+            "type": "boolean",
+            "description": "Hide recurring timer in funnels",
+            "example": false
+          },
+          "dynamicTimerParams": {
+            "type": "object",
+            "description": "Dynamic timer parameters",
+            "example": {
+              "endTime": "17:00",
+              "trigger": "sent"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Created timestamp",
+            "example": "2026-03-20T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Updated timestamp",
+            "example": "2026-03-20T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "locationId",
+          "status",
+          "timerType"
+        ]
+      },
+      "DeleteCountdownTimerPublicV1ResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Whether the deletion was successful",
+            "example": true
+          }
+        },
+        "required": [
+          "success"
+        ]
+      }
+    }
+  },
+  "x-tagGroups": {
+    "name": "Countdown Timer",
+    "tags": [
+      "Countdown Timer",
+      "Countdown Timers"
+    ]
+  }
+}

@@ -1,0 +1,1948 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/contact-tags": {
+      "get": {
+        "operationId": "list-contact-tags",
+        "x-version-added": "v4",
+        "summary": "List tags",
+        "description": "Returns the tags of the sub-account one page at a time, sorted by name. To get the next page, send the response's `nextPageToken` as `pageToken`. The last page has no `nextPageToken`.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of tags to return, from 1 to 100. Defaults to 100.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 100,
+              "example": 100
+            }
+          },
+          {
+            "name": "pageToken",
+            "required": false,
+            "in": "query",
+            "description": "The `nextPageToken` of the previous response, to get the page after it. Leave it out for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The tags were returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListContactTagsV4ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid: an unknown query parameter, a `limit` outside 1 to 100, or a `pageToken` that is not a `nextPageToken` from this API. The parameter is named in `details.field` and `details.violations`. An unsupported `Version`, or a body that is not valid JSON, returns its own body format (see the examples).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/AipErrorResponseDto"
+                        },
+                        {
+                          "$ref": "#/components/schemas/ContactTagsV4ValidationErrorDto"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "description": "Error for an unsupported Version",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "example": "Unsupported API version: v5. Supported versions: …"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "description": "Error for a body that is not valid JSON",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "error": {
+                          "type": "string",
+                          "example": "Bad Request"
+                        },
+                        "statusCode": {
+                          "type": "number",
+                          "example": 400
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "statusCode"
+                      ]
+                    }
+                  ]
+                },
+                "examples": {
+                  "unsupportedVersion": {
+                    "summary": "Unsupported Version",
+                    "value": {
+                      "error": "Unsupported API version: v5. Supported versions: 2021-04-15, 2021-07-28, 2023-02-21, v3, v4."
+                    }
+                  },
+                  "queryParameter": {
+                    "summary": "Unknown query parameter",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "property query should not exist",
+                        "details": {
+                          "field": "query",
+                          "violations": [
+                            {
+                              "field": "query",
+                              "message": "property query should not exist"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "invalidLimit": {
+                    "summary": "limit out of range",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "limit must not be greater than 100",
+                        "details": {
+                          "field": "limit",
+                          "violations": [
+                            {
+                              "field": "limit",
+                              "message": "limit must not be greater than 100"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "invalidPageToken": {
+                    "summary": "pageToken not valid",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "pageToken must be the nextPageToken of an earlier page",
+                        "details": {
+                          "field": "pageToken",
+                          "violations": [
+                            {
+                              "field": "pageToken",
+                              "message": "pageToken must be the nextPageToken of an earlier page"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token or the `Version` header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "noToken": {
+                    "summary": "Missing Authorization header",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "No Authorization header found for authentication!"
+                      }
+                    }
+                  },
+                  "invalidToken": {
+                    "summary": "Invalid or expired token",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Invalid JWT"
+                      }
+                    }
+                  },
+                  "noVersion": {
+                    "summary": "Missing Version header",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "version header was not found."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token is not a Sub-Account OAuth access token or Private Integration Token, or has no access to the sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notSubAccountToken": {
+                    "summary": "Agency-level token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "This operation needs a sub-account access token.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  },
+                  "notOAuth": {
+                    "summary": "Not an OAuth access token or Private Integration Token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "This API is available to OAuth access tokens only.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Version` is older than v4.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/AipErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ContactTagsV4ValidationErrorDto"
+                    }
+                  ]
+                },
+                "examples": {
+                  "versionBelowV4": {
+                    "summary": "Version older than v4",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "This endpoint is served on API version v4 or later.",
+                        "details": {
+                          "field": "version",
+                          "minimumVersion": "v4"
+                        },
+                        "resolution": "Send the header version: v4 or later."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error, for example 429 when the rate limit is exceeded, or 500 for an unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "internalError": {
+                    "summary": "Unexpected server error",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "The tag request could not be completed.",
+                        "resolution": "Try again later or contact support if the problem persists."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contact Tags"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "locations/tags.readonly"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "operationId": "create-contact-tag",
+        "x-version-added": "v4",
+        "summary": "Create a tag",
+        "description": "Creates a tag in the sub-account. Names are saved in lowercase (`Hot Lead` becomes `hot lead`) and must be unique in the sub-account; if the name is already used, the response is 409 with that tag's id in `details.existingId`. To add or remove tags on a contact, use `POST` or `DELETE /contacts/{contactId}/tags` in the Contacts API.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateContactTagV4Dto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The tag was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactTagV4Dto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid: an unsupported `Version`, or a body that is not valid JSON. These two errors have their own body format (see the examples).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/AipErrorResponseDto"
+                        },
+                        {
+                          "$ref": "#/components/schemas/ContactTagsV4ValidationErrorDto"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "description": "Error for an unsupported Version",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "example": "Unsupported API version: v5. Supported versions: …"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "description": "Error for a body that is not valid JSON",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "error": {
+                          "type": "string",
+                          "example": "Bad Request"
+                        },
+                        "statusCode": {
+                          "type": "number",
+                          "example": 400
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "statusCode"
+                      ]
+                    }
+                  ]
+                },
+                "examples": {
+                  "unsupportedVersion": {
+                    "summary": "Unsupported Version",
+                    "value": {
+                      "error": "Unsupported API version: v5. Supported versions: 2021-04-15, 2021-07-28, 2023-02-21, v3, v4."
+                    }
+                  },
+                  "malformedJson": {
+                    "summary": "Body is not valid JSON",
+                    "value": {
+                      "message": "Expected double-quoted property name in JSON at position 13 (line 1 column 14)",
+                      "error": "Bad Request",
+                      "statusCode": 400
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token or the `Version` header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "noToken": {
+                    "summary": "Missing Authorization header",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "No Authorization header found for authentication!"
+                      }
+                    }
+                  },
+                  "invalidToken": {
+                    "summary": "Invalid or expired token",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Invalid JWT"
+                      }
+                    }
+                  },
+                  "noVersion": {
+                    "summary": "Missing Version header",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "version header was not found."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token is not a Sub-Account OAuth access token or Private Integration Token, or has no access to the sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notSubAccountToken": {
+                    "summary": "Agency-level token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "This operation needs a sub-account access token.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  },
+                  "notOAuth": {
+                    "summary": "Not an OAuth access token or Private Integration Token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "This API is available to OAuth access tokens only.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The name is already used by another tag (`details.reason` is `TAG_NAME_TAKEN`, and `details.existingId` is that tag's id), or a recent rename of that name is still being applied to contacts (`details.reason` is `TAG_RENAME_IN_PROGRESS`; try again after `details.retryAfterSeconds` seconds).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "nameTaken": {
+                    "summary": "Name already used by another tag",
+                    "value": {
+                      "error": {
+                        "code": "RESOURCE_ALREADY_EXISTS",
+                        "message": "The tag name is already exist.",
+                        "details": {
+                          "reason": "TAG_NAME_TAKEN",
+                          "existingId": "flGwEuzsfJOia1i1ikRN"
+                        },
+                        "resolution": "Use the existing tag, or choose another name."
+                      }
+                    }
+                  },
+                  "renameInProgress": {
+                    "summary": "Rename still being applied to contacts",
+                    "value": {
+                      "error": {
+                        "code": "CONCURRENT_MODIFICATION",
+                        "message": "A rename to \"hot lead\" is still in progress. Wait for that update to finish.",
+                        "details": {
+                          "reason": "TAG_RENAME_IN_PROGRESS",
+                          "conflictingTag": "hot lead",
+                          "blockedBy": "RENAME_DESTINATION",
+                          "retryAfterSeconds": 1800
+                        },
+                        "resolution": "Retry after retryAfterSeconds."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A field is not valid, or `categoryId` is not a category of the sub-account. `details.field` names the first invalid field, and `details.violations` lists every problem with its field and message. Also returned when `Version` is older than v4.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/AipErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ContactTagsV4ValidationErrorDto"
+                    }
+                  ]
+                },
+                "examples": {
+                  "invalidField": {
+                    "summary": "Invalid field",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "description must be shorter than or equal to 200 characters",
+                        "details": {
+                          "field": "description",
+                          "violations": [
+                            {
+                              "field": "description",
+                              "message": "description must be shorter than or equal to 200 characters"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "invalidFields": {
+                    "summary": "Several invalid fields",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "description must be shorter than or equal to 200 characters, color must be a valid hex code, CSS color name, rgb/hsl function, or gradient",
+                        "details": {
+                          "field": "description",
+                          "violations": [
+                            {
+                              "field": "description",
+                              "message": "description must be shorter than or equal to 200 characters"
+                            },
+                            {
+                              "field": "color",
+                              "message": "color must be a valid hex code, CSS color name, rgb/hsl function, or gradient"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "unknownCategory": {
+                    "summary": "Unknown categoryId",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "Category aBcD1234categoryIdXyz not found for this location.",
+                        "details": {
+                          "field": "categoryId",
+                          "violations": [
+                            {
+                              "field": "categoryId",
+                              "message": "Category aBcD1234categoryIdXyz not found for this location."
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "versionBelowV4": {
+                    "summary": "Version older than v4",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "This endpoint is served on API version v4 or later.",
+                        "details": {
+                          "field": "version",
+                          "minimumVersion": "v4"
+                        },
+                        "resolution": "Send the header version: v4 or later."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error, for example 429 when the rate limit is exceeded, or 500 for an unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "internalError": {
+                    "summary": "Unexpected server error",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "The tag request could not be completed.",
+                        "resolution": "Try again later or contact support if the problem persists."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contact Tags"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "locations/tags.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/contact-tags/{tagId}": {
+      "get": {
+        "operationId": "get-contact-tag",
+        "x-version-added": "v4",
+        "summary": "Get a tag",
+        "description": "Returns a tag by its id.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "tagId",
+            "required": true,
+            "in": "path",
+            "description": "Tag id",
+            "schema": {
+              "example": "flGwEuzsfJOia1i1ikRN",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The tag was returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactTagV4Dto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid: an unsupported `Version`, or a body that is not valid JSON. These two errors have their own body format (see the examples).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/AipErrorResponseDto"
+                        },
+                        {
+                          "$ref": "#/components/schemas/ContactTagsV4ValidationErrorDto"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "description": "Error for an unsupported Version",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "example": "Unsupported API version: v5. Supported versions: …"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "description": "Error for a body that is not valid JSON",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "error": {
+                          "type": "string",
+                          "example": "Bad Request"
+                        },
+                        "statusCode": {
+                          "type": "number",
+                          "example": 400
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "statusCode"
+                      ]
+                    }
+                  ]
+                },
+                "examples": {
+                  "unsupportedVersion": {
+                    "summary": "Unsupported Version",
+                    "value": {
+                      "error": "Unsupported API version: v5. Supported versions: 2021-04-15, 2021-07-28, 2023-02-21, v3, v4."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token or the `Version` header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "noToken": {
+                    "summary": "Missing Authorization header",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "No Authorization header found for authentication!"
+                      }
+                    }
+                  },
+                  "invalidToken": {
+                    "summary": "Invalid or expired token",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Invalid JWT"
+                      }
+                    }
+                  },
+                  "noVersion": {
+                    "summary": "Missing Version header",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "version header was not found."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token is not a Sub-Account OAuth access token or Private Integration Token, or has no access to the sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notSubAccountToken": {
+                    "summary": "Agency-level token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "This operation needs a sub-account access token.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  },
+                  "notOAuth": {
+                    "summary": "Not an OAuth access token or Private Integration Token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "This API is available to OAuth access tokens only.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The tag does not exist in this sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "tagNotFound": {
+                    "summary": "Tag not found",
+                    "value": {
+                      "error": {
+                        "code": "RESOURCE_NOT_FOUND",
+                        "message": "The requested Tag 'flGwEuzsfJOia1i1ikRN' was not found.",
+                        "details": {
+                          "resource": "Tag",
+                          "identifier": "flGwEuzsfJOia1i1ikRN"
+                        },
+                        "resolution": "Verify the Tag exists and you have permission to access it."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Version` is older than v4.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/AipErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ContactTagsV4ValidationErrorDto"
+                    }
+                  ]
+                },
+                "examples": {
+                  "versionBelowV4": {
+                    "summary": "Version older than v4",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "This endpoint is served on API version v4 or later.",
+                        "details": {
+                          "field": "version",
+                          "minimumVersion": "v4"
+                        },
+                        "resolution": "Send the header version: v4 or later."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error, for example 429 when the rate limit is exceeded, or 500 for an unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "internalError": {
+                    "summary": "Unexpected server error",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "The tag request could not be completed.",
+                        "resolution": "Try again later or contact support if the problem persists."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contact Tags"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "locations/tags.readonly"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "update-contact-tag",
+        "x-version-added": "v4",
+        "summary": "Update a tag",
+        "description": "Updates a tag's name, category, description or color. Fields you leave out do not change; send `null` to clear `categoryId`, `description` or `color`. Renaming a tag also renames it on every contact that has it. Contacts are updated in the background. Until that finishes, another change to the same tag name returns 409 (`TAG_RENAME_IN_PROGRESS`); try again after `details.retryAfterSeconds` seconds.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "tagId",
+            "required": true,
+            "in": "path",
+            "description": "Tag id",
+            "schema": {
+              "example": "flGwEuzsfJOia1i1ikRN",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateContactTagV4Dto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The tag was updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactTagV4Dto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid: an unsupported `Version`, or a body that is not valid JSON. These two errors have their own body format (see the examples).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/AipErrorResponseDto"
+                        },
+                        {
+                          "$ref": "#/components/schemas/ContactTagsV4ValidationErrorDto"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "description": "Error for an unsupported Version",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "example": "Unsupported API version: v5. Supported versions: …"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "description": "Error for a body that is not valid JSON",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "error": {
+                          "type": "string",
+                          "example": "Bad Request"
+                        },
+                        "statusCode": {
+                          "type": "number",
+                          "example": 400
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "statusCode"
+                      ]
+                    }
+                  ]
+                },
+                "examples": {
+                  "unsupportedVersion": {
+                    "summary": "Unsupported Version",
+                    "value": {
+                      "error": "Unsupported API version: v5. Supported versions: 2021-04-15, 2021-07-28, 2023-02-21, v3, v4."
+                    }
+                  },
+                  "malformedJson": {
+                    "summary": "Body is not valid JSON",
+                    "value": {
+                      "message": "Expected double-quoted property name in JSON at position 13 (line 1 column 14)",
+                      "error": "Bad Request",
+                      "statusCode": 400
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token or the `Version` header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "noToken": {
+                    "summary": "Missing Authorization header",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "No Authorization header found for authentication!"
+                      }
+                    }
+                  },
+                  "invalidToken": {
+                    "summary": "Invalid or expired token",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Invalid JWT"
+                      }
+                    }
+                  },
+                  "noVersion": {
+                    "summary": "Missing Version header",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "version header was not found."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token is not a Sub-Account OAuth access token or Private Integration Token, or has no access to the sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notSubAccountToken": {
+                    "summary": "Agency-level token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "This operation needs a sub-account access token.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  },
+                  "notOAuth": {
+                    "summary": "Not an OAuth access token or Private Integration Token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "This API is available to OAuth access tokens only.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The tag does not exist in this sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "tagNotFound": {
+                    "summary": "Tag not found",
+                    "value": {
+                      "error": {
+                        "code": "RESOURCE_NOT_FOUND",
+                        "message": "The requested Tag 'flGwEuzsfJOia1i1ikRN' was not found.",
+                        "details": {
+                          "resource": "Tag",
+                          "identifier": "flGwEuzsfJOia1i1ikRN"
+                        },
+                        "resolution": "Verify the Tag exists and you have permission to access it."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The name is already used by another tag (`details.reason` is `TAG_NAME_TAKEN`, and `details.existingId` is that tag's id), or a recent rename of that name is still being applied to contacts (`details.reason` is `TAG_RENAME_IN_PROGRESS`; try again after `details.retryAfterSeconds` seconds).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "nameTaken": {
+                    "summary": "Name already used by another tag",
+                    "value": {
+                      "error": {
+                        "code": "RESOURCE_ALREADY_EXISTS",
+                        "message": "The tag name is already exist.",
+                        "details": {
+                          "reason": "TAG_NAME_TAKEN",
+                          "existingId": "flGwEuzsfJOia1i1ikRN"
+                        },
+                        "resolution": "Use the existing tag, or choose another name."
+                      }
+                    }
+                  },
+                  "renameInProgress": {
+                    "summary": "Rename still being applied to contacts",
+                    "value": {
+                      "error": {
+                        "code": "CONCURRENT_MODIFICATION",
+                        "message": "A rename to \"hot lead\" is still in progress. Wait for that update to finish.",
+                        "details": {
+                          "reason": "TAG_RENAME_IN_PROGRESS",
+                          "conflictingTag": "hot lead",
+                          "blockedBy": "RENAME_DESTINATION",
+                          "retryAfterSeconds": 1800
+                        },
+                        "resolution": "Retry after retryAfterSeconds."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A field is not valid, or `categoryId` is not a category of the sub-account. `details.field` names the first invalid field, and `details.violations` lists every problem with its field and message. Also returned when `Version` is older than v4.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/AipErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ContactTagsV4ValidationErrorDto"
+                    }
+                  ]
+                },
+                "examples": {
+                  "invalidField": {
+                    "summary": "Invalid field",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "description must be shorter than or equal to 200 characters",
+                        "details": {
+                          "field": "description",
+                          "violations": [
+                            {
+                              "field": "description",
+                              "message": "description must be shorter than or equal to 200 characters"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "invalidFields": {
+                    "summary": "Several invalid fields",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "description must be shorter than or equal to 200 characters, color must be a valid hex code, CSS color name, rgb/hsl function, or gradient",
+                        "details": {
+                          "field": "description",
+                          "violations": [
+                            {
+                              "field": "description",
+                              "message": "description must be shorter than or equal to 200 characters"
+                            },
+                            {
+                              "field": "color",
+                              "message": "color must be a valid hex code, CSS color name, rgb/hsl function, or gradient"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "unknownCategory": {
+                    "summary": "Unknown categoryId",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "Category aBcD1234categoryIdXyz not found for this location.",
+                        "details": {
+                          "field": "categoryId",
+                          "violations": [
+                            {
+                              "field": "categoryId",
+                              "message": "Category aBcD1234categoryIdXyz not found for this location."
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "versionBelowV4": {
+                    "summary": "Version older than v4",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "This endpoint is served on API version v4 or later.",
+                        "details": {
+                          "field": "version",
+                          "minimumVersion": "v4"
+                        },
+                        "resolution": "Send the header version: v4 or later."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error, for example 429 when the rate limit is exceeded, or 500 for an unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "internalError": {
+                    "summary": "Unexpected server error",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "The tag request could not be completed.",
+                        "resolution": "Try again later or contact support if the problem persists."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contact Tags"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "locations/tags.write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "delete-contact-tag",
+        "x-version-added": "v4",
+        "summary": "Delete a tag",
+        "description": "Deletes a tag and removes it from every contact that has it. A deleted tag is no longer returned and cannot be restored with this API; deleting it again returns 404. Contacts are updated in the background. Until that finishes, another change to the same tag name returns 409 (`TAG_RENAME_IN_PROGRESS`); try again after `details.retryAfterSeconds` seconds.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "tagId",
+            "required": true,
+            "in": "path",
+            "description": "Tag id",
+            "schema": {
+              "example": "flGwEuzsfJOia1i1ikRN",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The tag was deleted. No response body."
+          },
+          "400": {
+            "description": "The request is not valid: an unsupported `Version`, or a body that is not valid JSON. These two errors have their own body format (see the examples).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/AipErrorResponseDto"
+                        },
+                        {
+                          "$ref": "#/components/schemas/ContactTagsV4ValidationErrorDto"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "description": "Error for an unsupported Version",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "example": "Unsupported API version: v5. Supported versions: …"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "description": "Error for a body that is not valid JSON",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "error": {
+                          "type": "string",
+                          "example": "Bad Request"
+                        },
+                        "statusCode": {
+                          "type": "number",
+                          "example": 400
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "statusCode"
+                      ]
+                    }
+                  ]
+                },
+                "examples": {
+                  "unsupportedVersion": {
+                    "summary": "Unsupported Version",
+                    "value": {
+                      "error": "Unsupported API version: v5. Supported versions: 2021-04-15, 2021-07-28, 2023-02-21, v3, v4."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token or the `Version` header is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "noToken": {
+                    "summary": "Missing Authorization header",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "No Authorization header found for authentication!"
+                      }
+                    }
+                  },
+                  "invalidToken": {
+                    "summary": "Invalid or expired token",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Invalid JWT"
+                      }
+                    }
+                  },
+                  "noVersion": {
+                    "summary": "Missing Version header",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "version header was not found."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token is not a Sub-Account OAuth access token or Private Integration Token, or has no access to the sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notSubAccountToken": {
+                    "summary": "Agency-level token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "This operation needs a sub-account access token.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  },
+                  "notOAuth": {
+                    "summary": "Not an OAuth access token or Private Integration Token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "This API is available to OAuth access tokens only.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The tag does not exist in this sub-account, or was already deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "tagNotFound": {
+                    "summary": "Tag not found",
+                    "value": {
+                      "error": {
+                        "code": "RESOURCE_NOT_FOUND",
+                        "message": "The requested Tag 'flGwEuzsfJOia1i1ikRN' was not found.",
+                        "details": {
+                          "resource": "Tag",
+                          "identifier": "flGwEuzsfJOia1i1ikRN"
+                        },
+                        "resolution": "Verify the Tag exists and you have permission to access it."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A recent change to this tag name is still being applied to contacts (`details.reason` is `TAG_RENAME_IN_PROGRESS`); try again after `details.retryAfterSeconds` seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "renameInProgress": {
+                    "summary": "Rename still being applied to contacts",
+                    "value": {
+                      "error": {
+                        "code": "CONCURRENT_MODIFICATION",
+                        "message": "A rename to \"hot lead\" is still in progress. Wait for that update to finish.",
+                        "details": {
+                          "reason": "TAG_RENAME_IN_PROGRESS",
+                          "conflictingTag": "hot lead",
+                          "blockedBy": "RENAME_DESTINATION",
+                          "retryAfterSeconds": 1800
+                        },
+                        "resolution": "Retry after retryAfterSeconds."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`Version` is older than v4.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/AipErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ContactTagsV4ValidationErrorDto"
+                    }
+                  ]
+                },
+                "examples": {
+                  "versionBelowV4": {
+                    "summary": "Version older than v4",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "This endpoint is served on API version v4 or later.",
+                        "details": {
+                          "field": "version",
+                          "minimumVersion": "v4"
+                        },
+                        "resolution": "Send the header version: v4 or later."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error, for example 429 when the rate limit is exceeded, or 500 for an unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "internalError": {
+                    "summary": "Unexpected server error",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "The tag request could not be completed.",
+                        "resolution": "Try again later or contact support if the problem persists."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contact Tags"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "locations/tags.write"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Tags API v4",
+    "description": "Tags label the contacts of a sub-account, for example `hot lead` or `vip`. Tag names are saved in lowercase and\nare unique within a sub-account. These endpoints create, read, update and delete tags. To add or remove tags on a\ncontact, use the Contacts API (`POST` and `DELETE /contacts/{contactId}/tags`).\n\n**Authentication:** a Sub-Account OAuth access token or a Sub-Account Private Integration Token, sent as\n`Authorization: Bearer <token>`. The sub-account comes from the token, so no location id is sent.\n\n**Scopes:** `locations/tags.readonly` to list and read tags; `locations/tags.write` to create, update and delete\nthem.\n\n## API Version v4\n\nSend the header `Version: v4` with every request.",
+    "version": "v4",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Contact Tags",
+      "description": "Documentation for Tags API"
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://services.leadconnectorhq.com",
+      "description": "Tags API v4"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "Location-Access": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "AipErrorBodyDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "INVALID_FIELD_VALUE",
+              "MISSING_REQUIRED_FIELD",
+              "FIELD_FORMAT_ERROR",
+              "PAYMENT_REQUIRED",
+              "UNAUTHORIZED",
+              "FORBIDDEN",
+              "INVALID_CREDENTIALS",
+              "INSUFFICIENT_PERMISSIONS",
+              "PROXY_AUTH_REQUIRED",
+              "RESOURCE_NOT_FOUND",
+              "ENDPOINT_NOT_FOUND",
+              "RESOURCE_GONE",
+              "METHOD_NOT_ALLOWED",
+              "NOT_ACCEPTABLE",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "REQUEST_TIMEOUT",
+              "PAYLOAD_TOO_LARGE",
+              "URI_TOO_LONG",
+              "REQUEST_HEADER_TOO_LARGE",
+              "RESOURCE_ALREADY_EXISTS",
+              "CONCURRENT_MODIFICATION",
+              "PRECONDITION_FAILED",
+              "RESOURCE_LOCKED",
+              "PRECONDITION_REQUIRED",
+              "FAILED_DEPENDENCY",
+              "UPGRADE_REQUIRED",
+              "RATE_LIMIT_EXCEEDED",
+              "QUOTA_EXCEEDED",
+              "UNAVAILABLE_FOR_LEGAL_REASONS",
+              "INTERNAL_ERROR",
+              "NOT_IMPLEMENTED",
+              "BAD_GATEWAY",
+              "SERVICE_UNAVAILABLE",
+              "GATEWAY_TIMEOUT",
+              "HTTP_VERSION_NOT_SUPPORTED",
+              "INSUFFICIENT_STORAGE",
+              "NETWORK_AUTH_REQUIRED",
+              "TIMEOUT"
+            ],
+            "example": "RESOURCE_NOT_FOUND",
+            "description": "A machine-readable code identifying the error category."
+          },
+          "message": {
+            "type": "string",
+            "example": "The requested App 'abc' was not found.",
+            "description": "A human-readable message providing more details about the error."
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+              "resource": "App",
+              "identifier": "abc"
+            },
+            "description": "Additional structured context about the error."
+          },
+          "resolution": {
+            "type": "string",
+            "example": "Verify the App exists and you have permission to access it.",
+            "description": "Actionable guidance to help resolve the error."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "AipErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "description": "Error response envelope.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AipErrorBodyDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "ContactTagsV4ViolationDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "The invalid field.",
+            "example": "description"
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong with it.",
+            "example": "description must be shorter than or equal to 200 characters"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ]
+      },
+      "ContactTagsV4ValidationDetailsDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "The first invalid field.",
+            "example": "description"
+          },
+          "violations": {
+            "description": "Every problem found, each with its field and message.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactTagsV4ViolationDto"
+            }
+          },
+          "minimumVersion": {
+            "type": "string",
+            "description": "The oldest supported version, when `Version` is too old.",
+            "example": "v4"
+          }
+        }
+      },
+      "ContactTagsV4ValidationErrorBodyDto": {
+        "type": "object",
+        "properties": {
+          "details": {
+            "$ref": "#/components/schemas/ContactTagsV4ValidationDetailsDto"
+          }
+        }
+      },
+      "ContactTagsV4ValidationErrorDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ContactTagsV4ValidationErrorBodyDto"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "ContactTagV4Dto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Tag id",
+            "example": "flGwEuzsfJOia1i1ikRN"
+          },
+          "name": {
+            "type": "string",
+            "description": "Tag name, in lowercase",
+            "example": "hot lead"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Id of the sub-account the tag belongs to",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Id of the tag's category, or `null` if it has none",
+            "nullable": true,
+            "example": "aBcD1234categoryIdXyz"
+          },
+          "description": {
+            "type": "string",
+            "description": "Tag description, or `null`",
+            "nullable": true,
+            "example": "High-intent prospect ready to convert"
+          },
+          "color": {
+            "type": "string",
+            "description": "Tag color, or `null`",
+            "nullable": true,
+            "example": "#6B7280"
+          },
+          "dateAdded": {
+            "type": "string",
+            "description": "When the tag was created, in ISO 8601 format. `null` if not known.",
+            "nullable": true,
+            "format": "date-time",
+            "example": "2026-11-25T10:20:31.512Z"
+          },
+          "dateUpdated": {
+            "type": "string",
+            "description": "When the tag was last changed, in ISO 8601 format. `null` if not known.",
+            "nullable": true,
+            "format": "date-time",
+            "example": "2026-11-25T10:22:05.004Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "locationId"
+        ]
+      },
+      "ListContactTagsV4ResponseDto": {
+        "type": "object",
+        "properties": {
+          "tags": {
+            "description": "The tags on this page, sorted by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactTagV4Dto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Number of tags in the sub-account, across all pages",
+            "example": 1
+          },
+          "nextPageToken": {
+            "type": "string",
+            "description": "Send it as `pageToken` to get the next page. Not present on the last page.",
+            "example": "MWhvdCBsZWFk"
+          }
+        },
+        "required": [
+          "tags",
+          "total"
+        ]
+      },
+      "CreateContactTagV4Dto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Tag name, 1 to 1000 characters. Saved in lowercase (`Hot Lead` becomes `hot lead`). Must be unique in the sub-account.",
+            "example": "Hot Lead"
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Id of one of the sub-account's tag categories. Leave it out, or send `null`, for no category.",
+            "example": "aBcD1234categoryIdXyz",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "description": "Tag description, up to 200 characters.",
+            "example": "High-intent prospect ready to convert"
+          },
+          "color": {
+            "type": "string",
+            "description": "Tag color, up to 600 characters: a hex code (`#6B7280`), a color name (`blue`), `rgb()`, `rgba()`, `hsl()`, `hsla()`, or a CSS gradient such as `linear-gradient(90deg, #ff0000, #0000ff)`. Other values return 422.",
+            "example": "#6B7280"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateContactTagV4Dto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Tag name, 1 to 1000 characters. Saved in lowercase (`Hot Lead` becomes `hot lead`). Must be unique in the sub-account. Renaming also updates the tag on the contacts that have it.",
+            "example": "Hot Lead"
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Id of one of the sub-account's tag categories. Leave it out to keep the current one; send `null` to remove it.",
+            "example": "aBcD1234categoryIdXyz",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "description": "Tag description, up to 200 characters. Leave it out to keep it; send `null` or an empty string to clear it.",
+            "example": "High-intent prospect ready to convert",
+            "nullable": true
+          },
+          "color": {
+            "type": "string",
+            "description": "Tag color, up to 600 characters: a hex code (`#6B7280`), a color name (`blue`), `rgb()`, `rgba()`, `hsl()`, `hsla()`, or a CSS gradient such as `linear-gradient(90deg, #ff0000, #0000ff)`. Other values return 422. Leave it out to keep it; send `null` to clear it.",
+            "example": "#6B7280",
+            "nullable": true
+          }
+        }
+      }
+    }
+  },
+  "x-tagGroups": {
+    "name": "Tags",
+    "tags": [
+      "Contact Tags"
+    ]
+  },
+  "security": [
+    {
+      "Location-Access": []
+    }
+  ]
+}

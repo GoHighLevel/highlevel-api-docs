@@ -1,0 +1,3323 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/notes/search": {
+      "post": {
+        "operationId": "search-notes",
+        "x-version-added": "v4",
+        "summary": "Search Notes",
+        "description": "Searches the notes linked to the records sent in relations, such as a contact or an opportunity. A note is returned when it is linked to any of them and matches every other filter sent (query, sources, createdByUserId). Pinned notes come first, then the rest sorted by sortBy. Page with skip and limit; send count: true to get total",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchNotesBodyV4DTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "example": {
+              "notes": [
+                {
+                  "id": "HGPcayliwcdoUFzvbTok",
+                  "body": "lorem ipsum",
+                  "bodyText": "lorem ipsum",
+                  "locationId": "ve9EPM428h8vShlRW1KT",
+                  "userId": "VWTbKSJtS4ueEPV3inr1",
+                  "title": "Follow-up summary",
+                  "color": "#FFAA00",
+                  "pinned": false,
+                  "relations": [
+                    {
+                      "objectKey": "contact",
+                      "recordId": "sx6wyHhbFdRXh302LLNR",
+                      "record": {
+                        "id": "sx6wyHhbFdRXh302LLNR",
+                        "locationId": "ve9EPM428h8vShlRW1KT"
+                      }
+                    },
+                    {
+                      "objectKey": "opportunity",
+                      "recordId": "yWQobCRIhRguQtD2llvk",
+                      "record": {
+                        "id": "yWQobCRIhRguQtD2llvk",
+                        "locationId": "ve9EPM428h8vShlRW1KT"
+                      }
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "id": "att_1",
+                      "objectKey": "contact",
+                      "recordId": "sx6wyHhbFdRXh302LLNR",
+                      "name": "Proposal.pdf",
+                      "mimeType": "application/pdf",
+                      "size": 17659,
+                      "assetId": "01a1a125-c17d-7119-b751-901b20e3ce67",
+                      "slug": "oQQiwLDMXVIfgRoi"
+                    }
+                  ],
+                  "createdBy": {
+                    "userId": "VWTbKSJtS4ueEPV3inr1",
+                    "source": "WEB_USER",
+                    "channel": "APP",
+                    "timestamp": "2026-11-03T11:22:55.278Z"
+                  },
+                  "lastUpdatedBy": {
+                    "userId": "VWTbKSJtS4ueEPV3inr1",
+                    "source": "WEB_USER",
+                    "channel": "APP",
+                    "timestamp": "2026-11-03T11:22:55.278Z"
+                  },
+                  "dateAdded": "2026-11-03T11:22:55.278Z",
+                  "dateUpdated": "2026-11-03T11:22:55.278Z"
+                }
+              ],
+              "total": 42
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchNotesV4ResponseDto"
+                },
+                "example": {
+                  "notes": [
+                    {
+                      "id": "HGPcayliwcdoUFzvbTok",
+                      "body": "lorem ipsum",
+                      "bodyText": "lorem ipsum",
+                      "locationId": "ve9EPM428h8vShlRW1KT",
+                      "userId": "VWTbKSJtS4ueEPV3inr1",
+                      "title": "Follow-up summary",
+                      "color": "#FFAA00",
+                      "pinned": false,
+                      "relations": [
+                        {
+                          "objectKey": "contact",
+                          "recordId": "sx6wyHhbFdRXh302LLNR",
+                          "record": {
+                            "id": "sx6wyHhbFdRXh302LLNR",
+                            "locationId": "ve9EPM428h8vShlRW1KT"
+                          }
+                        },
+                        {
+                          "objectKey": "opportunity",
+                          "recordId": "yWQobCRIhRguQtD2llvk",
+                          "record": {
+                            "id": "yWQobCRIhRguQtD2llvk",
+                            "locationId": "ve9EPM428h8vShlRW1KT"
+                          }
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "id": "att_1",
+                          "objectKey": "contact",
+                          "recordId": "sx6wyHhbFdRXh302LLNR",
+                          "name": "Proposal.pdf",
+                          "mimeType": "application/pdf",
+                          "size": 17659,
+                          "assetId": "01a1a125-c17d-7119-b751-901b20e3ce67",
+                          "slug": "oQQiwLDMXVIfgRoi"
+                        }
+                      ],
+                      "createdBy": {
+                        "userId": "VWTbKSJtS4ueEPV3inr1",
+                        "source": "WEB_USER",
+                        "channel": "APP",
+                        "timestamp": "2026-11-03T11:22:55.278Z"
+                      },
+                      "lastUpdatedBy": {
+                        "userId": "VWTbKSJtS4ueEPV3inr1",
+                        "source": "WEB_USER",
+                        "channel": "APP",
+                        "timestamp": "2026-11-03T11:22:55.278Z"
+                      },
+                      "dateAdded": "2026-11-03T11:22:55.278Z",
+                      "dateUpdated": "2026-11-03T11:22:55.278Z"
+                    }
+                  ],
+                  "total": 42
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "With includeRelationRecords, a related record could not be read.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "relatedRecordsUnread": {
+                    "summary": "includeRelationRecords: a related record could not be read",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "One or more records do not exist",
+                        "details": {
+                          "message": "One or more records do not exist",
+                          "error": "Bad Request",
+                          "statusCode": 400
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or lacks the scope. A request with no `Version` header is not a v4 request: the dated API answers it, in its own shape.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AipErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "description": "A request with no Version header is not a v4 request: the dated API answers it",
+                      "properties": {
+                        "statusCode": {
+                          "type": "number",
+                          "example": 401
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "error": {
+                          "type": "string",
+                          "example": "Not Found"
+                        }
+                      },
+                      "required": [
+                        "statusCode",
+                        "message"
+                      ]
+                    }
+                  ]
+                },
+                "examples": {
+                  "noToken": {
+                    "summary": "No Authorization header",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "No Authorization header found for authentication!",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "invalidToken": {
+                    "summary": "An invalid or expired token",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Invalid JWT",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "missingScope": {
+                    "summary": "A token without the operation's scope",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "The token is not authorized for this scope.",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "noVersion": {
+                    "summary": "No Version header (not a v4 request: the dated API answers it)",
+                    "value": {
+                      "statusCode": 401,
+                      "message": "version header was not found."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request was not made with an OAuth access token, or the token is not a sub-account access token or Private Integration Token.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notOAuth": {
+                    "summary": "A credential that is not an OAuth access token or Private Integration Token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Notes v4 is available to OAuth access tokens only.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  },
+                  "notSubAccountToken": {
+                    "summary": "An agency (Company) token, or a user token with no sub-account",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Notes v4 needs a sub-account access token or a Private Integration token.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A field fails validation, or the request sends `locationId`: the access token names the location.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "invalidSortBy": {
+                    "summary": "A field fails validation",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "sortBy must be a valid enum value",
+                        "details": {
+                          "message": [
+                            "sortBy must be a valid enum value"
+                          ],
+                          "error": "Unprocessable Entity",
+                          "statusCode": 422
+                        }
+                      }
+                    }
+                  },
+                  "locationIdSent": {
+                    "summary": "locationId sent in the query, the body or the path",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "locationId is not accepted in v4: the access token names the location.",
+                        "details": {
+                          "field": "locationId"
+                        },
+                        "resolution": "Remove locationId from the request: the access token names the location."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The OAuth rate limit was reached; retry after a pause.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "The OAuth rate limit was reached",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded.",
+                        "resolution": "Wait before making additional requests or contact support to increase limits."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error, for example 500 when the API fails unexpectedly.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "internalError": {
+                    "summary": "The API failed unexpectedly",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "The note request could not be completed.",
+                        "resolution": "Try again later or contact support if the problem persists."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Notes"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "notes.readonly"
+            ]
+          }
+        ]
+      }
+    },
+    "/notes/{id}": {
+      "get": {
+        "operationId": "get-note",
+        "x-version-added": "v4",
+        "summary": "Get Note",
+        "description": "Returns one note: its body, title, color and pinned state, the records it is linked to (such as a contact or an opportunity), its attachments, and who created and last updated it",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Note Id",
+            "schema": {
+              "example": "HGPcayliwcdoUFzvbTok",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "example": {
+              "id": "HGPcayliwcdoUFzvbTok",
+              "body": "lorem ipsum",
+              "bodyText": "lorem ipsum",
+              "locationId": "ve9EPM428h8vShlRW1KT",
+              "userId": "VWTbKSJtS4ueEPV3inr1",
+              "title": "Follow-up summary",
+              "color": "#FFAA00",
+              "pinned": false,
+              "relations": [
+                {
+                  "objectKey": "contact",
+                  "recordId": "sx6wyHhbFdRXh302LLNR"
+                },
+                {
+                  "objectKey": "opportunity",
+                  "recordId": "yWQobCRIhRguQtD2llvk"
+                }
+              ],
+              "attachments": [
+                {
+                  "id": "att_1",
+                  "objectKey": "contact",
+                  "recordId": "sx6wyHhbFdRXh302LLNR",
+                  "name": "Proposal.pdf",
+                  "mimeType": "application/pdf",
+                  "size": 17659,
+                  "assetId": "01a1a125-c17d-7119-b751-901b20e3ce67",
+                  "slug": "oQQiwLDMXVIfgRoi"
+                }
+              ],
+              "createdBy": {
+                "userId": "VWTbKSJtS4ueEPV3inr1",
+                "source": "WEB_USER",
+                "channel": "APP",
+                "timestamp": "2026-11-03T11:22:55.278Z"
+              },
+              "lastUpdatedBy": {
+                "userId": "VWTbKSJtS4ueEPV3inr1",
+                "source": "WEB_USER",
+                "channel": "APP",
+                "timestamp": "2026-11-03T11:22:55.278Z"
+              },
+              "dateAdded": "2026-11-03T11:22:55.278Z",
+              "dateUpdated": "2026-11-03T11:22:55.278Z"
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteV4Schema"
+                },
+                "example": {
+                  "id": "HGPcayliwcdoUFzvbTok",
+                  "body": "lorem ipsum",
+                  "bodyText": "lorem ipsum",
+                  "locationId": "ve9EPM428h8vShlRW1KT",
+                  "userId": "VWTbKSJtS4ueEPV3inr1",
+                  "title": "Follow-up summary",
+                  "color": "#FFAA00",
+                  "pinned": false,
+                  "relations": [
+                    {
+                      "objectKey": "contact",
+                      "recordId": "sx6wyHhbFdRXh302LLNR"
+                    },
+                    {
+                      "objectKey": "opportunity",
+                      "recordId": "yWQobCRIhRguQtD2llvk"
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "id": "att_1",
+                      "objectKey": "contact",
+                      "recordId": "sx6wyHhbFdRXh302LLNR",
+                      "name": "Proposal.pdf",
+                      "mimeType": "application/pdf",
+                      "size": 17659,
+                      "assetId": "01a1a125-c17d-7119-b751-901b20e3ce67",
+                      "slug": "oQQiwLDMXVIfgRoi"
+                    }
+                  ],
+                  "createdBy": {
+                    "userId": "VWTbKSJtS4ueEPV3inr1",
+                    "source": "WEB_USER",
+                    "channel": "APP",
+                    "timestamp": "2026-11-03T11:22:55.278Z"
+                  },
+                  "lastUpdatedBy": {
+                    "userId": "VWTbKSJtS4ueEPV3inr1",
+                    "source": "WEB_USER",
+                    "channel": "APP",
+                    "timestamp": "2026-11-03T11:22:55.278Z"
+                  },
+                  "dateAdded": "2026-11-03T11:22:55.278Z",
+                  "dateUpdated": "2026-11-03T11:22:55.278Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or lacks the scope. A request with no `Version` header is not a v4 request: the dated API answers it, in its own shape.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AipErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "description": "A request with no Version header is not a v4 request: the dated API answers it",
+                      "properties": {
+                        "statusCode": {
+                          "type": "number",
+                          "example": 401
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "error": {
+                          "type": "string",
+                          "example": "Not Found"
+                        }
+                      },
+                      "required": [
+                        "statusCode",
+                        "message"
+                      ]
+                    }
+                  ]
+                },
+                "examples": {
+                  "noToken": {
+                    "summary": "No Authorization header",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "No Authorization header found for authentication!",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "invalidToken": {
+                    "summary": "An invalid or expired token",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Invalid JWT",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "missingScope": {
+                    "summary": "A token without the operation's scope",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "The token is not authorized for this scope.",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "noVersion": {
+                    "summary": "No Version header (not a v4 request: the dated API answers it)",
+                    "value": {
+                      "statusCode": 401,
+                      "message": "version header was not found."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request was not made with an OAuth access token, or the token is not a sub-account access token or Private Integration Token.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notOAuth": {
+                    "summary": "A credential that is not an OAuth access token or Private Integration Token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Notes v4 is available to OAuth access tokens only.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  },
+                  "notSubAccountToken": {
+                    "summary": "An agency (Company) token, or a user token with no sub-account",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Notes v4 needs a sub-account access token or a Private Integration token.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No note with this id.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "noteNotFound": {
+                    "summary": "No note with this id (missing, deleted, or not reachable with this access token)",
+                    "value": {
+                      "error": {
+                        "code": "RESOURCE_NOT_FOUND",
+                        "message": "The requested Note 'HGPcayliwcdoUFzvbTok' was not found.",
+                        "details": {
+                          "resource": "Note",
+                          "identifier": "HGPcayliwcdoUFzvbTok"
+                        },
+                        "resolution": "Verify the Note exists and you have permission to access it."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A field fails validation, or the request sends `locationId`: the access token names the location.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "locationIdSent": {
+                    "summary": "locationId sent in the query, the body or the path",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "locationId is not accepted in v4: the access token names the location.",
+                        "details": {
+                          "field": "locationId"
+                        },
+                        "resolution": "Remove locationId from the request: the access token names the location."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The OAuth rate limit was reached; retry after a pause.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "The OAuth rate limit was reached",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded.",
+                        "resolution": "Wait before making additional requests or contact support to increase limits."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error, for example 500 when the API fails unexpectedly.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "internalError": {
+                    "summary": "The API failed unexpectedly",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "The note request could not be completed.",
+                        "resolution": "Try again later or contact support if the problem persists."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Notes"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "notes.readonly"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "update-note",
+        "x-version-added": "v4",
+        "summary": "Update Note",
+        "description": "Updates only the fields sent: an omitted field keeps its value, and null clears title or color (body cannot be cleared: null, an empty string or only whitespace is rejected with 422). A request with no field to update is rejected with 400",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Note Id",
+            "schema": {
+              "example": "HGPcayliwcdoUFzvbTok",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNoteV4DTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "example": {
+              "id": "HGPcayliwcdoUFzvbTok",
+              "body": "lorem ipsum",
+              "bodyText": "lorem ipsum",
+              "locationId": "ve9EPM428h8vShlRW1KT",
+              "userId": "TUcmRxWrjqzJS8EjkxNK",
+              "title": "Follow-up summary",
+              "color": "#FFAA00",
+              "pinned": false,
+              "relations": [
+                {
+                  "objectKey": "contact",
+                  "recordId": "sx6wyHhbFdRXh302LLNR"
+                },
+                {
+                  "objectKey": "opportunity",
+                  "recordId": "yWQobCRIhRguQtD2llvk"
+                }
+              ],
+              "attachments": [],
+              "createdBy": {
+                "userId": "TUcmRxWrjqzJS8EjkxNK",
+                "source": "INTEGRATION",
+                "channel": "OAUTH",
+                "timestamp": "2026-11-03T11:22:55.278Z"
+              },
+              "lastUpdatedBy": {
+                "userId": "TUcmRxWrjqzJS8EjkxNK",
+                "source": "INTEGRATION",
+                "channel": "OAUTH",
+                "timestamp": "2026-11-03T11:24:22.372Z"
+              },
+              "dateAdded": "2026-11-03T11:22:55.278Z",
+              "dateUpdated": "2026-11-03T11:24:22.372Z"
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteV4Schema"
+                },
+                "example": {
+                  "id": "HGPcayliwcdoUFzvbTok",
+                  "body": "lorem ipsum",
+                  "bodyText": "lorem ipsum",
+                  "locationId": "ve9EPM428h8vShlRW1KT",
+                  "userId": "TUcmRxWrjqzJS8EjkxNK",
+                  "title": "Follow-up summary",
+                  "color": "#FFAA00",
+                  "pinned": false,
+                  "relations": [
+                    {
+                      "objectKey": "contact",
+                      "recordId": "sx6wyHhbFdRXh302LLNR"
+                    },
+                    {
+                      "objectKey": "opportunity",
+                      "recordId": "yWQobCRIhRguQtD2llvk"
+                    }
+                  ],
+                  "attachments": [],
+                  "createdBy": {
+                    "userId": "TUcmRxWrjqzJS8EjkxNK",
+                    "source": "INTEGRATION",
+                    "channel": "OAUTH",
+                    "timestamp": "2026-11-03T11:22:55.278Z"
+                  },
+                  "lastUpdatedBy": {
+                    "userId": "TUcmRxWrjqzJS8EjkxNK",
+                    "source": "INTEGRATION",
+                    "channel": "OAUTH",
+                    "timestamp": "2026-11-03T11:24:22.372Z"
+                  },
+                  "dateAdded": "2026-11-03T11:22:55.278Z",
+                  "dateUpdated": "2026-11-03T11:24:22.372Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request has no field to update.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "noUpdates": {
+                    "summary": "A PATCH with no field to update",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "No updates provided",
+                        "details": {
+                          "message": "No updates provided",
+                          "error": "Bad Request",
+                          "statusCode": 400
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or lacks the scope.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "noToken": {
+                    "summary": "No Authorization header",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "No Authorization header found for authentication!",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "invalidToken": {
+                    "summary": "An invalid or expired token",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Invalid JWT",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "missingScope": {
+                    "summary": "A token without the operation's scope",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "The token is not authorized for this scope.",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request was not made with an OAuth access token, or the token is not a sub-account access token or Private Integration Token.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notOAuth": {
+                    "summary": "A credential that is not an OAuth access token or Private Integration Token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Notes v4 is available to OAuth access tokens only.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  },
+                  "notSubAccountToken": {
+                    "summary": "An agency (Company) token, or a user token with no sub-account",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Notes v4 needs a sub-account access token or a Private Integration token.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No note with this id. Without a Version header PATCH answers 404 too, in its own shape: only v4 serves it.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AipErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "description": "A request with no Version header is not a v4 request: the dated API answers it",
+                      "properties": {
+                        "statusCode": {
+                          "type": "number",
+                          "example": 401
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "error": {
+                          "type": "string",
+                          "example": "Not Found"
+                        }
+                      },
+                      "required": [
+                        "statusCode",
+                        "message"
+                      ]
+                    }
+                  ]
+                },
+                "examples": {
+                  "noteNotFound": {
+                    "summary": "No note with this id (missing, deleted, or not reachable with this access token)",
+                    "value": {
+                      "error": {
+                        "code": "RESOURCE_NOT_FOUND",
+                        "message": "The requested Note 'HGPcayliwcdoUFzvbTok' was not found.",
+                        "details": {
+                          "resource": "Note",
+                          "identifier": "HGPcayliwcdoUFzvbTok"
+                        },
+                        "resolution": "Verify the Note exists and you have permission to access it."
+                      }
+                    }
+                  },
+                  "noVersionPatch": {
+                    "summary": "PATCH with no Version header (only v4 serves PATCH)",
+                    "value": {
+                      "message": "Cannot PATCH /notes/HGPcayliwcdoUFzvbTok",
+                      "error": "Not Found",
+                      "statusCode": 404
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A field fails validation, or the request sends `locationId`: the access token names the location.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "invalidColor": {
+                    "summary": "A field fails validation",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "color must be a hexadecimal color",
+                        "details": {
+                          "message": [
+                            "color must be a hexadecimal color"
+                          ],
+                          "error": "Unprocessable Entity",
+                          "statusCode": 422
+                        }
+                      }
+                    }
+                  },
+                  "locationIdSent": {
+                    "summary": "locationId sent in the query, the body or the path",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "locationId is not accepted in v4: the access token names the location.",
+                        "details": {
+                          "field": "locationId"
+                        },
+                        "resolution": "Remove locationId from the request: the access token names the location."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The OAuth rate limit was reached; retry after a pause.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "The OAuth rate limit was reached",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded.",
+                        "resolution": "Wait before making additional requests or contact support to increase limits."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error, for example 500 when the API fails unexpectedly.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "internalError": {
+                    "summary": "The API failed unexpectedly",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "The note request could not be completed.",
+                        "resolution": "Try again later or contact support if the problem persists."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Notes"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "notes.write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "delete-note",
+        "x-version-added": "v4",
+        "summary": "Delete Note",
+        "description": "Deletes the note by id",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Note Id",
+            "schema": {
+              "example": "HGPcayliwcdoUFzvbTok",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The note was deleted; the response body is empty."
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or lacks the scope. A request with no `Version` header is not a v4 request: the dated API answers it, in its own shape.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AipErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "description": "A request with no Version header is not a v4 request: the dated API answers it",
+                      "properties": {
+                        "statusCode": {
+                          "type": "number",
+                          "example": 401
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "error": {
+                          "type": "string",
+                          "example": "Not Found"
+                        }
+                      },
+                      "required": [
+                        "statusCode",
+                        "message"
+                      ]
+                    }
+                  ]
+                },
+                "examples": {
+                  "noToken": {
+                    "summary": "No Authorization header",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "No Authorization header found for authentication!",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "invalidToken": {
+                    "summary": "An invalid or expired token",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Invalid JWT",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "missingScope": {
+                    "summary": "A token without the operation's scope",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "The token is not authorized for this scope.",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "noVersion": {
+                    "summary": "No Version header (not a v4 request: the dated API answers it)",
+                    "value": {
+                      "statusCode": 401,
+                      "message": "version header was not found."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request was not made with an OAuth access token, or the token is not a sub-account access token or Private Integration Token.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notOAuth": {
+                    "summary": "A credential that is not an OAuth access token or Private Integration Token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Notes v4 is available to OAuth access tokens only.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  },
+                  "notSubAccountToken": {
+                    "summary": "An agency (Company) token, or a user token with no sub-account",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Notes v4 needs a sub-account access token or a Private Integration token.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No note with this id, or it was already deleted.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "noteNotFound": {
+                    "summary": "No note with this id (missing, deleted, or not reachable with this access token)",
+                    "value": {
+                      "error": {
+                        "code": "RESOURCE_NOT_FOUND",
+                        "message": "The requested Note 'HGPcayliwcdoUFzvbTok' was not found.",
+                        "details": {
+                          "resource": "Note",
+                          "identifier": "HGPcayliwcdoUFzvbTok"
+                        },
+                        "resolution": "Verify the Note exists and you have permission to access it."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A field fails validation, or the request sends `locationId`: the access token names the location.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "locationIdSent": {
+                    "summary": "locationId sent in the query, the body or the path",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "locationId is not accepted in v4: the access token names the location.",
+                        "details": {
+                          "field": "locationId"
+                        },
+                        "resolution": "Remove locationId from the request: the access token names the location."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The OAuth rate limit was reached; retry after a pause.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "The OAuth rate limit was reached",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded.",
+                        "resolution": "Wait before making additional requests or contact support to increase limits."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error, for example 500 when the API fails unexpectedly.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "internalError": {
+                    "summary": "The API failed unexpectedly",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "The note request could not be completed.",
+                        "resolution": "Try again later or contact support if the problem persists."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Notes"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "notes.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/notes/{id}/relations": {
+      "put": {
+        "operationId": "update-note-relations",
+        "x-version-added": "v4",
+        "summary": "Update Note Relations",
+        "description": "Links records to the note (type add) or unlinks them (type remove). A note is linked to at most one record per object type and keeps at least one: adding a record of an object type the note already has, removing a record it is not linked to, or removing its last relation is rejected with 400, as is a record that is not in the sub-account. Answers the note with its relations after the change",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Note Id",
+            "schema": {
+              "example": "HGPcayliwcdoUFzvbTok",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNoteRelationsV4DTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "example": {
+              "id": "HGPcayliwcdoUFzvbTok",
+              "body": "lorem ipsum",
+              "bodyText": "lorem ipsum",
+              "locationId": "ve9EPM428h8vShlRW1KT",
+              "userId": "TUcmRxWrjqzJS8EjkxNK",
+              "title": "Follow-up summary",
+              "color": "#FFAA00",
+              "pinned": false,
+              "relations": [
+                {
+                  "objectKey": "contact",
+                  "recordId": "sx6wyHhbFdRXh302LLNR"
+                },
+                {
+                  "objectKey": "opportunity",
+                  "recordId": "yWQobCRIhRguQtD2llvk"
+                },
+                {
+                  "objectKey": "appointment",
+                  "recordId": "ocQHyuzHvysMo5N5VsXc"
+                },
+                {
+                  "objectKey": "custom_objects.pets",
+                  "recordId": "6578278e879ad2646715ba9c"
+                }
+              ],
+              "attachments": [],
+              "createdBy": {
+                "userId": "TUcmRxWrjqzJS8EjkxNK",
+                "source": "INTEGRATION",
+                "channel": "OAUTH",
+                "timestamp": "2026-11-03T11:22:55.278Z"
+              },
+              "lastUpdatedBy": {
+                "userId": "TUcmRxWrjqzJS8EjkxNK",
+                "source": "INTEGRATION",
+                "channel": "OAUTH",
+                "timestamp": "2026-11-03T11:26:05.119Z"
+              },
+              "dateAdded": "2026-11-03T11:22:55.278Z",
+              "dateUpdated": "2026-11-03T11:26:05.119Z"
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteV4Schema"
+                },
+                "example": {
+                  "id": "HGPcayliwcdoUFzvbTok",
+                  "body": "lorem ipsum",
+                  "bodyText": "lorem ipsum",
+                  "locationId": "ve9EPM428h8vShlRW1KT",
+                  "userId": "TUcmRxWrjqzJS8EjkxNK",
+                  "title": "Follow-up summary",
+                  "color": "#FFAA00",
+                  "pinned": false,
+                  "relations": [
+                    {
+                      "objectKey": "contact",
+                      "recordId": "sx6wyHhbFdRXh302LLNR"
+                    },
+                    {
+                      "objectKey": "opportunity",
+                      "recordId": "yWQobCRIhRguQtD2llvk"
+                    },
+                    {
+                      "objectKey": "appointment",
+                      "recordId": "ocQHyuzHvysMo5N5VsXc"
+                    },
+                    {
+                      "objectKey": "custom_objects.pets",
+                      "recordId": "6578278e879ad2646715ba9c"
+                    }
+                  ],
+                  "attachments": [],
+                  "createdBy": {
+                    "userId": "TUcmRxWrjqzJS8EjkxNK",
+                    "source": "INTEGRATION",
+                    "channel": "OAUTH",
+                    "timestamp": "2026-11-03T11:22:55.278Z"
+                  },
+                  "lastUpdatedBy": {
+                    "userId": "TUcmRxWrjqzJS8EjkxNK",
+                    "source": "INTEGRATION",
+                    "channel": "OAUTH",
+                    "timestamp": "2026-11-03T11:26:05.119Z"
+                  },
+                  "dateAdded": "2026-11-03T11:22:55.278Z",
+                  "dateUpdated": "2026-11-03T11:26:05.119Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The note is already linked to a record of that object type, an objectKey is not an object of the sub-account, or a record does not exist in it.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "oneRecordPerType": {
+                    "summary": "Adding a second record of an object type the note is already linked to",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Each note can be linked to one record per object type.",
+                        "details": {
+                          "message": "Each note can be linked to one record per object type.",
+                          "error": "Bad Request",
+                          "statusCode": 400
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or lacks the scope. A request with no `Version` header is not a v4 request: the dated API answers it, in its own shape.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AipErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "description": "A request with no Version header is not a v4 request: the dated API answers it",
+                      "properties": {
+                        "statusCode": {
+                          "type": "number",
+                          "example": 401
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "error": {
+                          "type": "string",
+                          "example": "Not Found"
+                        }
+                      },
+                      "required": [
+                        "statusCode",
+                        "message"
+                      ]
+                    }
+                  ]
+                },
+                "examples": {
+                  "noToken": {
+                    "summary": "No Authorization header",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "No Authorization header found for authentication!",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "invalidToken": {
+                    "summary": "An invalid or expired token",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Invalid JWT",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "missingScope": {
+                    "summary": "A token without the operation's scope",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "The token is not authorized for this scope.",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "noVersion": {
+                    "summary": "No Version header (not a v4 request: the dated API answers it)",
+                    "value": {
+                      "statusCode": 401,
+                      "message": "version header was not found."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request was not made with an OAuth access token, or the token is not a sub-account access token or Private Integration Token.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notOAuth": {
+                    "summary": "A credential that is not an OAuth access token or Private Integration Token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Notes v4 is available to OAuth access tokens only.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  },
+                  "notSubAccountToken": {
+                    "summary": "An agency (Company) token, or a user token with no sub-account",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Notes v4 needs a sub-account access token or a Private Integration token.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No note with this id.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "noteNotFound": {
+                    "summary": "No note with this id (missing, deleted, or not reachable with this access token)",
+                    "value": {
+                      "error": {
+                        "code": "RESOURCE_NOT_FOUND",
+                        "message": "The requested Note 'HGPcayliwcdoUFzvbTok' was not found.",
+                        "details": {
+                          "resource": "Note",
+                          "identifier": "HGPcayliwcdoUFzvbTok"
+                        },
+                        "resolution": "Verify the Note exists and you have permission to access it."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A field fails validation, or the request sends `locationId`: the access token names the location.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "invalidRelationsType": {
+                    "summary": "A field fails validation",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "type must be a valid enum value",
+                        "details": {
+                          "message": [
+                            "type must be a valid enum value"
+                          ],
+                          "error": "Unprocessable Entity",
+                          "statusCode": 422
+                        }
+                      }
+                    }
+                  },
+                  "locationIdSent": {
+                    "summary": "locationId sent in the query, the body or the path",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "locationId is not accepted in v4: the access token names the location.",
+                        "details": {
+                          "field": "locationId"
+                        },
+                        "resolution": "Remove locationId from the request: the access token names the location."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The OAuth rate limit was reached; retry after a pause.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "The OAuth rate limit was reached",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded.",
+                        "resolution": "Wait before making additional requests or contact support to increase limits."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error, for example 500 when the API fails unexpectedly.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "internalError": {
+                    "summary": "The API failed unexpectedly",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "The note request could not be completed.",
+                        "resolution": "Try again later or contact support if the problem persists."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Notes"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "notes.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/notes/": {
+      "post": {
+        "operationId": "create-note",
+        "x-version-added": "v4",
+        "summary": "Create Note",
+        "description": "Creates a note linked to the records in relations, such as a contact or an opportunity: at least one record, and at most one per object type. Answers 201 with the note",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version. Send `v4`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v4"
+              ],
+              "example": "v4"
+            },
+            "example": "v4"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotesV4DTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response",
+            "example": {
+              "id": "HGPcayliwcdoUFzvbTok",
+              "body": "lorem ipsum",
+              "bodyText": "lorem ipsum",
+              "locationId": "ve9EPM428h8vShlRW1KT",
+              "userId": "TUcmRxWrjqzJS8EjkxNK",
+              "title": "Follow-up summary",
+              "color": "#FFAA00",
+              "pinned": false,
+              "relations": [
+                {
+                  "objectKey": "contact",
+                  "recordId": "sx6wyHhbFdRXh302LLNR"
+                },
+                {
+                  "objectKey": "opportunity",
+                  "recordId": "yWQobCRIhRguQtD2llvk"
+                }
+              ],
+              "attachments": [],
+              "createdBy": {
+                "userId": "TUcmRxWrjqzJS8EjkxNK",
+                "source": "INTEGRATION",
+                "channel": "OAUTH",
+                "timestamp": "2026-11-03T11:22:55.278Z"
+              },
+              "lastUpdatedBy": {
+                "userId": "TUcmRxWrjqzJS8EjkxNK",
+                "source": "INTEGRATION",
+                "channel": "OAUTH",
+                "timestamp": "2026-11-03T11:22:55.278Z"
+              },
+              "dateAdded": "2026-11-03T11:22:55.278Z",
+              "dateUpdated": "2026-11-03T11:22:55.278Z"
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteV4Schema"
+                },
+                "example": {
+                  "id": "HGPcayliwcdoUFzvbTok",
+                  "body": "lorem ipsum",
+                  "bodyText": "lorem ipsum",
+                  "locationId": "ve9EPM428h8vShlRW1KT",
+                  "userId": "TUcmRxWrjqzJS8EjkxNK",
+                  "title": "Follow-up summary",
+                  "color": "#FFAA00",
+                  "pinned": false,
+                  "relations": [
+                    {
+                      "objectKey": "contact",
+                      "recordId": "sx6wyHhbFdRXh302LLNR"
+                    },
+                    {
+                      "objectKey": "opportunity",
+                      "recordId": "yWQobCRIhRguQtD2llvk"
+                    }
+                  ],
+                  "attachments": [],
+                  "createdBy": {
+                    "userId": "TUcmRxWrjqzJS8EjkxNK",
+                    "source": "INTEGRATION",
+                    "channel": "OAUTH",
+                    "timestamp": "2026-11-03T11:22:55.278Z"
+                  },
+                  "lastUpdatedBy": {
+                    "userId": "TUcmRxWrjqzJS8EjkxNK",
+                    "source": "INTEGRATION",
+                    "channel": "OAUTH",
+                    "timestamp": "2026-11-03T11:22:55.278Z"
+                  },
+                  "dateAdded": "2026-11-03T11:22:55.278Z",
+                  "dateUpdated": "2026-11-03T11:22:55.278Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A related record does not exist in the sub-account, two relations have one object type, the userId is not a user of the sub-account, or attachments were sent with an OAuth access token.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "unknownRecord": {
+                    "summary": "A related record that does not exist in the sub-account",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "One or more records do not exist",
+                        "details": {
+                          "message": "One or more records do not exist",
+                          "error": "Bad Request",
+                          "statusCode": 400
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or invalid, or lacks the scope. A request with no `Version` header is not a v4 request: the dated API answers it, in its own shape.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AipErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "description": "A request with no Version header is not a v4 request: the dated API answers it",
+                      "properties": {
+                        "statusCode": {
+                          "type": "number",
+                          "example": 401
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "error": {
+                          "type": "string",
+                          "example": "Not Found"
+                        }
+                      },
+                      "required": [
+                        "statusCode",
+                        "message"
+                      ]
+                    }
+                  ]
+                },
+                "examples": {
+                  "noToken": {
+                    "summary": "No Authorization header",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "No Authorization header found for authentication!",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "invalidToken": {
+                    "summary": "An invalid or expired token",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Invalid JWT",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "missingScope": {
+                    "summary": "A token without the operation's scope",
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "The token is not authorized for this scope.",
+                        "resolution": "Provide valid authentication credentials."
+                      }
+                    }
+                  },
+                  "noVersion": {
+                    "summary": "No Version header (not a v4 request: the dated API answers it)",
+                    "value": {
+                      "statusCode": 401,
+                      "message": "version header was not found."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request was not made with an OAuth access token, or the token is not a sub-account access token or Private Integration Token.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "notOAuth": {
+                    "summary": "A credential that is not an OAuth access token or Private Integration Token",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Notes v4 is available to OAuth access tokens only.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  },
+                  "notSubAccountToken": {
+                    "summary": "An agency (Company) token, or a user token with no sub-account",
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Notes v4 needs a sub-account access token or a Private Integration token.",
+                        "resolution": "Contact an administrator to request necessary permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The access token's sub-account could not be read.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "locationNotFound": {
+                    "summary": "The token's sub-account could not be read from the locations service",
+                    "value": {
+                      "error": {
+                        "code": "RESOURCE_NOT_FOUND",
+                        "message": "The requested Location 've9EPM428h8vShlRW1KT' was not found.",
+                        "details": {
+                          "resource": "Location",
+                          "identifier": "ve9EPM428h8vShlRW1KT"
+                        },
+                        "resolution": "Verify the Location exists and you have permission to access it."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A field fails validation, or the request sends `locationId`: the access token names the location.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "invalidColor": {
+                    "summary": "A field fails validation",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "color must be a hexadecimal color",
+                        "details": {
+                          "message": [
+                            "color must be a hexadecimal color"
+                          ],
+                          "error": "Unprocessable Entity",
+                          "statusCode": 422
+                        }
+                      }
+                    }
+                  },
+                  "locationIdSent": {
+                    "summary": "locationId sent in the query, the body or the path",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD_VALUE",
+                        "message": "locationId is not accepted in v4: the access token names the location.",
+                        "details": {
+                          "field": "locationId"
+                        },
+                        "resolution": "Remove locationId from the request: the access token names the location."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The OAuth rate limit was reached; retry after a pause.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "The OAuth rate limit was reached",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded.",
+                        "resolution": "Wait before making additional requests or contact support to increase limits."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The userId in the body could not be verified; retry later.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "userNotVerified": {
+                    "summary": "The userId could not be checked against the sub-account's users",
+                    "value": {
+                      "error": {
+                        "code": "SERVICE_UNAVAILABLE",
+                        "message": "userId could not be verified"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error, for example 500 when the API fails unexpectedly.",
+            "headers": {
+              "X-Error-Code": {
+                "description": "The error code, as in error.code. Not sent with the bodies answered before Notes v4",
+                "schema": {
+                  "type": "string",
+                  "example": "RESOURCE_NOT_FOUND"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AipErrorResponseDto"
+                },
+                "examples": {
+                  "internalError": {
+                    "summary": "The API failed unexpectedly",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "The note request could not be completed.",
+                        "resolution": "Try again later or contact support if the problem persists."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Notes"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "notes.write"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Notes API v4",
+    "description": "Notes API\n\n## API Version v4\n\nSend the header `Version: v4` with every request; there is no `/v4` path prefix. v4 accepts OAuth access tokens only: a sub-account access token or a Private Integration token of the sub-account. The token names the location, so no request sends locationId (it is refused with 422).",
+    "version": "v4",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Notes",
+      "description": "Notes API"
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://services.leadconnectorhq.com",
+      "description": "Notes API v4"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "AipErrorBodyDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "INVALID_FIELD_VALUE",
+              "MISSING_REQUIRED_FIELD",
+              "FIELD_FORMAT_ERROR",
+              "PAYMENT_REQUIRED",
+              "UNAUTHORIZED",
+              "FORBIDDEN",
+              "INVALID_CREDENTIALS",
+              "INSUFFICIENT_PERMISSIONS",
+              "PROXY_AUTH_REQUIRED",
+              "RESOURCE_NOT_FOUND",
+              "ENDPOINT_NOT_FOUND",
+              "RESOURCE_GONE",
+              "METHOD_NOT_ALLOWED",
+              "NOT_ACCEPTABLE",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "REQUEST_TIMEOUT",
+              "PAYLOAD_TOO_LARGE",
+              "URI_TOO_LONG",
+              "REQUEST_HEADER_TOO_LARGE",
+              "RESOURCE_ALREADY_EXISTS",
+              "CONCURRENT_MODIFICATION",
+              "PRECONDITION_FAILED",
+              "RESOURCE_LOCKED",
+              "PRECONDITION_REQUIRED",
+              "FAILED_DEPENDENCY",
+              "UPGRADE_REQUIRED",
+              "RATE_LIMIT_EXCEEDED",
+              "QUOTA_EXCEEDED",
+              "UNAVAILABLE_FOR_LEGAL_REASONS",
+              "INTERNAL_ERROR",
+              "NOT_IMPLEMENTED",
+              "BAD_GATEWAY",
+              "SERVICE_UNAVAILABLE",
+              "GATEWAY_TIMEOUT",
+              "HTTP_VERSION_NOT_SUPPORTED",
+              "INSUFFICIENT_STORAGE",
+              "NETWORK_AUTH_REQUIRED",
+              "TIMEOUT"
+            ],
+            "example": "RESOURCE_NOT_FOUND",
+            "description": "A machine-readable code identifying the error category."
+          },
+          "message": {
+            "type": "string",
+            "example": "The requested App 'abc' was not found.",
+            "description": "A human-readable message providing more details about the error."
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+              "resource": "App",
+              "identifier": "abc"
+            },
+            "description": "Additional structured context about the error."
+          },
+          "resolution": {
+            "type": "string",
+            "example": "Verify the App exists and you have permission to access it.",
+            "description": "Actionable guidance to help resolve the error."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "AipErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "description": "Error response envelope.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AipErrorBodyDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "NotesRelationSchema": {
+        "type": "object",
+        "properties": {
+          "objectKey": {
+            "type": "string",
+            "description": "The object type of the related record: contact, business, opportunity, appointment, or a custom object key such as custom_objects.pets",
+            "example": "contact"
+          },
+          "recordId": {
+            "type": "string",
+            "description": "The record ID for the relation",
+            "example": "sx6wyHhbFdRXh302LLNR"
+          }
+        }
+      },
+      "SearchNotesBodyV4DTO": {
+        "type": "object",
+        "properties": {
+          "sources": {
+            "description": "Return only notes created from these sources (createdBy.source), for example WEB_USER, INTEGRATION or WORKFLOW; not a fixed list",
+            "example": [
+              "WEB_USER",
+              "WORKFLOW"
+            ],
+            "minItems": 1,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdByUserId": {
+            "type": "string",
+            "description": "Filter notes by the user who created them",
+            "example": "VWTbKSJtS4ueEPV3inr1"
+          },
+          "skip": {
+            "type": "integer",
+            "description": "Number of notes to skip for pagination (default 0)",
+            "example": 10,
+            "minimum": 0,
+            "default": 0
+          },
+          "sortBy": {
+            "type": "string",
+            "description": "Field to sort the results by. Pinned notes always come first; the rest are sorted by this field",
+            "example": "dateAdded",
+            "enum": [
+              "dateAdded",
+              "dateUpdated"
+            ],
+            "default": "dateAdded"
+          },
+          "sortOrder": {
+            "type": "string",
+            "description": "Sort order direction",
+            "example": "desc",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "default": "desc"
+          },
+          "count": {
+            "type": "boolean",
+            "description": "Whether to include total count in the response",
+            "example": true
+          },
+          "includeRelationRecords": {
+            "type": "boolean",
+            "description": "Whether to include related records in the response",
+            "example": true
+          },
+          "query": {
+            "type": "string",
+            "description": "Return only notes whose title or body contains this text, ignoring case. The text is matched as typed (no wildcards), and body is searched as stored, so HTML tags in it are part of the text",
+            "example": "lorem ipsum"
+          },
+          "relations": {
+            "description": "The records to find notes for (1 to 200). A note is returned when it is linked to at least one of them, matched by recordId",
+            "example": [
+              {
+                "objectKey": "contact",
+                "recordId": "sx6wyHhbFdRXh302LLNR"
+              },
+              {
+                "objectKey": "business",
+                "recordId": "63b7ec7ad16d4a3e2ab7c3b1"
+              },
+              {
+                "objectKey": "opportunity",
+                "recordId": "yWQobCRIhRguQtD2llvk"
+              },
+              {
+                "objectKey": "appointment",
+                "recordId": "ocQHyuzHvysMo5N5VsXc"
+              },
+              {
+                "objectKey": "custom_objects.pets",
+                "recordId": "6578278e879ad2646715ba9c"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotesRelationSchema"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of notes to return (1 to 100, default 10)",
+            "example": 10,
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          }
+        },
+        "required": [
+          "relations"
+        ]
+      },
+      "SearchNoteRelationSchema": {
+        "type": "object",
+        "properties": {
+          "objectKey": {
+            "type": "string",
+            "description": "The object type of the related record: contact, business, opportunity, appointment, or a custom object key such as custom_objects.pets",
+            "example": "contact"
+          },
+          "recordId": {
+            "type": "string",
+            "description": "The record ID for the relation",
+            "example": "sx6wyHhbFdRXh302LLNR"
+          },
+          "record": {
+            "type": "object",
+            "description": "The related record; present only when includeRelationRecords is true",
+            "additionalProperties": true,
+            "example": {
+              "id": "sx6wyHhbFdRXh302LLNR",
+              "locationId": "ve9EPM428h8vShlRW1KT"
+            }
+          }
+        }
+      },
+      "AttachmentSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the attachment",
+            "example": "att_1"
+          },
+          "objectKey": {
+            "type": "string",
+            "description": "The object type the attachment is associated with",
+            "example": "contact"
+          },
+          "recordId": {
+            "type": "string",
+            "description": "The record ID the attachment is linked to",
+            "example": "sx6wyHhbFdRXh302LLNR"
+          },
+          "name": {
+            "type": "string",
+            "description": "The file name of the attachment",
+            "example": "Proposal.pdf"
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "The MIME type of the attachment",
+            "example": "application/pdf"
+          },
+          "size": {
+            "type": "number",
+            "description": "The size of the attachment in bytes",
+            "example": 17659
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL of the attachment. Present only on legacy attachments. All attachments are private and can only be accessed by authorized internal users of the sub-account.",
+            "example": "https://services.leadconnectorhq.com/documents/6578278e879ad2646715ba9c"
+          },
+          "assetId": {
+            "type": "string",
+            "description": "Private identifier of the stored file. Present only when url is not available.",
+            "example": "01a1a125-c17d-7119-b751-901b20e3ce67"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Private short identifier (slug) of the stored file. Present only when url is not available.",
+            "example": "oQQiwLDMXVIfgRoi"
+          }
+        }
+      },
+      "NoteActorV4Schema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Where the change was made from, for example WEB_USER, MOBILE_USER, INTEGRATION or WORKFLOW; not a fixed list",
+            "example": "WEB_USER"
+          },
+          "channel": {
+            "type": "string",
+            "description": "The channel the change came through, for example APP, OAUTH or INTERNAL_API",
+            "example": "APP"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "When the change was made (ISO 8601)",
+            "example": "2026-11-03T11:22:55.278Z"
+          },
+          "userId": {
+            "type": "string",
+            "description": "The ID of the user who made the change: the access token's user, or, when the note was created, the userId sent to Create. null when there is neither",
+            "example": "TUcmRxWrjqzJS8EjkxNK",
+            "nullable": true
+          }
+        }
+      },
+      "SearchNoteV4Schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the note",
+            "example": "HGPcayliwcdoUFzvbTok"
+          },
+          "body": {
+            "type": "string",
+            "description": "The body of the note, plain text or HTML",
+            "example": "lorem ipsum"
+          },
+          "bodyText": {
+            "type": "string",
+            "description": "The body of the note as plain text, with any HTML removed",
+            "example": "lorem ipsum"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "The ID of the location the note belongs to",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "title": {
+            "type": "string",
+            "description": "The title of the note; null after an update clears it",
+            "example": "Follow-up summary",
+            "nullable": true
+          },
+          "color": {
+            "type": "string",
+            "description": "The color of the note, as a hex color code; null after an update clears it",
+            "example": "#FFAA00",
+            "nullable": true
+          },
+          "pinned": {
+            "type": "boolean",
+            "description": "Whether the note is pinned",
+            "example": false
+          },
+          "relations": {
+            "description": "The records the note is linked to, at most one per object type. The note's contact and business are listed here like any other record (objectKey contact or business): a v4 note has no contactId or businessId field. With includeRelationRecords: true, each relation whose record is found also carries it in record",
+            "example": [
+              {
+                "objectKey": "contact",
+                "recordId": "sx6wyHhbFdRXh302LLNR",
+                "record": {
+                  "id": "sx6wyHhbFdRXh302LLNR",
+                  "locationId": "ve9EPM428h8vShlRW1KT"
+                }
+              },
+              {
+                "objectKey": "opportunity",
+                "recordId": "yWQobCRIhRguQtD2llvk",
+                "record": {
+                  "id": "yWQobCRIhRguQtD2llvk",
+                  "locationId": "ve9EPM428h8vShlRW1KT"
+                }
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchNoteRelationSchema"
+            }
+          },
+          "attachments": {
+            "description": "List of attachments associated with the note",
+            "example": [
+              {
+                "id": "att_1",
+                "objectKey": "contact",
+                "recordId": "sx6wyHhbFdRXh302LLNR",
+                "name": "Proposal.pdf",
+                "mimeType": "application/pdf",
+                "size": 17659,
+                "assetId": "01a1a125-c17d-7119-b751-901b20e3ce67",
+                "slug": "oQQiwLDMXVIfgRoi"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttachmentSchema"
+            }
+          },
+          "userId": {
+            "type": "string",
+            "description": "Author of the note",
+            "example": "TUcmRxWrjqzJS8EjkxNK"
+          },
+          "createdBy": {
+            "description": "Who created the note",
+            "example": {
+              "userId": "TUcmRxWrjqzJS8EjkxNK",
+              "source": "INTEGRATION",
+              "channel": "OAUTH",
+              "timestamp": "2026-11-03T11:22:55.278Z"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NoteActorV4Schema"
+              }
+            ]
+          },
+          "lastUpdatedBy": {
+            "description": "Who last updated the note",
+            "example": {
+              "userId": "TUcmRxWrjqzJS8EjkxNK",
+              "source": "INTEGRATION",
+              "channel": "OAUTH",
+              "timestamp": "2026-11-03T11:22:55.278Z"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NoteActorV4Schema"
+              }
+            ]
+          },
+          "dateAdded": {
+            "type": "string",
+            "description": "The date and time when the note was created; createdBy.timestamp records the same event",
+            "example": "2026-11-03T11:22:55.278Z"
+          },
+          "dateUpdated": {
+            "type": "string",
+            "description": "The date and time when the note was last updated; lastUpdatedBy.timestamp records the same event",
+            "example": "2026-11-03T11:22:55.278Z"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "bodyText",
+          "locationId",
+          "relations",
+          "dateAdded"
+        ]
+      },
+      "SearchNotesV4ResponseDto": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "description": "The notes matching the search, pinned notes first",
+            "example": [
+              {
+                "id": "HGPcayliwcdoUFzvbTok",
+                "body": "lorem ipsum",
+                "bodyText": "lorem ipsum",
+                "locationId": "ve9EPM428h8vShlRW1KT",
+                "userId": "VWTbKSJtS4ueEPV3inr1",
+                "title": "Follow-up summary",
+                "color": "#FFAA00",
+                "pinned": false,
+                "relations": [
+                  {
+                    "objectKey": "contact",
+                    "recordId": "sx6wyHhbFdRXh302LLNR",
+                    "record": {
+                      "id": "sx6wyHhbFdRXh302LLNR",
+                      "locationId": "ve9EPM428h8vShlRW1KT"
+                    }
+                  },
+                  {
+                    "objectKey": "opportunity",
+                    "recordId": "yWQobCRIhRguQtD2llvk",
+                    "record": {
+                      "id": "yWQobCRIhRguQtD2llvk",
+                      "locationId": "ve9EPM428h8vShlRW1KT"
+                    }
+                  }
+                ],
+                "attachments": [
+                  {
+                    "id": "att_1",
+                    "objectKey": "contact",
+                    "recordId": "sx6wyHhbFdRXh302LLNR",
+                    "name": "Proposal.pdf",
+                    "mimeType": "application/pdf",
+                    "size": 17659,
+                    "assetId": "01a1a125-c17d-7119-b751-901b20e3ce67",
+                    "slug": "oQQiwLDMXVIfgRoi"
+                  }
+                ],
+                "createdBy": {
+                  "userId": "VWTbKSJtS4ueEPV3inr1",
+                  "source": "WEB_USER",
+                  "channel": "APP",
+                  "timestamp": "2026-11-03T11:22:55.278Z"
+                },
+                "lastUpdatedBy": {
+                  "userId": "VWTbKSJtS4ueEPV3inr1",
+                  "source": "WEB_USER",
+                  "channel": "APP",
+                  "timestamp": "2026-11-03T11:22:55.278Z"
+                },
+                "dateAdded": "2026-11-03T11:22:55.278Z",
+                "dateUpdated": "2026-11-03T11:22:55.278Z"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchNoteV4Schema"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "Total matching notes, ignoring skip and limit; present only when count is true",
+            "example": 42
+          }
+        },
+        "required": [
+          "notes"
+        ]
+      },
+      "NoteV4Schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the note",
+            "example": "HGPcayliwcdoUFzvbTok"
+          },
+          "body": {
+            "type": "string",
+            "description": "The body of the note, plain text or HTML",
+            "example": "lorem ipsum"
+          },
+          "bodyText": {
+            "type": "string",
+            "description": "The body of the note as plain text, with any HTML removed",
+            "example": "lorem ipsum"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "The ID of the location the note belongs to",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "title": {
+            "type": "string",
+            "description": "The title of the note; null after an update clears it",
+            "example": "Follow-up summary",
+            "nullable": true
+          },
+          "color": {
+            "type": "string",
+            "description": "The color of the note, as a hex color code; null after an update clears it",
+            "example": "#FFAA00",
+            "nullable": true
+          },
+          "pinned": {
+            "type": "boolean",
+            "description": "Whether the note is pinned",
+            "example": false
+          },
+          "relations": {
+            "description": "The records the note is linked to, at most one per object type. The note's contact and business are listed here like any other record (objectKey contact or business): a v4 note has no contactId or businessId field",
+            "example": [
+              {
+                "objectKey": "contact",
+                "recordId": "sx6wyHhbFdRXh302LLNR"
+              },
+              {
+                "objectKey": "opportunity",
+                "recordId": "yWQobCRIhRguQtD2llvk"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotesRelationSchema"
+            }
+          },
+          "attachments": {
+            "description": "List of attachments associated with the note",
+            "example": [
+              {
+                "id": "att_1",
+                "objectKey": "contact",
+                "recordId": "sx6wyHhbFdRXh302LLNR",
+                "name": "Proposal.pdf",
+                "mimeType": "application/pdf",
+                "size": 17659,
+                "assetId": "01a1a125-c17d-7119-b751-901b20e3ce67",
+                "slug": "oQQiwLDMXVIfgRoi"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttachmentSchema"
+            }
+          },
+          "userId": {
+            "type": "string",
+            "description": "Author of the note",
+            "example": "TUcmRxWrjqzJS8EjkxNK"
+          },
+          "createdBy": {
+            "description": "Who created the note",
+            "example": {
+              "userId": "TUcmRxWrjqzJS8EjkxNK",
+              "source": "INTEGRATION",
+              "channel": "OAUTH",
+              "timestamp": "2026-11-03T11:22:55.278Z"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NoteActorV4Schema"
+              }
+            ]
+          },
+          "lastUpdatedBy": {
+            "description": "Who last updated the note",
+            "example": {
+              "userId": "TUcmRxWrjqzJS8EjkxNK",
+              "source": "INTEGRATION",
+              "channel": "OAUTH",
+              "timestamp": "2026-11-03T11:22:55.278Z"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NoteActorV4Schema"
+              }
+            ]
+          },
+          "dateAdded": {
+            "type": "string",
+            "description": "The date and time when the note was created; createdBy.timestamp records the same event",
+            "example": "2026-11-03T11:22:55.278Z"
+          },
+          "dateUpdated": {
+            "type": "string",
+            "description": "The date and time when the note was last updated; lastUpdatedBy.timestamp records the same event",
+            "example": "2026-11-03T11:22:55.278Z"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "bodyText",
+          "locationId",
+          "relations",
+          "dateAdded"
+        ]
+      },
+      "NotesV4DTO": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "The body of the note, plain text or HTML; responses also carry it as plain text in bodyText",
+            "example": "lorem ipsum",
+            "maxLength": 65000
+          },
+          "relations": {
+            "description": "The records to associate the note with; at least one is required, and at most one record per object type",
+            "example": [
+              {
+                "objectKey": "contact",
+                "recordId": "sx6wyHhbFdRXh302LLNR"
+              },
+              {
+                "objectKey": "opportunity",
+                "recordId": "yWQobCRIhRguQtD2llvk"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotesRelationSchema"
+            }
+          },
+          "userId": {
+            "type": "string",
+            "description": "The ID of the user creating the note. Used only when the access token carries no user; otherwise the token user is recorded as the creator. Must be a user of the location, or the request is rejected with 400 (503 when the user cannot be looked up)",
+            "example": "TUcmRxWrjqzJS8EjkxNK"
+          },
+          "title": {
+            "type": "string",
+            "description": "The title of the note",
+            "example": "Follow-up summary",
+            "maxLength": 255
+          },
+          "color": {
+            "type": "string",
+            "description": "The color of the note, as a hex color code",
+            "example": "#FFAA00"
+          },
+          "pinned": {
+            "type": "boolean",
+            "description": "Whether the note is pinned. Each record the note is linked to can have at most 2 pinned notes: pinning is rejected with 400 when any of the note's records already has 2",
+            "example": false
+          }
+        },
+        "required": [
+          "body",
+          "relations"
+        ]
+      },
+      "UpdateNoteV4DTO": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The new title of the note. Omit it to keep the current title; send null to clear it",
+            "example": "Follow-up summary",
+            "maxLength": 255,
+            "nullable": true
+          },
+          "color": {
+            "type": "string",
+            "description": "The new color of the note, as a hex color code. Omit it to keep the current color; send null to clear it",
+            "example": "#FFAA00",
+            "nullable": true
+          },
+          "pinned": {
+            "type": "boolean",
+            "description": "Whether the note is pinned. Omit it to keep the current value. Each record the note is linked to can have at most 2 pinned notes: pinning is rejected with 400 when any of the note's records already has 2",
+            "example": false
+          },
+          "body": {
+            "type": "string",
+            "description": "The new body of the note, plain text or HTML. Omit it to keep the current body; it cannot be cleared, so null, an empty string or only whitespace is rejected with 422",
+            "example": "lorem ipsum",
+            "maxLength": 65000
+          }
+        }
+      },
+      "UpdateNoteRelationsV4DTO": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Whether to add the relations to the note or remove them from it",
+            "example": "add",
+            "enum": [
+              "add",
+              "remove"
+            ]
+          },
+          "relations": {
+            "description": "List of relations to add or remove. A note is linked to at most one record per object type: adding a record of an object type already in the note's relations is rejected with 400. A note must keep at least one relation: a remove that would leave none, or that names a record the note is not linked to, is rejected with 400",
+            "example": [
+              {
+                "objectKey": "appointment",
+                "recordId": "ocQHyuzHvysMo5N5VsXc"
+              },
+              {
+                "objectKey": "custom_objects.pets",
+                "recordId": "6578278e879ad2646715ba9c"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotesRelationSchema"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "relations"
+        ]
+      }
+    }
+  },
+  "x-tagGroups": {
+    "name": "Notes",
+    "tags": [
+      "Notes"
+    ]
+  }
+}

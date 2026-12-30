@@ -4,7 +4,7 @@
     "/medias/files": {
       "get": {
         "operationId": "fetch-media-content",
-        "summary": "Get List of Files/ Folders",
+        "summary": "Get List of Files/Folders",
         "description": "Fetches list of files and folders from the media storage",
         "parameters": [
           {
@@ -43,8 +43,8 @@
             "name": "sortBy",
             "required": true,
             "in": "query",
-            "description": "Field to sorting the file listing by",
-            "example": "createdAt",
+            "description": "Field to sorting the file listing by (e.g. updatedAt, name)",
+            "example": "updatedAt",
             "schema": {
               "type": "string"
             }
@@ -132,19 +132,19 @@
         },
         "security": [
           {
-            "Location-Access": ["medias.readonly"]
+            "Location-Access": [
+              "medias.readonly"
+            ]
           }
         ],
-        "tags": [
-          "Medias"
-        ]
+        "tags": ["Media Files/Folders"]
       }
     },
     "/medias/upload-file": {
       "post": {
         "operationId": "upload-media-content",
         "summary": "Upload File into Media Storage",
-        "description": "If hosted is set to true then fileUrl is required. Else file is required. If adding a file, maximum allowed is 25 MB",
+        "description": "If hosted is set to true then fileUrl is required. Else file is required. If adding a file, maximum allowed is 25 MB. For video files, the maximum allowed size is 500 MB.",
         "parameters": [
           {
             "name": "Version",
@@ -201,12 +201,12 @@
         },
         "security": [
           {
-            "Location-Access": ["medias.write"]
+            "Location-Access": [
+              "medias.write"
+            ]
           }
         ],
-        "tags": [
-          "Medias"
-        ]
+        "tags": ["Media Files/Folders"]
       }
     },
     "/medias/{id}": {
@@ -263,16 +263,16 @@
         },
         "security": [
           {
-            "Location-Access": ["medias.write"]
+            "Location-Access": [
+              "medias.write"
+            ]
           }
         ],
-        "tags": [
-          "Medias"
-        ]
+        "tags": ["Media Files/Folders"]
       },
       "post": {
         "operationId": "update-media-object",
-        "summary": "Update File/ Folder",
+        "summary": "Update File/Folder",
         "description": "Updates a single file or folder by ID",
         "parameters": [
           {
@@ -329,7 +329,7 @@
           }
         ],
         "tags": [
-          "Medias"
+          "Media Files/Folders"
         ]
       }
     },
@@ -380,14 +380,14 @@
           }
         ],
         "tags": [
-          "Medias"
+          "Media Files/Folders"
         ]
       }
     },
     "/medias/update-files": {
       "put": {
         "operationId": "bulk-update-media-objects",
-        "summary": "Bulk Update Files/ Folders",
+        "summary": "Bulk Update Files/Folders",
         "description": "Updates metadata or status of multiple files and folders",
         "parameters": [
           {
@@ -436,14 +436,14 @@
           }
         ],
         "tags": [
-          "Medias"
+          "Media Files/Folders"
         ]
       }
     },
     "/medias/delete-files": {
       "put": {
         "operationId": "bulk-delete-media-objects",
-        "summary": "Bulk Delete / Trash Files or Folders",
+        "summary": "Bulk Delete / Trash Files/Folders",
         "description": "Soft-deletes or trashes multiple files and folders in a single request",
         "parameters": [
           {
@@ -492,7 +492,7 @@
           }
         ],
         "tags": [
-          "Medias"
+          "Media Files/Folders"
         ]
       }
     }
@@ -505,7 +505,7 @@
   },
   "tags": [
     {
-      "name": "Medias",
+      "name": "Media Files/Folders",
       "description": "Documentation for Files API"
     }
   ],
@@ -882,8 +882,7 @@
   "x-tagGroups": {
     "name": "Media Storage",
     "tags": [
-      "Medias"
+      "Media Files/Folders"
     ]
   }
 }
-

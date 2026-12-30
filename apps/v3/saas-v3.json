@@ -1,1452 +1,6 @@
 {
   "openapi": "3.0.0",
   "paths": {
-    "/saas-api/public-api/locations": {
-      "get": {
-        "operationId": "locations-deprecated",
-        "summary": "Get locations by stripeId with companyId",
-        "description": "Get locations by stripeCustomerId or stripeSubscriptionId with companyId",
-        "deprecated": true,
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "customerId",
-            "required": false,
-            "in": "query",
-            "description": "Stripe customer ID to find locations for",
-            "example": "cus_OD2oBjRfKEF6FV",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "subscriptionId",
-            "required": false,
-            "in": "query",
-            "description": "Stripe subscription ID to find locations for",
-            "example": "sub_1NVqlLByVlfITvRXgirIdpyc",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "companyId",
-            "required": true,
-            "in": "query",
-            "description": "Company ID to filter locations",
-            "example": "5DP4iH6HLkQsiKESj6rh",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Locations retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas-api/public-api/update-saas-subscription/{locationId}": {
-      "put": {
-        "operationId": "generate-payment-link-deprecated",
-        "summary": "Update SaaS subscription",
-        "description": "Update SaaS subscription for given locationId and customerId",
-        "deprecated": true,
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "path",
-            "description": "Location ID to update subscription for",
-            "example": "AUKAtFVo0lWezBsBQ3FE",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSubscriptionDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "SaaS subscription updated successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas-api/public-api/bulk-disable-saas/{companyId}": {
-      "post": {
-        "operationId": "bulk-disable-saas-deprecated",
-        "summary": "Disable SaaS for locations",
-        "description": "Disable SaaS for locations for given locationIds",
-        "deprecated": true,
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "companyId",
-            "required": true,
-            "in": "path",
-            "description": "Company ID to disable SaaS for",
-            "example": "5DP4iH6HLkQsiKESj6rh",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BulkDisableSaasDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "SaaS disabled successfully for locations",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BulkDisableSaasResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas-api/public-api/enable-saas/{locationId}": {
-      "post": {
-        "operationId": "enable-saas-location-deprecated",
-        "summary": "Enable SaaS for Sub-Account (Formerly Location)",
-        "description": "<div>\n                  <p>Enable SaaS for Sub-Account (Formerly Location) based on the data provided</p> \n                  <div>\n<span>\n                     :::info\n This feature is only available on Agency Pro ($497) plan.\n :::  \n </span>\n                  </div>\n                </div>\n    ",
-        "deprecated": true,
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "path",
-            "description": "Location ID to enable SaaS for",
-            "example": "AUKAtFVo0lWezBsBQ3FE",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EnableSaasDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "SaaS enabled successfully for location",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EnableSaasResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas-api/public-api/pause/{locationId}": {
-      "post": {
-        "operationId": "pause-location-deprecated",
-        "summary": "Pause location",
-        "description": "Pause Sub account for given locationId",
-        "deprecated": true,
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "path",
-            "description": "Location ID to pause/unpause",
-            "example": "AUKAtFVo0lWezBsBQ3FE",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PauseLocationDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Location paused/unpaused successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas-api/public-api/update-rebilling/{companyId}": {
-      "post": {
-        "operationId": "update-rebilling-deprecated",
-        "summary": "Update Rebilling",
-        "description": "Bulk update rebilling for given locationIds",
-        "deprecated": true,
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "companyId",
-            "required": true,
-            "in": "path",
-            "description": "Company ID to update rebilling for",
-            "example": "5DP4iH6HLkQsiKESj6rh",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateRebillingDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Rebilling updated successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UpdateRebillingResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas-api/public-api/agency-plans/{companyId}": {
-      "get": {
-        "operationId": "get-agency-plans-deprecated",
-        "summary": "Get Agency Plans",
-        "description": "Fetch all agency subscription plans for a given company ID",
-        "deprecated": true,
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "companyId",
-            "required": true,
-            "in": "path",
-            "description": "Company ID to get agency plans for",
-            "example": "5DP4iH6HLkQsiKESj6rh",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Agency plans retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AgencyPlanResponseDto"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas-api/public-api/get-saas-subscription/{locationId}": {
-      "get": {
-        "operationId": "get-location-subscription-deprecated",
-        "summary": "Get Location Subscription Details",
-        "description": "Fetch subscription details for a specific location from location metadata",
-        "deprecated": true,
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "path",
-            "description": "Location ID to get subscription details for",
-            "example": "AUKAtFVo0lWezBsBQ3FE",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "companyId",
-            "required": true,
-            "in": "query",
-            "description": "Company ID to filter subscription details",
-            "example": "5DP4iH6HLkQsiKESj6rh",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Location subscription details retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LocationSubscriptionResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas-api/public-api/bulk-enable-saas/{companyId}": {
-      "post": {
-        "operationId": "bulk-enable-saas-deprecated",
-        "summary": "Bulk Enable SaaS",
-        "description": "Enable SaaS mode for multiple locations with support for both SaaS v1 and v2",
-        "deprecated": true,
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "companyId",
-            "required": true,
-            "in": "path",
-            "description": "Company ID to enable SaaS for",
-            "example": "5DP4iH6HLkQsiKESj6rh",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BulkEnableSaasRequestDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Bulk SaaS enable operation completed successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BulkEnableSaasResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas-api/public-api/saas-locations/{companyId}": {
-      "get": {
-        "operationId": "get-saas-locations-deprecated",
-        "summary": "Get SaaS Locations",
-        "description": "Fetch all SaaS-activated locations for a company with pagination",
-        "deprecated": true,
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "companyId",
-            "required": true,
-            "in": "path",
-            "description": "Company ID to get SaaS locations for",
-            "example": "5DP4iH6HLkQsiKESj6rh",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "Page number for pagination",
-            "example": 1,
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "SaaS locations retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetSaasLocationsResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas-api/public-api/saas-plan/{planId}": {
-      "get": {
-        "operationId": "get-saas-plan-deprecated",
-        "summary": "Get SaaS Plan",
-        "description": "Fetch a specific SaaS plan by plan ID",
-        "deprecated": true,
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "planId",
-            "required": true,
-            "in": "path",
-            "description": "Plan ID to get SaaS plan details for",
-            "example": "66c4d36534f21f900dc2a265",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "companyId",
-            "required": true,
-            "in": "query",
-            "description": "Company ID to filter SaaS plan",
-            "example": "5DP4iH6HLkQsiKESj6rh",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "SaaS plan retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SaasPlanResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalServerErrorDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas/locations": {
-      "get": {
-        "operationId": "locations",
-        "summary": "Get locations by stripeId with companyId",
-        "description": "Get locations by stripeCustomerId or stripeSubscriptionId with companyId",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "customerId",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "subscriptionId",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "companyId",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas/update-saas-subscription/{locationId}": {
-      "put": {
-        "operationId": "generate-payment-link",
-        "summary": "Update SaaS subscription",
-        "description": "Update SaaS subscription for given locationId and customerId",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSubscriptionDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas/bulk-disable-saas/{companyId}": {
-      "post": {
-        "operationId": "bulk-disable-saas",
-        "summary": "Disable SaaS for locations",
-        "description": "Disable SaaS for locations for given locationIds",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "companyId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BulkDisableSaasDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas/enable-saas/{locationId}": {
-      "post": {
-        "operationId": "enable-saas-location",
-        "summary": "Enable SaaS for Sub-Account (Formerly Location)",
-        "description": "<div>\n                  <p>Enable SaaS for Sub-Account (Formerly Location) based on the data provided</p> \n                  <div>\n<span>\n                     :::info\n This feature is only available on Agency Pro ($497) plan.\n :::  \n </span>\n                  </div>\n                </div>\n    ",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EnableSaasDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas/pause/{locationId}": {
-      "post": {
-        "operationId": "pause-location",
-        "summary": "Pause location",
-        "description": "Pause Sub account for given locationId",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PauseLocationDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas/update-rebilling/{companyId}": {
-      "post": {
-        "operationId": "update-rebilling",
-        "summary": "Update Rebilling",
-        "description": "Bulk update rebilling for given locationIds",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "companyId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateRebillingDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
     "/saas/agency-plans/{companyId}": {
       "get": {
         "operationId": "get-agency-plans",
@@ -1462,7 +16,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
             }
           },
           {
@@ -1476,217 +31,27 @@
         ],
         "responses": {
           "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas/get-saas-subscription/{locationId}": {
-      "get": {
-        "operationId": "get-location-subscription",
-        "summary": "Get Location Subscription Details",
-        "description": "Fetch subscription details for a specific location from location metadata",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "companyId",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas/bulk-enable-saas/{companyId}": {
-      "post": {
-        "operationId": "bulk-enable-saas",
-        "summary": "Bulk Enable SaaS",
-        "description": "Enable SaaS mode for multiple locations with support for both SaaS v1 and v2",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "companyId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BulkEnableSaasRequestDto"
+            "description": "List of agency subscription plans for the company.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AgencyPlanResponseDto"
+                  }
+                }
               }
             }
           }
         },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
         "tags": [
-          "Saas"
+          "SaaS"
         ],
         "security": [
           {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas/saas-locations/{companyId}": {
-      "get": {
-        "operationId": "get-saas-locations",
-        "summary": "Get SaaS Locations",
-        "description": "Fetch all SaaS-activated locations for a company with pagination",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "companyId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "page",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
-          }
-        ]
-      }
-    },
-    "/saas/saas-plan/{planId}": {
-      "get": {
-        "operationId": "get-saas-plan",
-        "summary": "Get SaaS Plan",
-        "description": "Fetch a specific SaaS plan by plan ID",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "planId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "companyId",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Saas"
-        ],
-        "security": [
-          {
-            "Agency-Access": []
+            "Agency-Access": [
+              "saas/company.read"
+            ]
           }
         ]
       }
@@ -1706,7 +71,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
             }
           },
           {
@@ -1714,8 +80,8 @@
             "required": true,
             "in": "path",
             "description": "Location ID (Sub-account) to allow attach rebilling for",
-            "example": "AUKAtFVo0lWezBsBQ3FE",
             "schema": {
+              "example": "AUKAtFVo0lWezBsBQ3FE",
               "type": "string"
             }
           }
@@ -1792,19 +158,23 @@
             }
           }
         },
-        "tags": ["Saas"],
+        "tags": [
+          "SaaS"
+        ],
         "security": [
           {
-            "Agency-Access": ["saas/company.read"]
+            "Agency-Access": [
+              "saas/company.write"
+            ]
           }
         ]
       }
     },
-    "/saas-api/public-api/companies/{companyId}/locations/{locationId}/wallet-balance": {
-      "get": {
-        "operationId": "getLocationWalletBalance",
-        "summary": "Get Location Wallet Balance",
-        "description": "Fetch the wallet balance for a specific location. Returns a resource object with balance details.",
+    "/saas/bulk-disable-saas/{companyId}": {
+      "post": {
+        "operationId": "bulk-disable-saas",
+        "summary": "Disable SaaS for locations",
+        "description": "Disable SaaS for locations for given locationIds",
         "parameters": [
           {
             "name": "Version",
@@ -1815,7 +185,133 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDisableSaasDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Result of the bulk SaaS disable operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDisableSaasResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SaaS"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "saas/company.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/saas/bulk-enable-saas/{companyId}": {
+      "post": {
+        "operationId": "bulk-enable-saas",
+        "summary": "Bulk Enable SaaS",
+        "description": "Enable SaaS mode for multiple locations with support for both SaaS v1 and v2",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkEnableSaasRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Result of the bulk SaaS enable operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkEnableSaasResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SaaS"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "saas/company.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/saas/companies/{companyId}/locations/{locationId}/wallet-balance": {
+      "get": {
+        "operationId": "getLocationWalletBalance",
+        "x-version-removed": "v4",
+        "summary": "Get Location Wallet Balance",
+        "description": "Fetch the wallet balance for a specific location. Returns a resource object with balance details. **Deprecated:** this operation has moved to the Wallet API (`GET /wallet/balance?locationId={locationId}` with an Agency token, or `GET /wallet/balance` with a Sub-Account token) and will be removed from the SaaS API in the next version. Response shapes are unchanged, but no tenant id appears in the path: the agency comes from the token and the sub-account moves to a query parameter. Use the `wallet.readonly` scope.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
             }
           },
           {
@@ -1823,8 +319,8 @@
             "required": true,
             "in": "path",
             "description": "Company ID that owns the location",
-            "example": "5DP4iH6HLkQsiKESj6rh",
             "schema": {
+              "example": "5DP4iH6HLkQsiKESj6rh",
               "type": "string"
             }
           },
@@ -1833,8 +329,8 @@
             "required": true,
             "in": "path",
             "description": "Location ID to get wallet balance for",
-            "example": "AUKAtFVo0lWezBsBQ3FE",
             "schema": {
+              "example": "AUKAtFVo0lWezBsBQ3FE",
               "type": "string"
             }
           }
@@ -1892,7 +388,7 @@
           }
         },
         "tags": [
-          "Saas"
+          "SaaS"
         ],
         "security": [
           {
@@ -1900,14 +396,16 @@
               "saas/company.read"
             ]
           }
-        ]
+        ],
+        "deprecated": true
       }
     },
-    "/saas-api/public-api/companies/{companyId}/locations/{locationId}/wallet-balance/complimentary-credits": {
+    "/saas/companies/{companyId}/locations/{locationId}/wallet-balance/complimentary-credits": {
       "post": {
         "operationId": "updateLocationWalletBalance",
+        "x-version-removed": "v4",
         "summary": "Update Location Wallet Balance",
-        "description": "Update the wallet balance or complimentary credit settings for a specific location. Supports partial updates via updateMask field (AIP-134 compliant).",
+        "description": "Update the wallet balance or complimentary credit settings for a specific location. Supports partial updates via updateMask field (AIP-134 compliant). **Deprecated:** this operation has moved to the Wallet API (`POST /wallet/balance/complimentary-credits`) and will be removed from the SaaS API in the next version. Request and response shapes are unchanged except that `companyId` is resolved from the access token and `locationId` moves into the request body. Use an Agency access token carrying the `wallet.write` scope.",
         "parameters": [
           {
             "name": "Version",
@@ -1918,7 +416,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
             }
           },
           {
@@ -1926,8 +425,8 @@
             "required": true,
             "in": "path",
             "description": "Company ID that owns the location",
-            "example": "5DP4iH6HLkQsiKESj6rh",
             "schema": {
+              "example": "5DP4iH6HLkQsiKESj6rh",
               "type": "string"
             }
           },
@@ -1936,8 +435,8 @@
             "required": true,
             "in": "path",
             "description": "Location ID to update wallet balance for",
-            "example": "AUKAtFVo0lWezBsBQ3FE",
             "schema": {
+              "example": "AUKAtFVo0lWezBsBQ3FE",
               "type": "string"
             }
           }
@@ -2005,7 +504,837 @@
           }
         },
         "tags": [
-          "Saas"
+          "SaaS"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "saas/company.write"
+            ]
+          }
+        ],
+        "deprecated": true
+      }
+    },
+    "/saas/companies/{companyId}/wallet-transactions": {
+      "post": {
+        "operationId": "listAgencyWalletTransactions",
+        "x-version-removed": "v4",
+        "summary": "List agency wallet transactions",
+        "description": "Fetch paginated wallet transactions for an agency (company). Supports skip/limit pagination, date-range and charge-type filters, timezone normalization, and additional non-indexed filters in the request body. **Deprecated:** this operation has moved to the Wallet API (`POST /wallet/transactions`) and will be removed from the SaaS API in the next version. Request and response shapes are unchanged, but `companyId` is no longer part of the URL -- the agency is resolved from the access token. Use an Agency access token carrying the `wallet.readonly` scope.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "description": "Company ID to list transactions for",
+            "schema": {
+              "example": "5DP4iH6HLkQsiKESj6rh",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListWalletTransactionsV2RequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Wallet transactions retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListWalletTransactionsV2ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SaaS"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "saas/company.read"
+            ]
+          }
+        ],
+        "deprecated": true
+      }
+    },
+    "/saas/enable-saas/{locationId}": {
+      "post": {
+        "operationId": "enable-saas-location",
+        "summary": "Enable SaaS for Sub-Account (Formerly Location)",
+        "description": "Enable SaaS for Sub-Account (Formerly Location) based on the data provided\n\n:::info\nThis feature is only available on Agency Pro ($497) plan.\n:::",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnableSaasDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Result of enabling SaaS for the sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/EnableSaasResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EnableSaasV2ResponseDto"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SaaS"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "saas/company.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/saas/get-saas-subscription/{locationId}": {
+      "get": {
+        "operationId": "get-location-subscription",
+        "summary": "Get Location Subscription Details",
+        "description": "Fetch subscription details for a specific location from location metadata",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Subscription details for the sub-account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationSubscriptionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SaaS"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "saas/company.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/saas/locations": {
+      "get": {
+        "operationId": "locations",
+        "summary": "Get locations by stripeId with companyId",
+        "description": "Get locations by stripeCustomerId or stripeSubscriptionId with companyId",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "customerId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subscriptionId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sub-account (location) IDs matched by the given Stripe identifier.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "example": [
+                    "AUKAtFVo0lWezBsBQ3FE"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SaaS"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "saas/company.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/saas/locations/{locationId}/wallet-transactions": {
+      "post": {
+        "operationId": "listLocationWalletTransactions",
+        "x-version-removed": "v4",
+        "summary": "List location wallet transactions",
+        "description": "Fetch paginated wallet transactions for a sub-account (location). Supports skip/limit pagination, date-range and charge-type filters, timezone normalization, and additional non-indexed filters in the request body. **Deprecated:** this operation has moved to the Wallet API (`POST /wallet/transactions`) and will be removed from the SaaS API in the next version. Request and response shapes are unchanged, but the `locationId` is no longer part of the URL -- the sub-account is resolved from the access token. Use the `wallet.readonly` scope.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location ID to list transactions for",
+            "schema": {
+              "example": "AUKAtFVo0lWezBsBQ3FE",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListWalletTransactionsV2RequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Wallet transactions retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListWalletTransactionsV2ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SaaS"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "saas/location.read"
+            ]
+          }
+        ],
+        "deprecated": true
+      }
+    },
+    "/saas/pause/{locationId}": {
+      "post": {
+        "operationId": "pause-location",
+        "summary": "Pause location",
+        "description": "Pause Sub account for given locationId",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PauseLocationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "True when the pause/resume request was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean",
+                  "example": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SaaS"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "saas/company.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/saas/remove-attached-config/{locationId}": {
+      "post": {
+        "operationId": "remove-attached-config",
+        "summary": "Remove attached config",
+        "description": "Clears attached SaaS plan (attachPlanId/attachPriceId) and/or attached rebilling config from a sub-account in setup_pending, and sets suspendedInfo.payment_pending to false.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location ID (Sub-account) to remove attached config from",
+            "schema": {
+              "example": "AUKAtFVo0lWezBsBQ3FE",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveAttachedConfigDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Attached config removed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemoveAttachedConfigResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceNotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable entity (e.g. sub-account already in saas mode activated, not in setup_pending state, or no attached config found)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SaaS"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "saas/company.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/saas/saas-locations/{companyId}": {
+      "get": {
+        "operationId": "get-saas-locations",
+        "summary": "Get SaaS Locations",
+        "description": "Fetch all SaaS-activated locations for a company with pagination",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated SaaS-enabled sub-accounts for the company.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSaasLocationsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SaaS"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "saas/company.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/saas/saas-plan/{planId}": {
+      "get": {
+        "operationId": "get-saas-plan",
+        "summary": "Get SaaS Plan",
+        "description": "Fetch a specific SaaS plan by plan ID",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "planId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested SaaS plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaasPlanResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SaaS"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "saas/company.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/saas/update-rebilling/{companyId}": {
+      "post": {
+        "operationId": "update-rebilling",
+        "summary": "Update Rebilling",
+        "description": "Bulk update rebilling for given locationIds",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRebillingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Result of the bulk rebilling update.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateRebillingResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SaaS"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "saas/company.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/saas/update-saas-subscription/{locationId}": {
+      "put": {
+        "operationId": "generate-payment-link",
+        "summary": "Update SaaS subscription",
+        "description": "Update SaaS subscription for given locationId and customerId",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSubscriptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledgement that the subscription update has been queued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "example": "subscription update for location: AUKAtFVo0lWezBsBQ3FE is in process"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SaaS"
         ],
         "security": [
           {
@@ -2020,12 +1349,16 @@
   "info": {
     "title": "SaaS API",
     "description": "API Service for SaaS",
-    "version": "1.0",
+    "version": "v3",
     "contact": {}
   },
   "tags": [
     {
-      "name": "Saas",
+      "name": "saas",
+      "description": "API Service for SaaS"
+    },
+    {
+      "name": "SaaS",
       "description": "API Service for SaaS"
     }
   ],
@@ -2039,64 +1372,35 @@
       "bearer": {
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "name": "token-id",
-        "in": "header",
-        "description": "Use the Access Token generated by exchanging API Key for token id",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
         "type": "http"
       },
       "Location-Access": {
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "name": "Authorization",
-        "in": "header",
-        "description": "Use the Access Token generated with user type as Location",
+        "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
+        "type": "http"
+      },
+      "Location-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Use the Access Token generated with user type as Sub-Account.",
         "type": "http"
       },
       "Agency-Access": {
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "name": "Authorization",
-        "in": "header",
-        "description": "Use the Access Token generated with user type as Company",
+        "description": "Use the Access Token generated with user type as Agency (OR) Private Integration Token of Agency.",
+        "type": "http"
+      },
+      "Agency-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Use the Access Token generated with user type as Agency.",
         "type": "http"
       }
     },
     "schemas": {
-      "BadRequestDTO": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "example": 400,
-            "description": "Status code"
-          },
-          "message": {
-            "type": "string",
-            "example": "Bad Request",
-            "description": "Error message"
-          }
-        }
-      },
-      "UnauthorizedDTO": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "example": 401,
-            "description": "Status code"
-          },
-          "message": {
-            "type": "string",
-            "example": "Invalid token: access token is invalid",
-            "description": "Error message"
-          },
-          "error": {
-            "type": "string",
-            "example": "Unauthorized",
-            "description": "Error message"
-          }
-        }
-      },
       "ResourceNotFoundDTO": {
         "type": "object",
         "properties": {
@@ -2179,16 +1483,14 @@
       "BulkDisableSaasResponseDto": {
         "type": "object",
         "properties": {
-          "data": {
-            "type": "object",
-            "description": "Response data from the bulk disable SaaS operation",
-            "example": {
-              "msg": "success"
-            }
+          "msg": {
+            "type": "string",
+            "description": "Status message returned by the bulk disable SaaS operation",
+            "example": "success"
           }
         },
         "required": [
-          "data"
+          "msg"
         ]
       },
       "EnableSaasDto": {
@@ -2255,19 +1557,25 @@
       },
       "EnableSaasResponseDto": {
         "type": "object",
+        "description": "SaaS v1 enable response (proxied from the internal enable-saas API).",
         "properties": {
-          "data": {
-            "type": "object",
-            "description": "Response data from the enable SaaS operation",
-            "example": {
-              "customer_id": "cus_1QDPY5FpU9DlKp7RQ8BXfywx",
-              "ok": true,
-              "paymentMethodAdded": true
-            }
+          "customer_id": {
+            "type": "string",
+            "example": "cus_1QDPY5FpU9DlKp7RQ8BXfywx"
+          },
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "paymentMethodAdded": {
+            "type": "boolean",
+            "example": true
           }
         },
         "required": [
-          "data"
+          "customer_id",
+          "ok",
+          "paymentMethodAdded"
         ]
       },
       "PauseLocationDto": {
@@ -2297,23 +1605,20 @@
             "description": "The product to update rebilling for",
             "example": "contentAI",
             "enum": [
-              "contentAI",
               "workflow_premium_actions",
+              "EmailVerification",
+              "contentAI",
               "workflow_ai",
-              "conversationAI",
-              "EmailNotification",
               "whatsApp",
               "reviewsAI",
-              "VERIFIED_CALLER_ID",
-              "WALLET_SALES_TAX",
-              "NOTIFICATION_SMS",
-              "EmailSmtp",
-              "EmailVerification",
-              "autoCompleteAddress",
-              "funnelAI",
               "domainPurchase",
-              "Phone",
-              "Email"
+              "agentStudio",
+              "askai",
+              "aiStudio",
+              "conversation_AI",
+              "voiceAI",
+              "Email",
+              "Phone"
             ]
           },
           "locationIds": {
@@ -2362,10 +1667,33 @@
             "type": "boolean",
             "description": "Indicates if the rebilling update was successful",
             "example": true
+          },
+          "location_updated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "IDs of the sub-accounts whose rebilling was updated",
+            "example": [
+              "AUKAtFVo0lWezBsBQ3FE"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable summary of the outcome (present on success/partial updates)",
+            "example": "Rebilling updated for 3 locations."
+          },
+          "error": {
+            "type": "string",
+            "nullable": true,
+            "description": "Reason some or all locations failed to update; null on full success",
+            "example": "Saas Mode not activated"
           }
         },
         "required": [
-          "success"
+          "success",
+          "location_updated",
+          "error"
         ]
       },
       "AgencyPlanResponseDto": {
@@ -2393,6 +1721,18 @@
               "gmb-messaging",
               "web-chat",
               "reputation-management"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "features": {
+            "description": "Array of v2 feature-permission feature IDs included in the plan. This is the v2-native representation of the plan entitlements (the successor to `saasProducts`); the two are kept in sync via the plan create/update dual-write.",
+            "example": [
+              "contacts-conversations",
+              "web-chat",
+              "workflows"
             ],
             "type": "array",
             "items": {
@@ -2821,6 +2161,18 @@
               "type": "string"
             }
           },
+          "features": {
+            "description": "Array of v2 feature-permission feature IDs included in the plan. This is the v2-native representation of the plan entitlements (the successor to `saasProducts`); the two are kept in sync via the plan create/update dual-write.",
+            "example": [
+              "contacts-conversations",
+              "web-chat",
+              "workflows"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "addOns": {
             "description": "Array of add-ons included in the plan",
             "example": [
@@ -2989,21 +2341,24 @@
         "properties": {
           "enabled": {
             "type": "boolean",
-            "description": "Enable rebilling for the product",
+            "description": "Enable rebilling for this product",
             "example": true
           },
           "markup": {
             "type": "number",
-            "description": "Additional value to be added in terms of percentage",
-            "example": 300
+            "description": "Markup multiplier applied on top of the base price, from 1 (1x) to 10 (10x). For domainPurchase the maximum is 3 (3x). Converted internally to a percentage markup (e.g. 2 -> 100%, 3 -> 200%).",
+            "example": 3
           },
           "price": {
             "type": "number",
-            "description": "Product price override",
+            "description": "Base price per unit (only applicable for usage based products like EmailVerification, agentStudio, contentAI)",
             "example": 0.0025
           }
         },
-        "required": ["enabled", "markup"]
+        "required": [
+          "enabled",
+          "markup"
+        ]
       },
       "AllowAttachRebillingDto": {
         "type": "object",
@@ -3015,7 +2370,7 @@
           },
           "attachedRebillingConfig": {
             "type": "object",
-            "description": "Map of rebilling product code to its config. When provided, this gets stored on the sub-account so it can be applied when the rebilling config is created. Omit to only mark the sub-account as awaiting rebilling attach without any pre-configured products. Possible product keys: `contentAI`, `workflow_premium_actions`, `workflow_ai`, `conversationAI`, `whatsApp`, `reviewsAI`, `EmailVerification`, `funnelAI`, `domainPurchase`, `Phone`, `Email`, `agentStudio`, `askai`, `aiStudio`.",
+            "description": "Map of rebilling product code to its config. When provided, this gets stored on the sub-account so it can be applied when the rebilling config is created. Omit to only mark the sub-account as awaiting rebilling attach without any pre-configured products. Possible product keys: `contentAI`, `workflow_premium_actions`, `workflow_ai`, `conversationAI`, `whatsApp`, `reviewsAI`, `EmailVerification`, `domainPurchase`, `Phone`, `Email`, `agentStudio`, `askai`, `aiStudio`.",
             "example": {
               "EmailVerification": {
                 "enabled": true,
@@ -3046,7 +2401,9 @@
             }
           }
         },
-        "required": ["companyId"]
+        "required": [
+          "companyId"
+        ]
       },
       "AllowAttachRebillingResponseDto": {
         "type": "object",
@@ -3074,17 +2431,185 @@
                 "enabled": true,
                 "markup": 200
               }
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AttachedRebillingProductConfigDto"
             }
           }
         },
-        "required": ["success", "locationId", "attachedRebillingConfig"]
+        "required": [
+          "success",
+          "locationId",
+          "attachedRebillingConfig"
+        ]
+      },
+      "RemoveAttachedConfigDto": {
+        "type": "object",
+        "properties": {
+          "companyId": {
+            "type": "string",
+            "description": "Company ID owning the location",
+            "example": "5DP4iH6HLkQsiKESj6rh"
+          }
+        },
+        "required": [
+          "companyId"
+        ]
+      },
+      "RemoveAttachedConfigResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Indicates if the remove attached config operation succeeded",
+            "example": true
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location ID the attached config was removed from",
+            "example": "AUKAtFVo0lWezBsBQ3FE"
+          },
+          "removedAttachedPlan": {
+            "type": "boolean",
+            "description": "Whether an attached SaaS plan was cleared",
+            "example": true
+          },
+          "removedAttachedRebilling": {
+            "type": "boolean",
+            "description": "Whether attached rebilling config was cleared",
+            "example": false
+          }
+        },
+        "required": [
+          "success",
+          "locationId",
+          "removedAttachedPlan",
+          "removedAttachedRebilling"
+        ]
+      },
+      "WalletTransactionsV2FilterDto": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Filter by location ID",
+            "example": "AUKAtFVo0lWezBsBQ3FE"
+          },
+          "settlementTime": {
+            "type": "object",
+            "description": "Settlement time range filter",
+            "example": {
+              "from": "2024-01-01T00:00:00.000Z",
+              "to": "2024-03-31T23:59:59.999Z"
+            }
+          },
+          "chargeType": {
+            "description": "Charge type filter",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "example": "Email"
+          }
+        }
+      },
+      "ListWalletTransactionsV2RequestDto": {
+        "type": "object",
+        "properties": {
+          "skip": {
+            "type": "number",
+            "description": "Number of records to skip for pagination. Defaults to 0 when omitted.",
+            "example": 0,
+            "minimum": 0
+          },
+          "limit": {
+            "type": "number",
+            "description": "Maximum number of records to return. Capped at 1000 per request.",
+            "example": 100,
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "filters": {
+            "description": "Transaction filters",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WalletTransactionsV2FilterDto"
+              }
+            ]
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Timezone for date normalization",
+            "example": "UTC"
+          },
+          "users": {
+            "description": "User identifiers to scope transaction results",
+            "type": "array",
+            "items": {
+              "type": "array"
+            }
+          },
+          "additionalFilter": {
+            "type": "object",
+            "description": "Additional non-indexed filters",
+            "example": {
+              "messageId": "msg_123"
+            }
+          }
+        }
+      },
+      "ListWalletTransactionsV2ResponseDto": {
+        "type": "object",
+        "properties": {
+          "transactions": {
+            "description": "Flat list of normalized wallet transaction records returned from the wallet service",
+            "items": {
+              "type": "array"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "transactions"
+        ]
+      },
+      "EnableSaasV2ResponseDto": {
+        "type": "object",
+        "description": "SaaS v2 enable response (returned when isSaaSV2 is true).",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "example": "AUKAtFVo0lWezBsBQ3FE"
+          },
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "paymentMethodAdded": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "contactId",
+          "ok",
+          "paymentMethodAdded"
+        ]
       }
     }
   },
   "x-tagGroups": {
-    "name": "Saas",
+    "name": "SaaS",
     "tags": [
-      "Saas"
+      "saas",
+      "SaaS"
     ]
   }
 }

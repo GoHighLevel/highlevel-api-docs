@@ -1,17 +1,747 @@
 {
   "openapi": "3.0.0",
   "paths": {
-    "/brand-boards/{locationId}": {
+    "/brand-boards/public/v1/locations/{locationId}/voices": {
       "get": {
-        "operationId": "getBrandBoardsByLocation",
-        "summary": "Get Brand Boards",
-        "description": "Retrieves all Brand Boards for a specific location",
+        "operationId": "list-brand-voices-v1",
+        "x-version-removed": "v3",
+        "summary": "List Brand Voices",
+        "description": "Get list of brand voices for a location",
+        "deprecated": true,
         "parameters": [
           {
             "name": "locationId",
             "required": true,
             "in": "path",
+            "description": "Location ID",
             "schema": {
+              "example": "oHJiAh0wDG3BzmzACVD6",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of brand voices to return. Defaults to 10, minimum is 1, maximum is 20",
+            "schema": {
+              "minimum": 1,
+              "maximum": 20,
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Number of brand voices to skip for pagination. Defaults to 0, minimum is 0",
+            "schema": {
+              "minimum": 0,
+              "default": 0,
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search text for brand voice name",
+            "schema": {
+              "example": "My Brand Voice",
+              "type": "string"
+            }
+          },
+          {
+            "name": "deleted",
+            "required": false,
+            "in": "query",
+            "description": "Whether to return deleted brand voices. Defaults to false",
+            "schema": {
+              "default": false,
+              "example": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListBrandVoicesPublicV1ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not have access to this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Brand Voices"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "brand-boards/voices.readonly"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "operationId": "create-brand-voice-v1",
+        "x-version-removed": "v3",
+        "summary": "Create Brand Voice",
+        "description": "Create a brand voice for a location",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location ID",
+            "schema": {
+              "example": "oHJiAh0wDG3BzmzACVD6",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBrandVoicePublicV1BodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateBrandVoicePublicV1ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not have access to this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Brand Voices"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "brand-boards/voices.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/brand-boards/public/v1/locations/{locationId}/voices/{brandVoiceId}": {
+      "get": {
+        "operationId": "get-brand-voice-v1",
+        "x-version-removed": "v3",
+        "summary": "Get Brand Voice",
+        "description": "Get a brand voice by ID",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location ID",
+            "schema": {
+              "example": "oHJiAh0wDG3BzmzACVD6",
+              "type": "string"
+            }
+          },
+          {
+            "name": "brandVoiceId",
+            "required": true,
+            "in": "path",
+            "description": "Brand voice ID",
+            "schema": {
+              "example": "507f1f77bcf86cd799439011",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetBrandVoicePublicV1ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not have access to this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Brand Voices"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "brand-boards/voices.readonly"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "update-brand-voice-v1",
+        "x-version-removed": "v3",
+        "summary": "Update Brand Voice",
+        "description": "Update a brand voice by ID",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location ID",
+            "schema": {
+              "example": "oHJiAh0wDG3BzmzACVD6",
+              "type": "string"
+            }
+          },
+          {
+            "name": "brandVoiceId",
+            "required": true,
+            "in": "path",
+            "description": "Brand voice ID",
+            "schema": {
+              "example": "507f1f77bcf86cd799439011",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBrandVoicePublicV1BodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateBrandVoicePublicV1ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not have access to this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Brand Voices"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "brand-boards/voices.write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "delete-brand-voice-v1",
+        "x-version-removed": "v3",
+        "summary": "Delete Brand Voice",
+        "description": "Delete a brand voice by ID",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location ID",
+            "schema": {
+              "example": "oHJiAh0wDG3BzmzACVD6",
+              "type": "string"
+            }
+          },
+          {
+            "name": "brandVoiceId",
+            "required": true,
+            "in": "path",
+            "description": "Brand voice ID",
+            "schema": {
+              "example": "507f1f77bcf86cd799439011",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteBrandVoicePublicV1ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not have access to this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Brand Voices"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "brand-boards/voices.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/brand-boards/public/v1/locations/{locationId}/voices/{brandVoiceId}/default": {
+      "post": {
+        "operationId": "set-default-brand-voice-v1",
+        "x-version-removed": "v3",
+        "summary": "Set Default Brand Voice",
+        "description": "Set a brand voice as the default for a location. The previous default will be unset.",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location ID",
+            "schema": {
+              "example": "oHJiAh0wDG3BzmzACVD6",
+              "type": "string"
+            }
+          },
+          {
+            "name": "brandVoiceId",
+            "required": true,
+            "in": "path",
+            "description": "Brand voice ID",
+            "schema": {
+              "example": "507f1f77bcf86cd799439011",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetDefaultBrandVoicePublicV1ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not have access to this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Brand Voices"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "brand-boards/voices.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/brand-boards/{locationId}": {
+      "get": {
+        "operationId": "getBrandBoardsByLocation",
+        "x-version-removed": "v3",
+        "summary": "Get Brand Boards",
+        "description": "Retrieves all brand boards for a specific location. Use the v3 design-kit endpoints instead.",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location ID where the brand boards exist",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
               "type": "string"
             }
           },
@@ -66,7 +796,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-07-28"]
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
             }
           }
         ],
@@ -124,17 +857,23 @@
         },
         "security": [
           {
-            "Location-Access": ["brand-boards/design-kit.readonly"]
+            "Location-Access": [
+              "brand-boards/design-kit.readonly"
+            ]
           }
         ],
-        "tags": ["Brand Boards"]
+        "tags": [
+          "Brand Boards"
+        ]
       }
     },
     "/brand-boards/{locationId}/{id}": {
       "get": {
         "operationId": "getBrandBoardById",
+        "x-version-removed": "v3",
         "summary": "Get Brand Board",
-        "description": "Retrieves a specific Brand Board by its ID",
+        "description": "Retrieves a specific brand board by its ID. Use the v3 design-kit endpoints instead.",
+        "deprecated": true,
         "parameters": [
           {
             "name": "locationId",
@@ -163,7 +902,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-07-28"]
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
             }
           }
         ],
@@ -231,15 +973,21 @@
         },
         "security": [
           {
-            "Location-Access": ["brand-boards/design-kit.readonly"]
+            "Location-Access": [
+              "brand-boards/design-kit.readonly"
+            ]
           }
         ],
-        "tags": ["Brand Boards"]
+        "tags": [
+          "Brand Boards"
+        ]
       },
       "patch": {
         "operationId": "updateBrandBoard",
+        "x-version-removed": "v3",
         "summary": "Update a Brand Board",
-        "description": "Updates an existing Brand Board",
+        "description": "Updates an existing brand board. Use the v3 design-kit endpoints instead.",
+        "deprecated": true,
         "parameters": [
           {
             "name": "locationId",
@@ -268,7 +1016,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-07-28"]
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
             }
           }
         ],
@@ -346,15 +1097,21 @@
         },
         "security": [
           {
-            "Location-Access": ["brand-boards/design-kit.write"]
+            "Location-Access": [
+              "brand-boards/design-kit.write"
+            ]
           }
         ],
-        "tags": ["Brand Boards"]
+        "tags": [
+          "Brand Boards"
+        ]
       },
       "delete": {
         "operationId": "deleteBrandBoard",
+        "x-version-removed": "v3",
         "summary": "Delete a Brand Board",
-        "description": "Deletes a Brand Board",
+        "description": "Deletes a brand board. Use the v3 design-kit endpoints instead.",
+        "deprecated": true,
         "parameters": [
           {
             "name": "locationId",
@@ -383,7 +1140,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-07-28"]
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
             }
           }
         ],
@@ -451,17 +1211,23 @@
         },
         "security": [
           {
-            "Location-Access": ["brand-boards/design-kit.write"]
+            "Location-Access": [
+              "brand-boards/design-kit.write"
+            ]
           }
         ],
-        "tags": ["Brand Boards"]
+        "tags": [
+          "Brand Boards"
+        ]
       }
     },
     "/brand-boards/": {
       "post": {
         "operationId": "createBrandBoard",
+        "x-version-removed": "v3",
         "summary": "Create a new brand board",
-        "description": "Creates a new brand board with logos, colors, and fonts",
+        "description": "Creates a new brand board. Use the v3 design-kit endpoints instead.",
+        "deprecated": true,
         "parameters": [
           {
             "name": "Version",
@@ -470,7 +1236,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["2021-07-28"]
+              "enum": [
+                "2021-07-28"
+              ],
+              "example": "2021-07-28"
             }
           }
         ],
@@ -538,10 +1307,14 @@
         },
         "security": [
           {
-            "Location-Access": ["brand-boards/design-kit.write"]
+            "Location-Access": [
+              "brand-boards/design-kit.write"
+            ]
           }
         ],
-        "tags": ["Brand Boards"]
+        "tags": [
+          "Brand Boards"
+        ]
       }
     }
   },
@@ -554,6 +1327,10 @@
   "tags": [
     {
       "name": "Brand Boards",
+      "description": "Documentation for Brand Boards API"
+    },
+    {
+      "name": "Brand Voices",
       "description": "Documentation for Brand Boards API"
     }
   ],
@@ -606,6 +1383,695 @@
       }
     },
     "schemas": {
+      "BrandVoicePublicV1Dto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Brand voice ID",
+            "example": "507f1f77bcf86cd799439011"
+          },
+          "name": {
+            "type": "string",
+            "description": "Brand voice name",
+            "example": "My Brand Voice"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether this is the default brand voice",
+            "example": false
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp",
+            "example": "2024-01-05T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last update timestamp",
+            "example": "2024-01-05T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isDefault",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ListBrandVoicesPublicV1ResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "List of brand voices",
+            "example": [
+              {
+                "id": "507f1f77bcf86cd799439011",
+                "name": "My Brand Voice",
+                "isDefault": false,
+                "createdAt": "2024-01-05T12:00:00.000Z",
+                "updatedAt": "2024-01-05T12:00:00.000Z"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandVoicePublicV1Dto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Total count of brand voices",
+            "example": 25
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Trace ID of request",
+            "example": "019e4ef5-a65e-4198-8cf9-8e93dca9bda4"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "InvalidLocationDTO": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code for invalid location access",
+            "example": 403
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message describing the location access failure",
+            "example": "The token does not have access to this location"
+          }
+        }
+      },
+      "NotFoundDTO": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code for not found",
+            "example": 404
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message describing the not found failure",
+            "example": "Not Found"
+          },
+          "error": {
+            "type": "string",
+            "description": "Error type identifier",
+            "example": "The requested resource was not found"
+          }
+        }
+      },
+      "BrandVoiceAnswersDto": {
+        "type": "object",
+        "properties": {
+          "brandName": {
+            "type": "string",
+            "description": "Brand Name",
+            "example": "Acme Inc"
+          },
+          "toneOfVoice": {
+            "type": "string",
+            "description": "Tone of Voice",
+            "example": "Professional and friendly"
+          },
+          "targetAudience": {
+            "type": "string",
+            "description": "Target Audience",
+            "example": "Small business owners"
+          },
+          "customerPainPoints": {
+            "type": "string",
+            "description": "Customer Pain Points",
+            "example": "Difficulty with time management"
+          },
+          "businessType": {
+            "type": "string",
+            "description": "Business Type",
+            "example": "Software Development"
+          },
+          "companyWebsite": {
+            "type": "string",
+            "description": "Company Website",
+            "example": "https://example.com"
+          },
+          "companyEmail": {
+            "type": "string",
+            "description": "Company Email",
+            "example": "contact@example.com"
+          },
+          "companyAddress": {
+            "type": "string",
+            "description": "Company Address",
+            "example": "123 Main St, Anytown, CA"
+          },
+          "phone": {
+            "type": "object",
+            "description": "Phone Information",
+            "example": {
+              "phoneNumber": "5551234567",
+              "countryCode": "US"
+            }
+          },
+          "businessHours": {
+            "type": "string",
+            "description": "Business Hours",
+            "example": "Mon-Fri 9am-5pm"
+          },
+          "brandPromise": {
+            "type": "string",
+            "description": "Brand Promise",
+            "example": "We deliver on time, every time"
+          },
+          "brandValues": {
+            "type": "string",
+            "description": "Brand Values",
+            "example": "Integrity, Excellence, Innovation"
+          },
+          "brandPurpose": {
+            "type": "string",
+            "description": "Brand Purpose",
+            "example": "To empower small businesses with technology"
+          },
+          "competitiveAdvantage": {
+            "type": "string",
+            "description": "Competitive Advantage",
+            "example": "Proprietary AI technology"
+          },
+          "risksOfInaction": {
+            "type": "string",
+            "description": "Risks of Inaction",
+            "example": "Falling behind competitors"
+          },
+          "uniqueSellingProposition": {
+            "type": "string",
+            "description": "Unique Selling Proposition",
+            "example": "The only solution that integrates with all major platforms"
+          },
+          "callToAction": {
+            "type": "string",
+            "description": "Call to Action",
+            "example": "Schedule a demo today"
+          }
+        },
+        "required": [
+          "brandName",
+          "toneOfVoice",
+          "targetAudience",
+          "customerPainPoints"
+        ]
+      },
+      "CreateBrandVoicePublicV1BodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name",
+            "example": "My Brand Voice"
+          },
+          "type": {
+            "type": "string",
+            "description": "Creation type. \"manual\" creates with provided custom answers, \"url\" generates answers from a website, \"description\" generates answers from a text description",
+            "enum": [
+              "manual",
+              "url",
+              "description"
+            ],
+            "example": "manual"
+          },
+          "url": {
+            "type": "string",
+            "description": "Website URL to generate brand voice from. Required when type is \"url\"",
+            "example": "https://example.com"
+          },
+          "description": {
+            "type": "string",
+            "description": "Company description to generate brand voice from. Required when type is \"description\", optional when type is \"url\"",
+            "example": "We are a tech company focused on innovative solutions for small businesses"
+          },
+          "answers": {
+            "description": "Brand voice answers. Required when type is \"manual\"",
+            "example": {
+              "brandName": "Acme Inc",
+              "toneOfVoice": "Professional and friendly",
+              "targetAudience": "Small business owners",
+              "customerPainPoints": "Difficulty with time management"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BrandVoiceAnswersDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "BrandVoiceAnswersPublicV1Dto": {
+        "type": "object",
+        "properties": {
+          "brandName": {
+            "type": "string",
+            "description": "Brand Name",
+            "example": "Acme Inc"
+          },
+          "toneOfVoice": {
+            "type": "string",
+            "description": "Tone of Voice",
+            "example": "Professional and friendly"
+          },
+          "targetAudience": {
+            "type": "string",
+            "description": "Target Audience",
+            "example": "Small business owners"
+          },
+          "customerPainPoints": {
+            "type": "string",
+            "description": "Customer Pain Points",
+            "example": "Difficulty with time management"
+          },
+          "businessType": {
+            "type": "string",
+            "description": "Business Type",
+            "example": "Software Development"
+          },
+          "companyWebsite": {
+            "type": "string",
+            "description": "Company Website",
+            "example": "https://example.com"
+          },
+          "companyEmail": {
+            "type": "string",
+            "description": "Company Email",
+            "example": "contact@example.com"
+          },
+          "companyAddress": {
+            "type": "string",
+            "description": "Company Address",
+            "example": "123 Main St, Anytown, CA"
+          },
+          "phone": {
+            "type": "object",
+            "description": "Phone Information",
+            "example": {
+              "phoneNumber": "5551234567",
+              "countryCode": "US"
+            }
+          },
+          "businessHours": {
+            "type": "string",
+            "description": "Business Hours",
+            "example": "Mon-Fri 9am-5pm"
+          },
+          "brandPromise": {
+            "type": "string",
+            "description": "Brand Promise",
+            "example": "We deliver on time, every time"
+          },
+          "brandValues": {
+            "type": "string",
+            "description": "Brand Values",
+            "example": "Integrity, Excellence, Innovation"
+          },
+          "brandPurpose": {
+            "type": "string",
+            "description": "Brand Purpose",
+            "example": "To empower small businesses with technology"
+          },
+          "competitiveAdvantage": {
+            "type": "string",
+            "description": "Competitive Advantage",
+            "example": "Proprietary AI technology"
+          },
+          "risksOfInaction": {
+            "type": "string",
+            "description": "Risks of Inaction",
+            "example": "Falling behind competitors"
+          },
+          "uniqueSellingProposition": {
+            "type": "string",
+            "description": "Unique Selling Proposition",
+            "example": "The only solution that integrates with all major platforms"
+          },
+          "callToAction": {
+            "type": "string",
+            "description": "Call to Action",
+            "example": "Schedule a demo today"
+          }
+        }
+      },
+      "CreateBrandVoicePublicV1ResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Brand voice ID",
+            "example": "507f1f77bcf86cd799439011"
+          },
+          "name": {
+            "type": "string",
+            "description": "Brand voice name",
+            "example": "My Brand Voice"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether this is the default brand voice",
+            "example": false
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp",
+            "example": "2024-01-05T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last update timestamp",
+            "example": "2024-01-05T12:00:00.000Z"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location ID",
+            "example": "oHJiAh0wDG3BzmzACVD6"
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Whether the brand voice has been soft deleted",
+            "example": false
+          },
+          "answers": {
+            "description": "Brand voice answers",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BrandVoiceAnswersPublicV1Dto"
+              }
+            ]
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Trace ID of request",
+            "example": "019e4ef5-a65e-4198-8cf9-8e93dca9bda4"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isDefault",
+          "createdAt",
+          "updatedAt",
+          "locationId",
+          "deleted"
+        ]
+      },
+      "GetBrandVoicePublicV1ResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Brand voice ID",
+            "example": "507f1f77bcf86cd799439011"
+          },
+          "name": {
+            "type": "string",
+            "description": "Brand voice name",
+            "example": "My Brand Voice"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether this is the default brand voice",
+            "example": false
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp",
+            "example": "2024-01-05T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last update timestamp",
+            "example": "2024-01-05T12:00:00.000Z"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location ID",
+            "example": "oHJiAh0wDG3BzmzACVD6"
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Whether the brand voice has been soft deleted",
+            "example": false
+          },
+          "answers": {
+            "description": "Brand voice answers",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BrandVoiceAnswersPublicV1Dto"
+              }
+            ]
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Trace ID of request",
+            "example": "019e4ef5-a65e-4198-8cf9-8e93dca9bda4"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isDefault",
+          "createdAt",
+          "updatedAt",
+          "locationId",
+          "deleted"
+        ]
+      },
+      "UpdateBrandVoiceAnswersDto": {
+        "type": "object",
+        "properties": {
+          "brandName": {
+            "type": "string",
+            "description": "Brand Name",
+            "example": "Acme Inc"
+          },
+          "toneOfVoice": {
+            "type": "string",
+            "description": "Tone of Voice",
+            "example": "Professional and friendly"
+          },
+          "targetAudience": {
+            "type": "string",
+            "description": "Target Audience",
+            "example": "Small business owners"
+          },
+          "customerPainPoints": {
+            "type": "string",
+            "description": "Customer Pain Points",
+            "example": "Difficulty with time management"
+          },
+          "businessType": {
+            "type": "string",
+            "description": "Business Type",
+            "example": "Software Development"
+          },
+          "companyWebsite": {
+            "type": "string",
+            "description": "Company Website",
+            "example": "https://example.com"
+          },
+          "companyEmail": {
+            "type": "string",
+            "description": "Company Email",
+            "example": "contact@example.com"
+          },
+          "companyAddress": {
+            "type": "string",
+            "description": "Company Address",
+            "example": "123 Main St, Anytown, CA"
+          },
+          "phone": {
+            "type": "object",
+            "description": "Phone Information",
+            "example": {
+              "phoneNumber": "5551234567",
+              "countryCode": "US"
+            }
+          },
+          "businessHours": {
+            "type": "string",
+            "description": "Business Hours",
+            "example": "Mon-Fri 9am-5pm"
+          },
+          "brandPromise": {
+            "type": "string",
+            "description": "Brand Promise",
+            "example": "We deliver on time, every time"
+          },
+          "brandValues": {
+            "type": "string",
+            "description": "Brand Values",
+            "example": "Integrity, Excellence, Innovation"
+          },
+          "brandPurpose": {
+            "type": "string",
+            "description": "Brand Purpose",
+            "example": "To empower small businesses with technology"
+          },
+          "competitiveAdvantage": {
+            "type": "string",
+            "description": "Competitive Advantage",
+            "example": "Proprietary AI technology"
+          },
+          "risksOfInaction": {
+            "type": "string",
+            "description": "Risks of Inaction",
+            "example": "Falling behind competitors"
+          },
+          "uniqueSellingProposition": {
+            "type": "string",
+            "description": "Unique Selling Proposition",
+            "example": "The only solution that integrates with all major platforms"
+          },
+          "callToAction": {
+            "type": "string",
+            "description": "Call to Action",
+            "example": "Schedule a demo today"
+          }
+        }
+      },
+      "UpdateBrandVoicePublicV1BodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name",
+            "example": "My Brand Voice"
+          },
+          "answers": {
+            "description": "Updated answers",
+            "example": {
+              "brandName": "Brand Name",
+              "toneOfVoice": "Friendly"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UpdateBrandVoiceAnswersDto"
+              }
+            ]
+          }
+        }
+      },
+      "UpdateBrandVoicePublicV1ResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Brand voice ID",
+            "example": "507f1f77bcf86cd799439011"
+          },
+          "name": {
+            "type": "string",
+            "description": "Brand voice name",
+            "example": "My Brand Voice"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether this is the default brand voice",
+            "example": false
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp",
+            "example": "2024-01-05T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last update timestamp",
+            "example": "2024-01-05T12:00:00.000Z"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location ID",
+            "example": "oHJiAh0wDG3BzmzACVD6"
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Whether the brand voice has been soft deleted",
+            "example": false
+          },
+          "answers": {
+            "description": "Brand voice answers",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BrandVoiceAnswersPublicV1Dto"
+              }
+            ]
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Trace ID of request",
+            "example": "019e4ef5-a65e-4198-8cf9-8e93dca9bda4"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isDefault",
+          "createdAt",
+          "updatedAt",
+          "locationId",
+          "deleted"
+        ]
+      },
+      "DeleteBrandVoicePublicV1ResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "description": "Whether the brand voice is deleted",
+            "example": true
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Trace ID of request",
+            "example": "019e4ef5-a65e-4198-8cf9-8e93dca9bda4"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "SetDefaultBrandVoicePublicV1ResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Whether the operation was successful",
+            "example": true
+          },
+          "brandVoiceId": {
+            "type": "string",
+            "description": "Brand voice ID that was set as default",
+            "example": "507f1f77bcf86cd799439011"
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Trace ID of request",
+            "example": "019e4ef5-a65e-4198-8cf9-8e93dca9bda4"
+          }
+        },
+        "required": [
+          "success",
+          "brandVoiceId"
+        ]
+      },
       "Logo": {
         "type": "object",
         "properties": {
@@ -630,7 +2096,10 @@
             "example": "/locations/ve9EPM428h8vShlRW1KT/logos/my-logo.png"
           }
         },
-        "required": ["id", "url", "label", "path"]
+        "required": [
+          "url",
+          "label"
+        ]
       },
       "Color": {
         "type": "object",
@@ -642,17 +2111,17 @@
           },
           "hexa": {
             "type": "string",
-            "description": "Color in HEXA format (with alpha)",
+            "description": "Color in 8-digit hexadecimal notation with alpha channel",
             "example": "#FF5733FF"
           },
           "rgba": {
             "type": "string",
-            "description": "Color in RGBA format",
+            "description": "Color with red, green, blue, and alpha channel values",
             "example": "rgba(255, 87, 51, 1)"
           },
           "hex": {
             "type": "string",
-            "description": "Color in HEX format",
+            "description": "Color in HEX format (3, 6, or 8 hex chars, optional #)",
             "example": "#FF5733"
           },
           "rgb": {
@@ -666,15 +2135,21 @@
             "example": "Brand Orange"
           }
         },
-        "required": ["id", "hexa", "rgba", "hex", "rgb", "label"]
+        "required": [
+          "hexa",
+          "rgba",
+          "hex",
+          "rgb",
+          "label"
+        ]
       },
       "Font": {
         "type": "object",
         "properties": {
-          "id": {
+          "_id": {
             "type": "string",
-            "description": "Unique identifier for the font",
-            "example": "font_def456"
+            "description": "Mongoose id; text styles reference a font by this",
+            "example": "6aacda2932de6c330015775f"
           },
           "font": {
             "type": "string",
@@ -692,7 +2167,98 @@
             "example": "Heading Font"
           }
         },
-        "required": ["id", "font", "fallback", "label"]
+        "required": [
+          "font",
+          "fallback",
+          "label"
+        ]
+      },
+      "TypographyStyle": {
+        "type": "object",
+        "properties": {
+          "fontId": {
+            "type": "string",
+            "description": "Id of the board font this style uses; unset falls back to the first board font",
+            "example": "6aacda2932de6c330015775f"
+          },
+          "fallback": {
+            "type": "string",
+            "description": "Fallback font family for this style",
+            "example": "sans-serif"
+          },
+          "fontSize": {
+            "type": "number",
+            "description": "Font size in px",
+            "example": 32
+          },
+          "fontWeight": {
+            "type": "number",
+            "description": "CSS numeric font weight",
+            "example": 700,
+            "enum": [
+              100,
+              200,
+              300,
+              400,
+              500,
+              600,
+              700,
+              800,
+              900
+            ]
+          },
+          "lineHeight": {
+            "type": "number",
+            "description": "Line height in px",
+            "example": 38
+          },
+          "letterSpacing": {
+            "type": "number",
+            "description": "Letter spacing (tracking) in px; may be negative",
+            "example": -0.5
+          }
+        }
+      },
+      "Typography": {
+        "type": "object",
+        "properties": {
+          "h1": {
+            "$ref": "#/components/schemas/TypographyStyle"
+          },
+          "h2": {
+            "$ref": "#/components/schemas/TypographyStyle"
+          },
+          "h3": {
+            "$ref": "#/components/schemas/TypographyStyle"
+          },
+          "h4": {
+            "$ref": "#/components/schemas/TypographyStyle"
+          },
+          "h5": {
+            "$ref": "#/components/schemas/TypographyStyle"
+          },
+          "h6": {
+            "$ref": "#/components/schemas/TypographyStyle"
+          },
+          "subtitle1": {
+            "$ref": "#/components/schemas/TypographyStyle"
+          },
+          "subtitle2": {
+            "$ref": "#/components/schemas/TypographyStyle"
+          },
+          "body1": {
+            "$ref": "#/components/schemas/TypographyStyle"
+          },
+          "body2": {
+            "$ref": "#/components/schemas/TypographyStyle"
+          },
+          "caption": {
+            "$ref": "#/components/schemas/TypographyStyle"
+          },
+          "overline": {
+            "$ref": "#/components/schemas/TypographyStyle"
+          }
+        }
       },
       "CreateBrandBoardParam": {
         "type": "object",
@@ -709,6 +2275,13 @@
           },
           "logos": {
             "description": "Array of logos for the brand board",
+            "example": [
+              {
+                "url": "https://storage.googleapis.com/bucket/logos/my-logo.png",
+                "label": "Primary Logo",
+                "path": "/locations/ve9EPM428h8vShlRW1KT/logos/my-logo.png"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Logo"
@@ -716,6 +2289,15 @@
           },
           "colors": {
             "description": "Array of colors for the brand board",
+            "example": [
+              {
+                "hexa": "#FF5733FF",
+                "rgba": "rgba(255, 87, 51, 1)",
+                "hex": "#FF5733",
+                "rgb": "rgb(255, 87, 51)",
+                "label": "Brand Orange"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Color"
@@ -723,10 +2305,32 @@
           },
           "fonts": {
             "description": "Array of fonts for the brand board",
+            "example": [
+              {
+                "font": "Montserrat",
+                "fallback": "sans-serif",
+                "label": "Heading Font"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Font"
             }
+          },
+          "typography": {
+            "description": "Type scale for the brand board. Merged per style; styles left out keep inheriting from the fonts above.",
+            "example": {
+              "h1": {
+                "fontId": "6aacda2932de6c330015775f",
+                "fontSize": 36,
+                "fontWeight": 700
+              }
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Typography"
+              }
+            ]
           },
           "default": {
             "type": "boolean",
@@ -746,11 +2350,24 @@
           "type": {
             "type": "string",
             "description": "Source type indicating how the brand board was created",
-            "enum": ["template", "blank", "snapshot"],
+            "enum": [
+              "template",
+              "blank",
+              "snapshot",
+              "url"
+            ],
             "example": "blank"
+          },
+          "url": {
+            "type": "string",
+            "description": "Website URL to extract design kit from (colors, fonts, logos)",
+            "example": "https://example.com"
           }
         },
-        "required": ["locationId", "name"]
+        "required": [
+          "locationId",
+          "name"
+        ]
       },
       "MetaData": {
         "type": "object",
@@ -774,9 +2391,52 @@
             "type": "string",
             "description": "How the brand board was created",
             "example": "blank",
-            "enum": ["template", "blank", "snapshot"]
+            "enum": [
+              "template",
+              "blank",
+              "snapshot",
+              "url"
+            ]
           }
         }
+      },
+      "MissingAssets": {
+        "type": "object",
+        "properties": {
+          "logos": {
+            "description": "Logo labels that used fallbacks",
+            "example": [
+              "Footer"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fonts": {
+            "description": "Font labels that used defaults",
+            "example": [
+              "Arial"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "colors": {
+            "description": "Color labels that used defaults",
+            "example": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "logos",
+          "fonts",
+          "colors"
+        ]
       },
       "GetBrandBoardSuccessDTO": {
         "type": "object",
@@ -798,6 +2458,13 @@
           },
           "logos": {
             "description": "Array of logos",
+            "example": [
+              {
+                "url": "https://storage.googleapis.com/bucket/logos/my-logo.png",
+                "label": "Primary Logo",
+                "path": "/locations/ve9EPM428h8vShlRW1KT/logos/my-logo.png"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Logo"
@@ -805,6 +2472,15 @@
           },
           "colors": {
             "description": "Array of brand colors",
+            "example": [
+              {
+                "hexa": "#FF5733FF",
+                "rgba": "rgba(255, 87, 51, 1)",
+                "hex": "#FF5733",
+                "rgb": "rgb(255, 87, 51)",
+                "label": "Brand Orange"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Color"
@@ -812,10 +2488,36 @@
           },
           "fonts": {
             "description": "Array of brand fonts",
+            "example": [
+              {
+                "font": "Montserrat",
+                "fallback": "sans-serif",
+                "label": "Heading Font"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Font"
             }
+          },
+          "typography": {
+            "description": "Resolved type scale. All 12 styles are always present.",
+            "example": {
+              "h1": {
+                "fontId": "6aacda2932de6c330015775f",
+                "font": "Montserrat",
+                "fallback": "sans-serif",
+                "fontSize": 36,
+                "fontWeight": 700,
+                "lineHeight": 44,
+                "letterSpacing": 0
+              }
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Typography"
+              }
+            ]
           },
           "default": {
             "type": "boolean",
@@ -850,6 +2552,14 @@
               }
             ]
           },
+          "missingAssets": {
+            "description": "Assets that used fallbacks/defaults (only returned when creating from URL)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MissingAssets"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string",
             "description": "Creation timestamp",
@@ -861,20 +2571,13 @@
             "example": "2024-01-05T12:00:00.000Z"
           }
         },
-        "required": ["_id", "locationId", "name", "default", "deleted"]
-      },
-      "InvalidLocationDTO": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "example": 403
-          },
-          "message": {
-            "type": "string",
-            "example": "The token does not have access to this location"
-          }
-        }
+        "required": [
+          "_id",
+          "locationId",
+          "name",
+          "default",
+          "deleted"
+        ]
       },
       "BrandBoardListItemDTO": {
         "type": "object",
@@ -908,13 +2611,30 @@
             ]
           }
         },
-        "required": ["_id", "name", "updatedAt"]
+        "required": [
+          "_id",
+          "name",
+          "updatedAt"
+        ]
       },
       "GetBrandBoardsByLocationSuccessDTO": {
         "type": "object",
         "properties": {
           "brandBoards": {
             "description": "Array of brand boards for the location",
+            "example": [
+              {
+                "_id": "507f1f77bcf86cd799439011",
+                "name": "My Brand Board",
+                "updatedAt": "2024-01-05T12:00:00.000Z",
+                "default": true,
+                "meta": {
+                  "updatedBy": "user_abc123",
+                  "lastAction": "UPDATE",
+                  "sourceType": "blank"
+                }
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BrandBoardListItemDTO"
@@ -926,24 +2646,10 @@
             "example": 42
           }
         },
-        "required": ["brandBoards", "totalCount"]
-      },
-      "NotFoundDTO": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "example": 404
-          },
-          "message": {
-            "type": "string",
-            "example": "Not Found"
-          },
-          "error": {
-            "type": "string",
-            "example": "The requested resource was not found"
-          }
-        }
+        "required": [
+          "brandBoards",
+          "totalCount"
+        ]
       },
       "UpdateBrandBoardBody": {
         "type": "object",
@@ -955,6 +2661,13 @@
           },
           "logos": {
             "description": "Array of logos for the brand board",
+            "example": [
+              {
+                "url": "https://storage.googleapis.com/bucket/logos/my-logo.png",
+                "label": "Primary Logo",
+                "path": "/locations/ve9EPM428h8vShlRW1KT/logos/my-logo.png"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Logo"
@@ -962,6 +2675,15 @@
           },
           "colors": {
             "description": "Array of colors for the brand board",
+            "example": [
+              {
+                "hexa": "#FF5733FF",
+                "rgba": "rgba(255, 87, 51, 1)",
+                "hex": "#FF5733",
+                "rgb": "rgb(255, 87, 51)",
+                "label": "Brand Orange"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Color"
@@ -969,10 +2691,32 @@
           },
           "fonts": {
             "description": "Array of fonts for the brand board",
+            "example": [
+              {
+                "font": "Montserrat",
+                "fallback": "sans-serif",
+                "label": "Heading Font"
+              }
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Font"
             }
+          },
+          "typography": {
+            "description": "Type scale for the brand board. Merged per style; styles left out keep inheriting from the fonts above.",
+            "example": {
+              "h1": {
+                "fontId": "6aacda2932de6c330015775f",
+                "fontSize": 36,
+                "fontWeight": 700
+              }
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Typography"
+              }
+            ]
           },
           "default": {
             "type": "boolean",
@@ -990,6 +2734,9 @@
   },
   "x-tagGroups": {
     "name": "Brand Boards",
-    "tags": ["Brand Boards"]
+    "tags": [
+      "Brand Boards",
+      "Brand Voices"
+    ]
   }
 }

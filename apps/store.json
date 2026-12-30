@@ -7,16 +7,6 @@
         "summary": "Create Shipping Zone",
         "description": "The \"Create Shipping Zone\" API allows adding a new shipping zone.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          }
         ],
         "requestBody": {
           "required": true,
@@ -84,16 +74,6 @@
         "summary": "List Shipping Zones",
         "description": "The \"List Shipping Zone\" API allows to retrieve a list of shipping zone.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "altId",
             "required": true,
@@ -207,16 +187,6 @@
         "description": "The \"List Shipping Zone\" API allows to retrieve a paginated list of shipping zone.",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "shippingZoneId",
             "required": true,
             "in": "path",
@@ -315,16 +285,6 @@
         "description": "The \"update Shipping Zone\" API allows update a shipping zone to the system. ",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "shippingZoneId",
             "required": true,
             "in": "path",
@@ -401,16 +361,6 @@
         "summary": "Delete shipping zone",
         "description": "Delete specific shipping zone with Id :shippingZoneId",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "shippingZoneId",
             "required": true,
@@ -501,16 +451,6 @@
         "summary": "Get available shipping rates",
         "description": "This return available shipping rates for country based on order amount",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          }
         ],
         "requestBody": {
           "required": true,
@@ -575,16 +515,6 @@
         "summary": "Create Shipping Rate",
         "description": "The \"Create Shipping Rate\" API allows adding a new shipping rate.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "shippingZoneId",
             "required": true,
@@ -662,16 +592,6 @@
         "summary": "List Shipping Rates",
         "description": "The \"List Shipping Rate\" API allows to retrieve a list of shipping rate.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "shippingZoneId",
             "required": true,
@@ -785,16 +705,6 @@
         "description": "The \"List Shipping Rate\" API allows to retrieve a paginated list of shipping rate.",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "shippingZoneId",
             "required": true,
             "in": "path",
@@ -893,16 +803,6 @@
         "description": "The \"update Shipping Rate\" API allows update a shipping rate to the system. ",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "shippingZoneId",
             "required": true,
             "in": "path",
@@ -989,16 +889,6 @@
         "summary": "Delete shipping rate",
         "description": "Delete specific shipping rate with Id :shippingRateId",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "shippingZoneId",
             "required": true,
@@ -1099,16 +989,6 @@
         "summary": "Create Shipping Carrier",
         "description": "The \"Create Shipping Carrier\" API allows adding a new shipping carrier.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          }
         ],
         "requestBody": {
           "required": true,
@@ -1176,16 +1056,6 @@
         "summary": "List Shipping Carriers",
         "description": "The \"List Shipping Carrier\" API allows to retrieve a list of shipping carrier.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "altId",
             "required": true,
@@ -1266,16 +1136,6 @@
         "summary": "Get Shipping Carrier",
         "description": "The \"List Shipping Carrier\" API allows to retrieve a paginated list of shipping carrier.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "shippingCarrierId",
             "required": true,
@@ -1365,16 +1225,6 @@
         "description": "The \"update Shipping Carrier\" API allows update a shipping carrier to the system. ",
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
-          {
             "name": "shippingCarrierId",
             "required": true,
             "in": "path",
@@ -1451,16 +1301,6 @@
         "summary": "Delete shipping carrier",
         "description": "Delete specific shipping carrier with Id :shippingCarrierId",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "shippingCarrierId",
             "required": true,
@@ -1551,16 +1391,6 @@
         "summary": "Create/Update Store Settings",
         "description": "Create or update store settings by altId and altType.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          }
         ],
         "requestBody": {
           "required": true,
@@ -1628,16 +1458,6 @@
         "summary": "Get Store Settings",
         "description": "Get store settings by altId and altType.",
         "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Access Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "example": "Bearer 9c48df2694a849b6089f9d0d3513efe"
-            }
-          },
           {
             "name": "altId",
             "required": true,
@@ -1722,6 +1542,26 @@
   "tags": [
     {
       "name": "Store",
+      "description": "Documentation for store API"
+    },
+    {
+      "name": "Shipping Zone",
+      "description": "Documentation for store API"
+    },
+    {
+      "name": "Shipping Zone Rates",
+      "description": "Documentation for store API"
+    },
+    {
+      "name": "Shipping Carrier",
+      "description": "Documentation for store API"
+    },
+    {
+      "name": "Store Setting",
+      "description": "Documentation for store API"
+    },
+    {
+      "name": "Customer Access Center",
       "description": "Documentation for store API"
     }
   ],
@@ -5313,7 +5153,7 @@
           },
           "callbackUrl": {
             "type": "string",
-            "description": "The URL endpoint that GHL needs to retrieve shipping rates. This must be a public URL.",
+            "description": "The URL endpoint that CRM needs to retrieve shipping rates. This must be a public URL.",
             "example": "https://example.com/get-shipping-rates"
           },
           "services": {
@@ -5357,7 +5197,7 @@
           },
           "callbackUrl": {
             "type": "string",
-            "description": "The URL endpoint that GHL needs to retrieve shipping rates. This must be a public URL.",
+            "description": "The URL endpoint that CRM needs to retrieve shipping rates. This must be a public URL.",
             "example": "https://example.com/get-shipping-rates"
           },
           "services": {
@@ -5505,7 +5345,7 @@
           },
           "callbackUrl": {
             "type": "string",
-            "description": "The URL endpoint that GHL needs to retrieve shipping rates. This must be a public URL.",
+            "description": "The URL endpoint that CRM needs to retrieve shipping rates. This must be a public URL.",
             "example": "https://example.com/get-shipping-rates"
           },
           "services": {
@@ -6873,5 +6713,16 @@
         ]
       }
     }
+  },
+  "x-tagGroups": {
+    "name": "Store",
+    "tags": [
+      "Store",
+      "Shipping Zone",
+      "Shipping Zone Rates",
+      "Shipping Carrier",
+      "Store Setting",
+      "Customer Access Center"
+    ]
   }
 }

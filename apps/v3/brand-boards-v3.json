@@ -4,6 +4,7 @@
     "/brand-boards/locations/{locationId}/brand-voices": {
       "get": {
         "operationId": "list-brand-voices",
+        "x-version-removed": "v4",
         "x-version-added": "v3",
         "summary": "List Brand Voices",
         "description": "Get list of brand voices for a location",
@@ -145,12 +146,15 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "brand-boards/voices.readonly"
+            ]
           }
         ]
       },
       "post": {
         "operationId": "create-brand-voice",
+        "x-version-removed": "v4",
         "x-version-added": "v3",
         "summary": "Create Brand Voice",
         "description": "Create a brand voice for a location",
@@ -256,7 +260,9 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "brand-boards/voices.write"
+            ]
           }
         ]
       }
@@ -264,6 +270,7 @@
     "/brand-boards/locations/{locationId}/brand-voices/{brandVoiceId}": {
       "get": {
         "operationId": "get-brand-voice",
+        "x-version-removed": "v4",
         "x-version-added": "v3",
         "summary": "Get Brand Voice",
         "description": "Get a brand voice by ID",
@@ -369,12 +376,15 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "brand-boards/voices.readonly"
+            ]
           }
         ]
       },
       "patch": {
         "operationId": "update-brand-voice",
+        "x-version-removed": "v4",
         "x-version-added": "v3",
         "summary": "Update Brand Voice",
         "description": "Update a brand voice by ID",
@@ -490,12 +500,15 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "brand-boards/voices.write"
+            ]
           }
         ]
       },
       "delete": {
         "operationId": "delete-brand-voice",
+        "x-version-removed": "v4",
         "x-version-added": "v3",
         "summary": "Delete Brand Voice",
         "description": "Delete a brand voice by ID",
@@ -601,7 +614,9 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "brand-boards/voices.write"
+            ]
           }
         ]
       }
@@ -609,6 +624,7 @@
     "/brand-boards/locations/{locationId}/brand-voices/{brandVoiceId}/default": {
       "post": {
         "operationId": "set-default-brand-voice",
+        "x-version-removed": "v4",
         "x-version-added": "v3",
         "summary": "Set Default Brand Voice",
         "description": "Set a brand voice as the default for a location. The previous default will be unset.",
@@ -704,24 +720,28 @@
         ],
         "security": [
           {
-            "Location-Access": []
+            "Location-Access": [
+              "brand-boards/voices.write"
+            ]
           }
         ]
       }
     },
-    "/brand-boards/{locationId}": {
+    "/brand-boards/locations/{locationId}/design-kits": {
       "get": {
-        "operationId": "getBrandBoardsByLocation",
-        "summary": "Get Brand Boards",
-        "description": "Retrieves all Brand Boards for a specific location",
+        "operationId": "list-design-kits",
+        "x-version-removed": "v4",
+        "x-version-added": "v3",
+        "summary": "List Design Kits",
+        "description": "Get list of design kits for a location",
         "parameters": [
           {
             "name": "locationId",
             "required": true,
             "in": "path",
-            "description": "Location ID where the brand boards exist",
+            "description": "ID of the location to list design kits for.",
             "schema": {
-              "example": "ve9EPM428h8vShlRW1KT",
+              "example": "oHJiAh0wDG3BzmzACVD6",
               "type": "string"
             }
           },
@@ -729,8 +749,10 @@
             "name": "limit",
             "required": false,
             "in": "query",
-            "description": "Maximum number of brand boards to return",
+            "description": "Maximum number of design kits to return.",
             "schema": {
+              "minimum": 1,
+              "maximum": 20,
               "default": 10,
               "example": 10,
               "type": "number"
@@ -740,8 +762,9 @@
             "name": "offset",
             "required": false,
             "in": "query",
-            "description": "Number of brand boards to skip for pagination",
+            "description": "Number of design kits to skip for pagination.",
             "schema": {
+              "minimum": 0,
               "default": 0,
               "example": 0,
               "type": "number"
@@ -751,10 +774,9 @@
             "name": "search",
             "required": false,
             "in": "query",
-            "description": "Search term to filter brand boards by name",
+            "description": "Filter results by design kit name (case-insensitive partial match).",
             "schema": {
-              "default": "",
-              "example": "brandboard",
+              "example": "My Design Kit",
               "type": "string"
             }
           },
@@ -762,7 +784,7 @@
             "name": "deleted",
             "required": false,
             "in": "query",
-            "description": "Include deleted brand boards in results",
+            "description": "Include soft-deleted design kits in the results.",
             "schema": {
               "default": false,
               "example": false,
@@ -789,7 +811,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetBrandBoardsByLocationSuccessDTO"
+                  "$ref": "#/components/schemas/ListDesignKitsPublicV3ResponseDto"
                 }
               }
             }
@@ -824,6 +846,16 @@
               }
             }
           },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity",
             "content": {
@@ -835,372 +867,34 @@
             }
           }
         },
+        "tags": [
+          "Design Kits"
+        ],
         "security": [
           {
             "Location-Access": [
               "brand-boards/design-kit.readonly"
             ]
           }
-        ],
-        "tags": [
-          "Brand Boards"
-        ]
-      }
-    },
-    "/brand-boards/{locationId}/{id}": {
-      "get": {
-        "operationId": "getBrandBoardById",
-        "summary": "Get Brand Board",
-        "description": "Retrieves a specific Brand Board by its ID",
-        "parameters": [
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "path",
-            "description": "Location ID where the brand board exists",
-            "schema": {
-              "example": "ve9EPM428h8vShlRW1KT",
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Brand board ID to update, retrieve, or delete",
-            "schema": {
-              "example": "507f1f77bcf86cd799439011",
-              "type": "string"
-            }
-          },
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ],
-              "example": "v3"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetBrandBoardSuccessDTO"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The token does not have access to this location",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InvalidLocationDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotFoundDTO"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Location-Access": [
-              "brand-boards/design-kit.readonly"
-            ]
-          }
-        ],
-        "tags": [
-          "Brand Boards"
         ]
       },
-      "patch": {
-        "operationId": "updateBrandBoard",
-        "summary": "Update a Brand Board",
-        "description": "Updates an existing Brand Board",
-        "parameters": [
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "path",
-            "description": "Location ID where the brand board exists",
-            "schema": {
-              "example": "ve9EPM428h8vShlRW1KT",
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Brand board ID to update, retrieve, or delete",
-            "schema": {
-              "example": "507f1f77bcf86cd799439011",
-              "type": "string"
-            }
-          },
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ],
-              "example": "v3"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateBrandBoardBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetBrandBoardSuccessDTO"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The token does not have access to this location",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InvalidLocationDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotFoundDTO"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Location-Access": [
-              "brand-boards/design-kit.write"
-            ]
-          }
-        ],
-        "tags": [
-          "Brand Boards"
-        ]
-      },
-      "delete": {
-        "operationId": "deleteBrandBoard",
-        "summary": "Delete a Brand Board",
-        "description": "Deletes a Brand Board",
-        "parameters": [
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "path",
-            "description": "Location ID where the brand board exists",
-            "schema": {
-              "example": "ve9EPM428h8vShlRW1KT",
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Brand board ID to update, retrieve, or delete",
-            "schema": {
-              "example": "507f1f77bcf86cd799439011",
-              "type": "string"
-            }
-          },
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ],
-              "example": "v3"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetBrandBoardSuccessDTO"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The token does not have access to this location",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InvalidLocationDTO"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotFoundDTO"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Location-Access": [
-              "brand-boards/design-kit.write"
-            ]
-          }
-        ],
-        "tags": [
-          "Brand Boards"
-        ]
-      }
-    },
-    "/brand-boards/": {
       "post": {
-        "operationId": "createBrandBoard",
-        "summary": "Create a new brand board",
-        "description": "Creates a new brand board with logos, colors, and fonts",
+        "operationId": "create-design-kit",
+        "x-version-removed": "v4",
+        "x-version-added": "v3",
+        "summary": "Create Design Kit",
+        "description": "Create a design kit for a location",
         "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "ID of the location where the design kit will be created.",
+            "schema": {
+              "example": "oHJiAh0wDG3BzmzACVD6",
+              "type": "string"
+            }
+          },
           {
             "name": "Version",
             "in": "header",
@@ -1220,7 +914,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateBrandBoardParam"
+                "$ref": "#/components/schemas/CreateDesignKitPublicV3BodyDto"
               }
             }
           }
@@ -1231,7 +925,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetBrandBoardSuccessDTO"
+                  "$ref": "#/components/schemas/CreateDesignKitPublicV3ResponseDto"
                 }
               }
             }
@@ -1266,6 +960,16 @@
               }
             }
           },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity",
             "content": {
@@ -1277,15 +981,475 @@
             }
           }
         },
+        "tags": [
+          "Design Kits"
+        ],
         "security": [
           {
             "Location-Access": [
               "brand-boards/design-kit.write"
             ]
           }
+        ]
+      }
+    },
+    "/brand-boards/locations/{locationId}/design-kits/{designKitId}": {
+      "get": {
+        "operationId": "get-design-kit",
+        "x-version-removed": "v4",
+        "x-version-added": "v3",
+        "summary": "Get Design Kit",
+        "description": "Get a design kit by ID",
+        "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "ID of the location that owns the design kit.",
+            "schema": {
+              "example": "oHJiAh0wDG3BzmzACVD6",
+              "type": "string"
+            }
+          },
+          {
+            "name": "designKitId",
+            "required": true,
+            "in": "path",
+            "description": "ID of the design kit to retrieve.",
+            "schema": {
+              "example": "507f1f77bcf86cd799439011",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          }
         ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetDesignKitPublicV3ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not have access to this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
         "tags": [
-          "Brand Boards"
+          "Design Kits"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "brand-boards/design-kit.readonly"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "update-design-kit",
+        "x-version-removed": "v4",
+        "x-version-added": "v3",
+        "summary": "Update Design Kit",
+        "description": "Update a design kit by ID",
+        "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "ID of the location that owns the design kit.",
+            "schema": {
+              "example": "oHJiAh0wDG3BzmzACVD6",
+              "type": "string"
+            }
+          },
+          {
+            "name": "designKitId",
+            "required": true,
+            "in": "path",
+            "description": "ID of the design kit to update.",
+            "schema": {
+              "example": "507f1f77bcf86cd799439011",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDesignKitPublicV3BodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateDesignKitPublicV3ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not have access to this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Design Kits"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "brand-boards/design-kit.write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "delete-design-kit",
+        "x-version-removed": "v4",
+        "x-version-added": "v3",
+        "summary": "Delete Design Kit",
+        "description": "Delete a design kit by ID",
+        "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "ID of the location that owns the design kit.",
+            "schema": {
+              "example": "oHJiAh0wDG3BzmzACVD6",
+              "type": "string"
+            }
+          },
+          {
+            "name": "designKitId",
+            "required": true,
+            "in": "path",
+            "description": "ID of the design kit to delete.",
+            "schema": {
+              "example": "507f1f77bcf86cd799439011",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteDesignKitPublicV3ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not have access to this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Design Kits"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "brand-boards/design-kit.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/brand-boards/locations/{locationId}/design-kits/{designKitId}/default": {
+      "post": {
+        "operationId": "set-default-design-kit",
+        "x-version-removed": "v4",
+        "x-version-added": "v3",
+        "summary": "Set Default Design Kit",
+        "description": "Set a design kit as the default for a location. The previous default will be unset.",
+        "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "ID of the location that owns the design kit.",
+            "schema": {
+              "example": "oHJiAh0wDG3BzmzACVD6",
+              "type": "string"
+            }
+          },
+          {
+            "name": "designKitId",
+            "required": true,
+            "in": "path",
+            "description": "ID of the design kit to set as default.",
+            "schema": {
+              "example": "507f1f77bcf86cd799439011",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetDefaultDesignKitPublicV3ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token does not have access to this location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidLocationDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Design Kits"
+        ],
+        "security": [
+          {
+            "Location-Access": [
+              "brand-boards/design-kit.write"
+            ]
+          }
         ]
       }
     }
@@ -1303,6 +1467,10 @@
     },
     {
       "name": "Brand Voices",
+      "description": "Documentation for Brand Boards API"
+    },
+    {
+      "name": "Design Kits",
       "description": "Documentation for Brand Boards API"
     }
   ],
@@ -2045,99 +2213,147 @@
           "brandVoiceId"
         ]
       },
-      "Logo": {
+      "DesignKitPublicV3Dto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
-            "description": "Unique identifier for the logo",
-            "example": "logo_abc123"
+            "description": "Unique identifier of the design kit.",
+            "example": "507f1f77bcf86cd799439011"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name of the design kit.",
+            "example": "My Design Kit"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether this is the default design kit for the location.",
+            "example": false
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "ISO 8601 timestamp of when the design kit was created.",
+            "example": "2024-01-05T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "ISO 8601 timestamp of when the design kit was last updated.",
+            "example": "2024-01-05T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isDefault",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ListDesignKitsPublicV3ResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "List of design kits for the current page.",
+            "example": [
+              {
+                "id": "507f1f77bcf86cd799439011",
+                "name": "My Design Kit",
+                "isDefault": false,
+                "createdAt": "2024-01-05T12:00:00.000Z",
+                "updatedAt": "2024-01-05T12:00:00.000Z"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignKitPublicV3Dto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Total number of design kits matching the query.",
+            "example": 25
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Trace identifier for the request, useful for debugging and support.",
+            "example": "019e4ef5-a65e-4198-8cf9-8e93dca9bda4"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "DesignKitLogoV3Dto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identifier of an existing logo. Include it to update the same logo; omit it to add a new one.",
+            "example": "6a1d1e5db5ef0dfa799ed3c9"
           },
           "url": {
             "type": "string",
-            "description": "Public URL of the logo image. Used for uploading to the brand board folder in media library",
+            "description": "Publicly accessible URL of the logo image.",
             "example": "https://storage.googleapis.com/bucket/logos/my-logo.png"
           },
           "label": {
             "type": "string",
-            "description": "Display label for the logo (e.g., Primary, Secondary)",
+            "description": "Display name for the logo.",
             "example": "Primary Logo"
-          },
-          "path": {
-            "type": "string",
-            "description": "Storage path of the logo in the media library",
-            "example": "/locations/ve9EPM428h8vShlRW1KT/logos/my-logo.png"
           }
         },
         "required": [
           "url",
-          "label",
-          "path"
+          "label"
         ]
       },
-      "Color": {
+      "DesignKitColorV3Dto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
-            "description": "Unique identifier for the color",
-            "example": "color_xyz789"
+            "description": "Identifier of an existing color. Include it to update the same color; omit it to add a new one.",
+            "example": "6a1d1e5db5ef0dfa799ed3c9"
           },
-          "hexa": {
+          "value": {
             "type": "string",
-            "description": "Color in 8-digit hexadecimal notation with alpha channel",
-            "example": "#FF5733FF"
-          },
-          "rgba": {
-            "type": "string",
-            "description": "Color with red, green, blue, and alpha channel values",
-            "example": "rgba(255, 87, 51, 1)"
-          },
-          "hex": {
-            "type": "string",
-            "description": "Color in HEX format",
+            "description": "Hex color value. Accepts 3, 4, 6, or 8 hex digits with an optional leading `#`. The 4- and 8-digit forms include an alpha channel (e.g. `#F00F`, `#FF5733FF`). When updating an existing color, copy the `hexa` field from a previous response to keep the alpha channel — using `hex` will drop the alpha.",
             "example": "#FF5733"
-          },
-          "rgb": {
-            "type": "string",
-            "description": "Color in RGB format",
-            "example": "rgb(255, 87, 51)"
           },
           "label": {
             "type": "string",
-            "description": "Display label for the color",
+            "description": "Display name for the color.",
             "example": "Brand Orange"
           }
         },
         "required": [
-          "hexa",
-          "rgba",
-          "hex",
-          "rgb",
+          "value",
           "label"
         ]
       },
-      "Font": {
+      "DesignKitFontV3Dto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
-            "description": "Unique identifier for the font",
-            "example": "font_def456"
+            "description": "Identifier of an existing font. Include it to update the same font; omit it to add a new one.",
+            "example": "6a1d1e5db5ef0dfa799ed3c9"
           },
           "font": {
             "type": "string",
-            "description": "Font family name",
+            "description": "Primary font family name.",
             "example": "Montserrat"
           },
           "fallback": {
             "type": "string",
-            "description": "Fallback font family",
+            "description": "Fallback font family used when the primary is unavailable.",
             "example": "sans-serif"
           },
           "label": {
             "type": "string",
-            "description": "Display label for the font",
+            "description": "Display name for the font.",
             "example": "Heading Font"
           }
         },
@@ -2147,51 +2363,42 @@
           "label"
         ]
       },
-      "CreateBrandBoardParam": {
+      "CreateDesignKitPublicV3BodyDto": {
         "type": "object",
         "properties": {
-          "locationId": {
-            "type": "string",
-            "description": "Location ID where the brand board will be created",
-            "example": "ve9EPM428h8vShlRW1KT"
-          },
           "name": {
             "type": "string",
-            "description": "Name of the brand board",
-            "example": "My Brand Board"
+            "description": "Display name for the design kit.",
+            "example": "My Design Kit"
           },
           "logos": {
-            "description": "Array of logos for the brand board",
+            "description": "Logos to include in the design kit.",
             "example": [
               {
                 "url": "https://storage.googleapis.com/bucket/logos/my-logo.png",
-                "label": "Primary Logo",
-                "path": "/locations/ve9EPM428h8vShlRW1KT/logos/my-logo.png"
+                "label": "Primary Logo"
               }
             ],
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Logo"
+              "$ref": "#/components/schemas/DesignKitLogoV3Dto"
             }
           },
           "colors": {
-            "description": "Array of colors for the brand board",
+            "description": "Colors to include in the design kit.",
             "example": [
               {
-                "hexa": "#FF5733FF",
-                "rgba": "rgba(255, 87, 51, 1)",
-                "hex": "#FF5733",
-                "rgb": "rgb(255, 87, 51)",
+                "value": "#FF5733",
                 "label": "Brand Orange"
               }
             ],
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Color"
+              "$ref": "#/components/schemas/DesignKitColorV3Dto"
             }
           },
           "fonts": {
-            "description": "Array of fonts for the brand board",
+            "description": "Fonts to include in the design kit.",
             "example": [
               {
                 "font": "Montserrat",
@@ -2201,351 +2408,141 @@
             ],
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Font"
+              "$ref": "#/components/schemas/DesignKitFontV3Dto"
             }
-          },
-          "default": {
-            "type": "boolean",
-            "description": "Set as the default brand board for this location",
-            "example": true
-          },
-          "brandBoardId": {
-            "type": "string",
-            "description": "Source brand board ID to copy from (creates a new brand board based on this template)",
-            "example": "507f1f77bcf86cd799439011"
-          },
-          "parentId": {
-            "type": "string",
-            "description": "Parent folder ID in media library for organizing brand boards",
-            "example": "507f1f77bcf86cd799439011"
           },
           "type": {
             "type": "string",
-            "description": "Source type indicating how the brand board was created",
+            "description": "How the design kit should be initialized. Use `blank` for an empty kit, or `url` to extract branding from a website (requires `url`).",
             "enum": [
-              "template",
               "blank",
-              "snapshot",
               "url"
             ],
             "example": "blank"
           },
           "url": {
             "type": "string",
-            "description": "Website URL to extract design kit from (colors, fonts, logos)",
+            "description": "Website URL to extract branding from. Required when `type` is `url`.",
             "example": "https://example.com"
-          }
-        },
-        "required": [
-          "locationId",
-          "name"
-        ]
-      },
-      "MetaData": {
-        "type": "object",
-        "properties": {
-          "updatedBy": {
-            "type": "string",
-            "description": "User ID who last updated the brand board",
-            "example": "user_abc123"
-          },
-          "lastAction": {
-            "type": "string",
-            "description": "Last action performed on the brand board",
-            "example": "UPDATE"
-          },
-          "sourceId": {
-            "type": "string",
-            "description": "Source brand board ID if created from a template",
-            "example": "507f1f77bcf86cd799439011"
-          },
-          "sourceType": {
-            "type": "string",
-            "description": "How the brand board was created",
-            "example": "blank",
-            "enum": [
-              "template",
-              "blank",
-              "snapshot",
-              "url"
-            ]
           }
         }
       },
-      "MissingAssets": {
+      "DesignKitColorV3OutputDto": {
         "type": "object",
         "properties": {
-          "logos": {
-            "description": "Logo labels that used fallbacks",
-            "example": [
-              "Footer"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the color.",
+            "example": "6a1d1e5db5ef0dfa799ed3c9"
           },
-          "fonts": {
-            "description": "Font labels that used defaults",
-            "example": [
-              "Arial"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "hex": {
+            "type": "string",
+            "description": "6-digit hex representation of the color, without alpha.",
+            "example": "#FF5733"
           },
-          "colors": {
-            "description": "Color labels that used defaults",
-            "example": [],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "hexa": {
+            "type": "string",
+            "description": "8-digit hex representation of the color, including the alpha channel.",
+            "example": "#FF5733FF"
+          },
+          "rgb": {
+            "type": "string",
+            "description": "RGB representation of the color.",
+            "example": "rgb(255, 87, 51)"
+          },
+          "rgba": {
+            "type": "string",
+            "description": "RGBA representation of the color, including the alpha channel.",
+            "example": "rgba(255, 87, 51, 1)"
+          },
+          "label": {
+            "type": "string",
+            "description": "Display name for the color.",
+            "example": "Brand Orange"
           }
         },
         "required": [
-          "logos",
-          "fonts",
-          "colors"
+          "hex",
+          "hexa",
+          "rgb",
+          "rgba",
+          "label"
         ]
       },
-      "GetBrandBoardSuccessDTO": {
+      "CreateDesignKitPublicV3ResponseDto": {
         "type": "object",
         "properties": {
-          "_id": {
+          "id": {
             "type": "string",
-            "description": "Brand board ID",
+            "description": "Unique identifier of the design kit.",
             "example": "507f1f77bcf86cd799439011"
-          },
-          "locationId": {
-            "type": "string",
-            "description": "Location ID",
-            "example": "ve9EPM428h8vShlRW1KT"
           },
           "name": {
             "type": "string",
-            "description": "Brand board name",
-            "example": "My Brand Board"
+            "description": "Display name of the design kit.",
+            "example": "My Design Kit"
           },
-          "logos": {
-            "description": "Array of logos",
-            "example": [
-              {
-                "url": "https://storage.googleapis.com/bucket/logos/my-logo.png",
-                "label": "Primary Logo",
-                "path": "/locations/ve9EPM428h8vShlRW1KT/logos/my-logo.png"
-              }
-            ],
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Logo"
-            }
-          },
-          "colors": {
-            "description": "Array of brand colors",
-            "example": [
-              {
-                "hexa": "#FF5733FF",
-                "rgba": "rgba(255, 87, 51, 1)",
-                "hex": "#FF5733",
-                "rgb": "rgb(255, 87, 51)",
-                "label": "Brand Orange"
-              }
-            ],
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Color"
-            }
-          },
-          "fonts": {
-            "description": "Array of brand fonts",
-            "example": [
-              {
-                "font": "Montserrat",
-                "fallback": "sans-serif",
-                "label": "Heading Font"
-              }
-            ],
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Font"
-            }
-          },
-          "default": {
+          "isDefault": {
             "type": "boolean",
-            "description": "Whether this is the default brand board for the location",
+            "description": "Whether this is the default design kit for the location.",
             "example": false
-          },
-          "deleted": {
-            "type": "boolean",
-            "description": "Whether the brand board has been soft deleted",
-            "example": false
-          },
-          "parentId": {
-            "type": "string",
-            "description": "Parent folder ID in media library",
-            "example": "507f1f77bcf86cd799439011"
-          },
-          "folderId": {
-            "type": "string",
-            "description": "Media library folder ID for this brand board",
-            "example": "507f1f77bcf86cd799439011"
-          },
-          "originId": {
-            "type": "string",
-            "description": "Original brand board ID if cloned from snapshot",
-            "example": "507f1f77bcf86cd799439011"
-          },
-          "meta": {
-            "description": "Metadata about the brand board",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MetaData"
-              }
-            ]
-          },
-          "missingAssets": {
-            "description": "Assets that used fallbacks/defaults (only returned when creating from URL)",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MissingAssets"
-              }
-            ]
           },
           "createdAt": {
             "type": "string",
-            "description": "Creation timestamp",
+            "description": "ISO 8601 timestamp of when the design kit was created.",
             "example": "2024-01-05T12:00:00.000Z"
           },
           "updatedAt": {
             "type": "string",
-            "description": "Last update timestamp",
-            "example": "2024-01-05T12:00:00.000Z"
-          }
-        },
-        "required": [
-          "_id",
-          "locationId",
-          "name",
-          "default",
-          "deleted"
-        ]
-      },
-      "BrandBoardListItemDTO": {
-        "type": "object",
-        "properties": {
-          "_id": {
-            "type": "string",
-            "description": "Brand board ID",
-            "example": "507f1f77bcf86cd799439011"
-          },
-          "name": {
-            "type": "string",
-            "description": "Brand board name",
-            "example": "My Brand Board"
-          },
-          "updatedAt": {
-            "type": "string",
-            "description": "Last update timestamp",
+            "description": "ISO 8601 timestamp of when the design kit was last updated.",
             "example": "2024-01-05T12:00:00.000Z"
           },
-          "default": {
+          "locationId": {
+            "type": "string",
+            "description": "ID of the location that owns the design kit.",
+            "example": "oHJiAh0wDG3BzmzACVD6"
+          },
+          "deleted": {
             "type": "boolean",
-            "description": "Whether this is the default brand board for the location",
+            "description": "Whether the design kit has been soft-deleted.",
             "example": false
           },
-          "meta": {
-            "description": "Metadata about the brand board",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MetaData"
-              }
-            ]
-          }
-        },
-        "required": [
-          "_id",
-          "name",
-          "updatedAt"
-        ]
-      },
-      "GetBrandBoardsByLocationSuccessDTO": {
-        "type": "object",
-        "properties": {
-          "brandBoards": {
-            "description": "Array of brand boards for the location",
-            "example": [
-              {
-                "_id": "507f1f77bcf86cd799439011",
-                "name": "My Brand Board",
-                "updatedAt": "2024-01-05T12:00:00.000Z",
-                "default": true,
-                "meta": {
-                  "updatedBy": "user_abc123",
-                  "lastAction": "UPDATE",
-                  "sourceType": "blank"
-                }
-              }
-            ],
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BrandBoardListItemDTO"
-            }
-          },
-          "totalCount": {
-            "type": "number",
-            "description": "Total number of brand boards matching the query",
-            "example": 42
-          }
-        },
-        "required": [
-          "brandBoards",
-          "totalCount"
-        ]
-      },
-      "UpdateBrandBoardBody": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Name of the brand board",
-            "example": "My Brandboard 2"
-          },
           "logos": {
-            "description": "Array of logos for the brand board",
+            "description": "Logos belonging to the design kit.",
             "example": [
               {
+                "id": "6a1d1e5db5ef0dfa799ed3c9",
                 "url": "https://storage.googleapis.com/bucket/logos/my-logo.png",
-                "label": "Primary Logo",
-                "path": "/locations/ve9EPM428h8vShlRW1KT/logos/my-logo.png"
+                "label": "Primary Logo"
               }
             ],
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Logo"
+              "$ref": "#/components/schemas/DesignKitLogoV3Dto"
             }
           },
           "colors": {
-            "description": "Array of colors for the brand board",
+            "description": "Colors belonging to the design kit.",
             "example": [
               {
-                "hexa": "#FF5733FF",
-                "rgba": "rgba(255, 87, 51, 1)",
+                "id": "6a1d1e5db5ef0dfa799ed3ca",
                 "hex": "#FF5733",
+                "hexa": "#FF5733FF",
                 "rgb": "rgb(255, 87, 51)",
+                "rgba": "rgba(255, 87, 51, 1)",
                 "label": "Brand Orange"
               }
             ],
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Color"
+              "$ref": "#/components/schemas/DesignKitColorV3OutputDto"
             }
           },
           "fonts": {
-            "description": "Array of fonts for the brand board",
+            "description": "Fonts belonging to the design kit.",
             "example": [
               {
+                "id": "6a1d1e5db5ef0dfa799ed3cb",
                 "font": "Montserrat",
                 "fallback": "sans-serif",
                 "label": "Heading Font"
@@ -2553,20 +2550,319 @@
             ],
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Font"
+              "$ref": "#/components/schemas/DesignKitFontV3Dto"
             }
           },
-          "default": {
-            "type": "boolean",
-            "description": "Set as the default brand board for this location",
-            "example": true
-          },
-          "parentId": {
+          "traceId": {
             "type": "string",
-            "description": "Parent folder ID in media library (reserved for future use)",
+            "description": "Trace identifier for the request, useful for debugging and support.",
+            "example": "019e4ef5-a65e-4198-8cf9-8e93dca9bda4"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isDefault",
+          "createdAt",
+          "updatedAt",
+          "locationId",
+          "deleted"
+        ]
+      },
+      "GetDesignKitPublicV3ResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the design kit.",
             "example": "507f1f77bcf86cd799439011"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name of the design kit.",
+            "example": "My Design Kit"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether this is the default design kit for the location.",
+            "example": false
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "ISO 8601 timestamp of when the design kit was created.",
+            "example": "2024-01-05T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "ISO 8601 timestamp of when the design kit was last updated.",
+            "example": "2024-01-05T12:00:00.000Z"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "ID of the location that owns the design kit.",
+            "example": "oHJiAh0wDG3BzmzACVD6"
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Whether the design kit has been soft-deleted.",
+            "example": false
+          },
+          "logos": {
+            "description": "Logos belonging to the design kit.",
+            "example": [
+              {
+                "id": "6a1d1e5db5ef0dfa799ed3c9",
+                "url": "https://storage.googleapis.com/bucket/logos/my-logo.png",
+                "label": "Primary Logo"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignKitLogoV3Dto"
+            }
+          },
+          "colors": {
+            "description": "Colors belonging to the design kit.",
+            "example": [
+              {
+                "id": "6a1d1e5db5ef0dfa799ed3ca",
+                "hex": "#FF5733",
+                "hexa": "#FF5733FF",
+                "rgb": "rgb(255, 87, 51)",
+                "rgba": "rgba(255, 87, 51, 1)",
+                "label": "Brand Orange"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignKitColorV3OutputDto"
+            }
+          },
+          "fonts": {
+            "description": "Fonts belonging to the design kit.",
+            "example": [
+              {
+                "id": "6a1d1e5db5ef0dfa799ed3cb",
+                "font": "Montserrat",
+                "fallback": "sans-serif",
+                "label": "Heading Font"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignKitFontV3Dto"
+            }
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Trace identifier for the request, useful for debugging and support.",
+            "example": "019e4ef5-a65e-4198-8cf9-8e93dca9bda4"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isDefault",
+          "createdAt",
+          "updatedAt",
+          "locationId",
+          "deleted"
+        ]
+      },
+      "UpdateDesignKitPublicV3BodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Display name for the design kit.",
+            "example": "My Design Kit"
+          },
+          "logos": {
+            "description": "Logos for the design kit. Sending this field replaces the existing logos. To keep an existing logo, include it with its `id`.",
+            "example": [
+              {
+                "id": "6a1d1e5db5ef0dfa799ed3c9",
+                "url": "https://storage.googleapis.com/bucket/logos/my-logo.png",
+                "label": "Primary Logo"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignKitLogoV3Dto"
+            }
+          },
+          "colors": {
+            "description": "Colors for the design kit. Sending this field replaces the existing colors. To keep an existing color, include it with its `id`.",
+            "example": [
+              {
+                "id": "6a1d1e5db5ef0dfa799ed3ca",
+                "value": "#FF5733",
+                "label": "Brand Orange"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignKitColorV3Dto"
+            }
+          },
+          "fonts": {
+            "description": "Fonts for the design kit. Sending this field replaces the existing fonts. To keep an existing font, include it with its `id`.",
+            "example": [
+              {
+                "id": "6a1d1e5db5ef0dfa799ed3cb",
+                "font": "Montserrat",
+                "fallback": "sans-serif",
+                "label": "Heading Font"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignKitFontV3Dto"
+            }
           }
         }
+      },
+      "UpdateDesignKitPublicV3ResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the design kit.",
+            "example": "507f1f77bcf86cd799439011"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name of the design kit.",
+            "example": "My Design Kit"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether this is the default design kit for the location.",
+            "example": false
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "ISO 8601 timestamp of when the design kit was created.",
+            "example": "2024-01-05T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "ISO 8601 timestamp of when the design kit was last updated.",
+            "example": "2024-01-05T12:00:00.000Z"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "ID of the location that owns the design kit.",
+            "example": "oHJiAh0wDG3BzmzACVD6"
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Whether the design kit has been soft-deleted.",
+            "example": false
+          },
+          "logos": {
+            "description": "Logos belonging to the design kit.",
+            "example": [
+              {
+                "id": "6a1d1e5db5ef0dfa799ed3c9",
+                "url": "https://storage.googleapis.com/bucket/logos/my-logo.png",
+                "label": "Primary Logo"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignKitLogoV3Dto"
+            }
+          },
+          "colors": {
+            "description": "Colors belonging to the design kit.",
+            "example": [
+              {
+                "id": "6a1d1e5db5ef0dfa799ed3ca",
+                "hex": "#FF5733",
+                "hexa": "#FF5733FF",
+                "rgb": "rgb(255, 87, 51)",
+                "rgba": "rgba(255, 87, 51, 1)",
+                "label": "Brand Orange"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignKitColorV3OutputDto"
+            }
+          },
+          "fonts": {
+            "description": "Fonts belonging to the design kit.",
+            "example": [
+              {
+                "id": "6a1d1e5db5ef0dfa799ed3cb",
+                "font": "Montserrat",
+                "fallback": "sans-serif",
+                "label": "Heading Font"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignKitFontV3Dto"
+            }
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Trace identifier for the request, useful for debugging and support.",
+            "example": "019e4ef5-a65e-4198-8cf9-8e93dca9bda4"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isDefault",
+          "createdAt",
+          "updatedAt",
+          "locationId",
+          "deleted"
+        ]
+      },
+      "DeleteDesignKitPublicV3ResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "description": "Whether the design kit was successfully deleted.",
+            "example": true
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Trace identifier for the request, useful for debugging and support.",
+            "example": "019e4ef5-a65e-4198-8cf9-8e93dca9bda4"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "SetDefaultDesignKitPublicV3ResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Whether the default was set successfully.",
+            "example": true
+          },
+          "designKitId": {
+            "type": "string",
+            "description": "ID of the design kit that is now the default.",
+            "example": "507f1f77bcf86cd799439011"
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Trace identifier for the request, useful for debugging and support.",
+            "example": "019e4ef5-a65e-4198-8cf9-8e93dca9bda4"
+          }
+        },
+        "required": [
+          "success",
+          "designKitId"
+        ]
       }
     }
   },
@@ -2574,7 +2870,8 @@
     "name": "Brand Boards",
     "tags": [
       "Brand Boards",
-      "Brand Voices"
+      "Brand Voices",
+      "Design Kits"
     ]
   }
 }

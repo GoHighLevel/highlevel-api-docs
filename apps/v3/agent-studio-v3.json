@@ -16,7 +16,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
             }
           },
           {
@@ -26,7 +27,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "api"
+            "example": "api",
+            "description": "Origin channel attributed to this write for auditing (e.g. public_api, internal)"
           }
         ],
         "requestBody": {
@@ -116,7 +118,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
             }
           },
           {
@@ -126,7 +129,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "C2QujeCh8ZnC7al2InWR"
+            "example": "C2QujeCh8ZnC7al2InWR",
+            "description": "Location (sub-account) ID to list agents for"
           },
           {
             "name": "isPublished",
@@ -145,7 +149,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "20"
+            "example": "20",
+            "description": "Maximum number of agents to return (pagination page size)"
           },
           {
             "name": "offset",
@@ -154,7 +159,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "0"
+            "example": "0",
+            "description": "Number of agents to skip before collecting results (pagination offset)"
           },
           {
             "name": "source",
@@ -163,7 +169,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "api"
+            "example": "api",
+            "description": "Origin channel attributed to this read for auditing (e.g. public_api, internal)"
           }
         ],
         "responses": {
@@ -245,7 +252,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
             }
           },
           {
@@ -255,7 +263,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "v1a2b3c4d5e6f7g8h9i0"
+            "example": "v1a2b3c4d5e6f7g8h9i0",
+            "description": "Agent version ID to update"
           },
           {
             "name": "source",
@@ -264,7 +273,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "api"
+            "example": "api",
+            "description": "Origin channel attributed to this write for auditing (e.g. public_api, internal)"
           }
         ],
         "requestBody": {
@@ -359,7 +369,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
             }
           },
           {
@@ -369,7 +380,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "p1q2r3s4t5u6v7w8x9y0z1a2"
+            "example": "p1q2r3s4t5u6v7w8x9y0z1a2",
+            "description": "Agent ID whose metadata is being updated"
           },
           {
             "name": "source",
@@ -378,7 +390,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "api"
+            "example": "api",
+            "description": "Origin channel attributed to this write for auditing (e.g. public_api, internal)"
           }
         ],
         "requestBody": {
@@ -471,7 +484,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
             }
           },
           {
@@ -481,7 +495,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "p1q2r3s4t5u6v7w8x9y0z1a2"
+            "example": "p1q2r3s4t5u6v7w8x9y0z1a2",
+            "description": "Agent ID to delete (removes the agent and all its versions)"
           },
           {
             "name": "locationId",
@@ -490,7 +505,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "C2QujeCh8ZnC7al2InWR"
+            "example": "C2QujeCh8ZnC7al2InWR",
+            "description": "Location (sub-account) ID that owns the agent"
           },
           {
             "name": "source",
@@ -499,7 +515,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "api"
+            "example": "api",
+            "description": "Origin channel attributed to this write for auditing (e.g. public_api, internal)"
           }
         ],
         "responses": {
@@ -582,7 +599,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
             }
           },
           {
@@ -592,7 +610,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "p1q2r3s4t5u6v7w8x9y0z1a2"
+            "example": "p1q2r3s4t5u6v7w8x9y0z1a2",
+            "description": "Agent ID to retrieve (returns metadata and all non-deleted versions)"
           },
           {
             "name": "locationId",
@@ -601,7 +620,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "C2QujeCh8ZnC7al2InWR"
+            "example": "C2QujeCh8ZnC7al2InWR",
+            "description": "Location (sub-account) ID that owns the agent"
           },
           {
             "name": "source",
@@ -610,7 +630,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "api"
+            "example": "api",
+            "description": "Origin channel attributed to this read for auditing (e.g. public_api, internal)"
           }
         ],
         "responses": {
@@ -695,7 +716,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
             }
           },
           {
@@ -705,7 +727,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "v1a2b3c4d5e6f7g8h9i0"
+            "example": "v1a2b3c4d5e6f7g8h9i0",
+            "description": "Draft/staging version ID to promote to production and publish"
           },
           {
             "name": "source",
@@ -714,7 +737,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "api"
+            "example": "api",
+            "description": "Origin channel attributed to this write for auditing (e.g. public_api, internal)"
           }
         ],
         "requestBody": {
@@ -802,7 +826,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
             }
           },
           {
@@ -812,7 +837,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "p1q2r3s4t5u6v7w8x9y0z1a2"
+            "example": "p1q2r3s4t5u6v7w8x9y0z1a2",
+            "description": "Agent ID to execute (must be in active status and belong to the location)"
           },
           {
             "name": "source",
@@ -821,7 +847,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "api"
+            "example": "api",
+            "description": "Origin channel attributed to this execution for auditing (e.g. public_api, internal)"
           }
         ],
         "requestBody": {
@@ -913,7 +940,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
             }
           },
           {
@@ -923,7 +951,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "C2QujeCh8ZnC7al2InWR"
+            "example": "C2QujeCh8ZnC7al2InWR",
+            "description": "Location ID"
           },
           {
             "name": "limit",
@@ -932,7 +961,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "20"
+            "example": "20",
+            "description": "Page size (default 20, max 100)"
           },
           {
             "name": "offset",
@@ -941,7 +971,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "0"
+            "example": "0",
+            "description": "Number of agents to skip before collecting results (pagination offset)"
           },
           {
             "name": "source",
@@ -950,7 +981,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "api"
+            "example": "api",
+            "description": "Origin channel attributed to this read for auditing (e.g. public_api, internal)"
           }
         ],
         "responses": {
@@ -1033,7 +1065,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
             }
           },
           {
@@ -1043,7 +1076,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "p1q2r3s4t5u6v7w8x9y0z1a2"
+            "example": "p1q2r3s4t5u6v7w8x9y0z1a2",
+            "description": "Managed Agent ID"
           },
           {
             "name": "locationId",
@@ -1052,7 +1086,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "C2QujeCh8ZnC7al2InWR"
+            "example": "C2QujeCh8ZnC7al2InWR",
+            "description": "Location ID"
           },
           {
             "name": "source",
@@ -1061,7 +1096,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "api"
+            "example": "api",
+            "description": "Origin channel attributed to this read for auditing (e.g. public_api, internal)"
           }
         ],
         "responses": {
@@ -1147,7 +1183,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
             }
           },
           {
@@ -1157,7 +1194,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "p1q2r3s4t5u6v7w8x9y0z1a2"
+            "example": "p1q2r3s4t5u6v7w8x9y0z1a2",
+            "description": "Managed Agent ID"
           },
           {
             "name": "source",
@@ -1166,7 +1204,8 @@
             "schema": {
               "type": "string"
             },
-            "example": "api"
+            "example": "api",
+            "description": "Origin channel attributed to this execution for auditing (e.g. public_api, internal)"
           }
         ],
         "requestBody": {
@@ -1241,6 +1280,834 @@
           }
         ]
       }
+    },
+    "/agent-studio/managed-agents": {
+      "get": {
+        "operationId": "list-managed-agents",
+        "summary": "List published Managed Agents",
+        "description": "Returns only Managed Agents with a published production version in the authorized sub-account.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "required": true,
+            "description": "API version.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "query",
+            "required": true,
+            "description": "Authorized sub-account ID.",
+            "schema": {
+              "type": "string",
+              "maxLength": 256,
+              "example": "ve9EPM428h8vShlRW1KT"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "description": "Number of matching agents to skip.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "example": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of agents to return.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "example": 25
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "description": "Case-insensitive name or description search.",
+            "schema": {
+              "type": "string",
+              "maxLength": 256,
+              "example": "lead qualifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published Managed Agents retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListManagedAgentsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "Location-Access": [
+              "managed-agents.readonly"
+            ]
+          }
+        ],
+        "tags": [
+          "Managed Agents"
+        ],
+        "x-version-added": "v3"
+      }
+    },
+    "/agent-studio/managed-agents/{managedAgentId}": {
+      "get": {
+        "operationId": "get-managed-agent",
+        "summary": "Get a published Managed Agent",
+        "description": "Returns public metadata for a published production Managed Agent. Unknown, unpublished, and cross-location identifiers return 404.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "required": true,
+            "description": "API version.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "managedAgentId",
+            "in": "path",
+            "required": true,
+            "description": "Managed Agent ID.",
+            "schema": {
+              "type": "string",
+              "example": "027ee957-ae94-40ad-89a3-b25c985f729b"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "query",
+            "required": true,
+            "description": "Authorized sub-account ID.",
+            "schema": {
+              "type": "string",
+              "maxLength": 256,
+              "example": "ve9EPM428h8vShlRW1KT"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published Managed Agent retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedAgent"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "Location-Access": [
+              "managed-agents.readonly"
+            ]
+          }
+        ],
+        "tags": [
+          "Managed Agents"
+        ],
+        "x-version-added": "v3"
+      }
+    },
+    "/agent-studio/managed-agents/{managedAgentId}/execute": {
+      "post": {
+        "operationId": "execute-managed-agent",
+        "summary": "Execute a published Managed Agent",
+        "description": "Runs one JSON turn against the published production snapshot. Omit sessionId on the first turn and pass the returned sessionId on subsequent turns. Reuse the same Idempotency-Key only when retrying the exact same logical turn. For a 429 response, retry that key only when retryable is true and Retry-After is present.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "required": true,
+            "description": "API version.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "managedAgentId",
+            "in": "path",
+            "required": true,
+            "description": "Managed Agent ID.",
+            "schema": {
+              "type": "string",
+              "example": "027ee957-ae94-40ad-89a3-b25c985f729b"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Unique key for this logical turn. Maximum 128 characters.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "example": "turn-7f3cf4c0-39eb-46be-baa3-a1eb15021f25"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecuteManagedAgentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Managed Agent turn completed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecuteManagedAgentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "Location-Access": [
+              "managed-agents.write"
+            ]
+          }
+        ],
+        "tags": [
+          "Managed Agents"
+        ],
+        "x-version-added": "v3"
+      }
+    },
+    "/agent-studio/managed-agents/builds": {
+      "post": {
+        "operationId": "start-managed-agent-build",
+        "summary": "Start or continue a Managed Agent build",
+        "description": "Builds a new Managed Agent, or edits one, from a plain-language request, using the same builder as the app. Returns 202 at once with a buildId; poll Get build until it finishes. To continue a build, send its buildId with answers to its questions, or with a follow-up message. The result is a saved draft; publish it with Publish a Managed Agent.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "required": true,
+            "description": "API version.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Unique key for this request. Resending it with the same request returns the original result.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "example": "build-7f3cf4c0-39eb-46be-baa3-a1eb15021f25"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartManagedAgentBuildRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Build round started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedAgentBuild"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "The user the request acts as lacks the Managed Agents permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Build or Managed Agent not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The build is still running, or the Idempotency-Key was reused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "description": "Build state is temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Location-Access": [
+              "managed-agents.buildAndPublish"
+            ]
+          }
+        ],
+        "tags": [
+          "Managed Agents"
+        ],
+        "x-version-added": "v3"
+      }
+    },
+    "/agent-studio/managed-agents/builds/{buildId}": {
+      "get": {
+        "operationId": "get-managed-agent-build",
+        "summary": "Get a Managed Agent build",
+        "description": "Returns the state of a build: still running, waiting for answers or a reply, or finished. nextAction says what to do next. Builds are kept for 24 hours; the agent and its build history stay after that.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "required": true,
+            "description": "API version.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "buildId",
+            "required": true,
+            "in": "path",
+            "description": "Build ID",
+            "schema": {
+              "example": "b7a1f0e2-4c3d-4e5f-8a9b-0c1d2e3f4a5b",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "query",
+            "description": "Location (sub-account) the build belongs to",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Build state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedAgentBuild"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "The user the request acts as lacks the Managed Agents permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Build not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "description": "Build state is temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Location-Access": [
+              "managed-agents.buildAndPublish"
+            ]
+          }
+        ],
+        "tags": [
+          "Managed Agents"
+        ],
+        "x-version-added": "v3"
+      }
+    },
+    "/agent-studio/managed-agents/{managedAgentId}/publish": {
+      "post": {
+        "operationId": "publish-managed-agent",
+        "summary": "Publish a Managed Agent",
+        "description": "Publishes the current draft, exactly as the app does, and records who published it. A draft that still needs setup (for example a trigger, calendar or reply channel) is refused with a 400 that says what is missing.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "required": true,
+            "description": "API version.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "managedAgentId",
+            "in": "path",
+            "required": true,
+            "description": "Managed Agent ID.",
+            "schema": {
+              "type": "string",
+              "example": "027ee957-ae94-40ad-89a3-b25c985f729b"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Unique key for this request. Resending it with the same request returns the original result.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "example": "build-7f3cf4c0-39eb-46be-baa3-a1eb15021f25"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishManagedAgentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Published",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedAgent"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "The user the request acts as lacks the Managed Agents permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Managed Agent not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The Idempotency-Key was reused with a different request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "description": "Publishing is temporarily unavailable; send the request again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Location-Access": [
+              "managed-agents.buildAndPublish"
+            ]
+          }
+        ],
+        "tags": [
+          "Managed Agents"
+        ],
+        "x-version-added": "v3"
+      }
+    },
+    "/agent-studio/managed-agents/{managedAgentId}/unpublish": {
+      "post": {
+        "operationId": "unpublish-managed-agent",
+        "summary": "Unpublish a Managed Agent",
+        "description": "Unpublishes the agent, exactly as the app does: its triggers stop and scheduled runs are cancelled. The draft is kept and can be published again.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "required": true,
+            "description": "API version.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "managedAgentId",
+            "in": "path",
+            "required": true,
+            "description": "Managed Agent ID.",
+            "schema": {
+              "type": "string",
+              "example": "027ee957-ae94-40ad-89a3-b25c985f729b"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Unique key for this request. Resending it with the same request returns the original result.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "example": "build-7f3cf4c0-39eb-46be-baa3-a1eb15021f25"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnpublishManagedAgentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Unpublished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnpublishManagedAgentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "The user the request acts as lacks the Managed Agents permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Managed Agent not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The Idempotency-Key was reused with a different request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "description": "Publishing is temporarily unavailable; send the request again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Location-Access": [
+              "managed-agents.buildAndPublish"
+            ]
+          }
+        ],
+        "tags": [
+          "Managed Agents"
+        ],
+        "x-version-added": "v3"
+      }
     }
   },
   "info": {
@@ -1252,7 +2119,12 @@
   "tags": [
     {
       "name": "Agents",
+      "x-displayName": "Flow Agents",
       "description": "Documentation for Agent Studio APIs"
+    },
+    {
+      "name": "Managed Agents",
+      "description": "Published Managed Agent discovery and execution"
     }
   ],
   "servers": [
@@ -1309,11 +2181,13 @@
         "properties": {
           "statusCode": {
             "type": "number",
-            "example": 500
+            "example": 500,
+            "description": "HTTP status code"
           },
           "message": {
             "type": "string",
-            "example": "Internal Server Error"
+            "example": "Internal Server Error",
+            "description": "Error message"
           }
         }
       },
@@ -1785,31 +2659,38 @@
               "properties": {
                 "agentId": {
                   "type": "string",
-                  "description": "Agent ID"
+                  "description": "Agent ID",
+                  "example": "p1q2r3s4t5u6v7w8x9y0z1a2"
                 },
                 "name": {
                   "type": "string",
-                  "description": "Agent name"
+                  "description": "Agent name",
+                  "example": "Marketing Assistant"
                 },
                 "description": {
                   "type": "string",
-                  "description": "Agent description"
+                  "description": "Agent description",
+                  "example": "AI agent specialized in marketing strategy and content creation"
                 },
                 "locationId": {
                   "type": "string",
-                  "description": "Location ID"
+                  "description": "Location ID",
+                  "example": "C2QujeCh8ZnC7al2InWR"
                 },
                 "status": {
                   "type": "string",
-                  "description": "Agent status (always \"active\")"
+                  "description": "Agent status (always \"active\")",
+                  "example": "active"
                 },
                 "createdAt": {
                   "type": "string",
-                  "description": "Creation timestamp"
+                  "description": "Creation timestamp",
+                  "example": "2024-01-15T10:30:00.000Z"
                 },
                 "updatedAt": {
                   "type": "string",
-                  "description": "Last update timestamp"
+                  "description": "Last update timestamp",
+                  "example": "2024-02-20T14:45:00.000Z"
                 }
               }
             }
@@ -1826,19 +2707,23 @@
             "properties": {
               "total": {
                 "type": "number",
-                "description": "Total number of agents"
+                "description": "Total number of agents",
+                "example": 25
               },
               "limit": {
                 "type": "number",
-                "description": "Number of agents per page"
+                "description": "Number of agents per page",
+                "example": 20
               },
               "offset": {
                 "type": "number",
-                "description": "Starting position"
+                "description": "Starting position",
+                "example": 0
               },
               "hasMore": {
                 "type": "boolean",
-                "description": "Whether more agents exist"
+                "description": "Whether more agents exist",
+                "example": true
               }
             }
           }
@@ -1985,7 +2870,14 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PublicAttachmentSchema"
-            }
+            },
+            "example": [
+              {
+                "type": "image",
+                "url": "https://example.com/image.png",
+                "mimeType": "image/png"
+              }
+            ]
           },
           "locationId": {
             "type": "string",
@@ -2075,13 +2967,827 @@
           "attachments",
           "generativeOutputs"
         ]
+      },
+      "ManagedAgentPlugin": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "name"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Stable plugin identifier.",
+            "example": "social-planner"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name of the configured plugin.",
+            "example": "Social Planner"
+          }
+        }
+      },
+      "ManagedAgent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "description",
+          "locationId",
+          "publishedVersionId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Managed Agent ID.",
+            "example": "027ee957-ae94-40ad-89a3-b25c985f729b"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name of the Managed Agent.",
+            "example": "Lead Qualifier"
+          },
+          "description": {
+            "type": "string",
+            "description": "Public description of the Managed Agent.",
+            "example": "Qualifies inbound leads and books appointments."
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location (sub-account) that owns the agent.",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "publishedVersionId": {
+            "type": "string",
+            "description": "Published production version ID.",
+            "example": "Ver1K8sSF2nC7al5InWz"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time the production version was published.",
+            "example": "2026-09-01T12:00:00.000Z"
+          },
+          "model": {
+            "type": "string",
+            "description": "Model configured for the published version.",
+            "example": "anthropic/claude-sonnet-4-6"
+          },
+          "tools": {
+            "type": "array",
+            "description": "Tool identifiers enabled on the published version.",
+            "example": [
+              "web_search",
+              "kb_search"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "plugins": {
+            "type": "array",
+            "description": "Plugins enabled on the published version.",
+            "example": [
+              {
+                "slug": "social-planner",
+                "name": "Social Planner"
+              }
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ManagedAgentPlugin"
+            }
+          },
+          "knowledgeBaseIds": {
+            "type": "array",
+            "description": "Knowledge base IDs configured on the published version.",
+            "example": [
+              "kb_abc123"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ListManagedAgentsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "agents",
+          "total",
+          "skip",
+          "limit",
+          "hasMore"
+        ],
+        "properties": {
+          "agents": {
+            "type": "array",
+            "description": "Published Managed Agents on this page.",
+            "example": [
+              {
+                "id": "027ee957-ae94-40ad-89a3-b25c985f729b",
+                "name": "Lead Qualifier",
+                "description": "Qualifies inbound leads and books appointments.",
+                "locationId": "ve9EPM428h8vShlRW1KT",
+                "publishedVersionId": "Ver1K8sSF2nC7al5InWz"
+              }
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ManagedAgent"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Total number of matching published agents.",
+            "example": 3
+          },
+          "skip": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of matching agents skipped.",
+            "example": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Maximum number of agents returned per page.",
+            "example": 25
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Whether another page of results is available.",
+            "example": false
+          }
+        }
+      },
+      "ExecuteManagedAgentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "locationId",
+          "message"
+        ],
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Authorized sub-account ID.",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000,
+            "pattern": "\\S",
+            "description": "User message for this turn.",
+            "example": "Summarize today's new contacts."
+          },
+          "sessionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Session ID returned by a previous turn.",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "contactId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Optional contact to hydrate into runtime context.",
+            "example": "cid_abc123def456"
+          },
+          "extraVariables": {
+            "type": "object",
+            "maxProperties": 50,
+            "additionalProperties": true,
+            "description": "Optional JSON variables. Maximum encoded size is 32 KiB and maximum nesting depth is 5. Runtime identity names are reserved and rejected with 400: the roots `account`, `contact` and `location`, and the keys `agentId`, `agencyId`, `companyId`, `contactId`, `executionId`, `locationId`, `sessionId` and `userId`. Matching is case-insensitive and applies at the top level and under the optional `global`, `inputs`, `raw` and `runtime` prefixes, in either dotted (`runtime.contact.id`) or nested form. Use the endpoint `locationId` and the top-level `contactId` instead. These names nested under one of your own keys (for example `customer.contactId`) are accepted.",
+            "example": {
+              "customerName": "Sarah"
+            }
+          }
+        }
+      },
+      "GeneratedMedia": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "url",
+          "toolName",
+          "toolCallId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Generated asset type.",
+            "enum": [
+              "image",
+              "audio",
+              "video",
+              "file_download"
+            ],
+            "example": "image"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL of the generated media asset.",
+            "example": "https://storage.googleapis.com/example/generated-image.png"
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "Media MIME type.",
+            "example": "image/png"
+          },
+          "altText": {
+            "type": "string",
+            "description": "Optional alternative text for the generated asset.",
+            "example": "A chart summarizing today's new contacts"
+          },
+          "fileName": {
+            "type": "string",
+            "description": "Optional generated file name.",
+            "example": "new-contacts-summary.png"
+          },
+          "toolName": {
+            "type": "string",
+            "description": "Tool that generated the asset.",
+            "example": "generate_image"
+          },
+          "toolCallId": {
+            "type": "string",
+            "description": "Tool call that generated the asset.",
+            "example": "tool_call_abc123"
+          }
+        }
+      },
+      "ExecuteManagedAgentResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "success",
+          "agentId",
+          "sessionId",
+          "finalText",
+          "toolsFired"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Whether the turn completed successfully.",
+            "example": true,
+            "enum": [
+              true
+            ]
+          },
+          "agentId": {
+            "type": "string",
+            "description": "Managed Agent that handled the turn.",
+            "example": "027ee957-ae94-40ad-89a3-b25c985f729b"
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "Pass this value on the next turn to continue the conversation.",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "finalText": {
+            "type": "string",
+            "description": "Final text returned by the Managed Agent.",
+            "example": "Here are today's new contacts…"
+          },
+          "toolsFired": {
+            "type": "array",
+            "description": "Tool identifiers invoked during the turn.",
+            "example": [
+              "web_search"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "generatedMedia": {
+            "type": "array",
+            "description": "Media assets generated during the turn.",
+            "example": [
+              {
+                "type": "image",
+                "url": "https://storage.googleapis.com/example/generated-image.png",
+                "mimeType": "image/png",
+                "toolName": "generate_image",
+                "toolCallId": "tool_call_abc123"
+              }
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GeneratedMedia"
+            }
+          }
+        }
+      },
+      "PublicApiError": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Human-readable description of the failure.",
+            "example": "Fair usage limit exceeded for this location."
+          },
+          "statusCode": {
+            "type": "integer",
+            "description": "HTTP status code of the response.",
+            "example": 429
+          },
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code.",
+            "example": "policy_denied"
+          },
+          "category": {
+            "type": "string",
+            "description": "Broad classification of the failure, such as policy, provider or internal.",
+            "example": "policy"
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "Whether retrying the same logical request is safe. For 429 responses, retry only when this is true and Retry-After is present.",
+            "example": true
+          },
+          "reasonCode": {
+            "type": "string",
+            "description": "Machine-readable policy denial reason.",
+            "enum": [
+              "agency_inactive",
+              "agency_wallet_inactive",
+              "billing_config_unavailable",
+              "fup_exceeded",
+              "location_inactive",
+              "location_limit_exceeded",
+              "location_wallet_inactive",
+              "plan_state_unavailable",
+              "platform_limit_exceeded",
+              "product_disabled",
+              "promo_exhausted",
+              "user_limit_exceeded"
+            ],
+            "example": "fup_exceeded"
+          },
+          "resetAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time at which the applicable policy allowance resets.",
+            "example": "2024-07-29T15:51:28.071Z"
+          },
+          "retryAfterSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of seconds to wait before retrying a rate-limited request. Present only when retryable is true.",
+            "example": 5
+          }
+        }
+      },
+      "StartManagedAgentBuildRequest": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Location (sub-account) the agent belongs to",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "message": {
+            "type": "string",
+            "description": "What to build or change, in plain language. Required, except when the request answers the questions of a build in NEEDS_INPUT.",
+            "example": "Build an agent that qualifies new leads and books them into my sales calendar"
+          },
+          "managedAgentId": {
+            "type": "string",
+            "description": "Edit this existing Managed Agent, published or not. Omit to create a new agent. Not allowed with buildId.",
+            "example": "027ee957-ae94-40ad-89a3-b25c985f729b"
+          },
+          "buildId": {
+            "type": "string",
+            "description": "Continue this build: answer its questions, or send a follow-up message such as a reply to its question. Not allowed with managedAgentId.",
+            "example": "b7a1f0e2-4c3d-4e5f-8a9b-0c1d2e3f4a5b"
+          },
+          "answers": {
+            "description": "Answers to the questions of a build in NEEDS_INPUT. Needs buildId; not allowed with message.",
+            "example": [
+              {
+                "questionId": "a1b2c3d4e5f6",
+                "values": [
+                  "uQWaF4gPj7NQ1696EEp2"
+                ]
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManagedAgentBuildAnswer"
+            }
+          },
+          "skippedQuestionIds": {
+            "description": "Question ids the user chose not to answer; the builder picks a sensible default for each",
+            "example": [
+              "f6e5d4c3b2a1"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "locationId"
+        ]
+      },
+      "ManagedAgentBuildAnswer": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string",
+            "description": "Id of the question being answered, from questions[].id",
+            "example": "a1b2c3d4e5f6"
+          },
+          "values": {
+            "description": "Chosen values from questions[].options[].value. More than one only when the question has allowMultiple true.",
+            "example": [
+              "uQWaF4gPj7NQ1696EEp2"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "questionId",
+          "values"
+        ]
+      },
+      "ManagedAgentBuild": {
+        "type": "object",
+        "properties": {
+          "buildId": {
+            "type": "string",
+            "description": "Build id to poll and to continue the build with",
+            "example": "b7a1f0e2-4c3d-4e5f-8a9b-0c1d2e3f4a5b"
+          },
+          "status": {
+            "type": "string",
+            "description": "RUNNING: still building. NEEDS_INPUT: answer questions. NEEDS_REPLY: the builder asked something in message; send the reply as a new message on this build. ANSWERS_STALE: the questions changed, so send the request again. COMPLETED: done (changed tells whether the agent was saved). FAILED: see error.",
+            "enum": [
+              "RUNNING",
+              "NEEDS_INPUT",
+              "NEEDS_REPLY",
+              "ANSWERS_STALE",
+              "COMPLETED",
+              "FAILED"
+            ],
+            "example": "RUNNING"
+          },
+          "nextAction": {
+            "type": "string",
+            "description": "What to do next. POLL: call get build again after pollAfterMs. ASK_USER: show the user the questions or message and send their answer. REVIEW: the draft was saved; review it, then publish when ready. USE_RESULT: use message as the answer; nothing changed. RETRY: nothing was applied (see error or staleReason); send the request again with a new Idempotency-Key.",
+            "enum": [
+              "POLL",
+              "ASK_USER",
+              "REVIEW",
+              "USE_RESULT",
+              "RETRY"
+            ],
+            "example": "POLL"
+          },
+          "pollAfterMs": {
+            "type": "number",
+            "description": "Milliseconds to wait before polling again (RUNNING only)",
+            "example": 5000
+          },
+          "managedAgentId": {
+            "type": "string",
+            "description": "The agent this build creates or edits, once known",
+            "example": "027ee957-ae94-40ad-89a3-b25c985f729b"
+          },
+          "changed": {
+            "type": "boolean",
+            "description": "COMPLETED only: true when the agent draft was saved, false when the builder only answered",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "description": "The builder's message: its summary, its answer, or the question it needs answered",
+            "example": "I built a lead qualifier that books qualified leads into your Sales calendar."
+          },
+          "questions": {
+            "description": "NEEDS_INPUT only: the questions to answer",
+            "example": [
+              {
+                "id": "a1b2c3d4e5f6",
+                "prompt": "Which calendar should booked leads go to?",
+                "options": [
+                  {
+                    "value": "uQWaF4gPj7NQ1696EEp2",
+                    "label": "Sales calendar"
+                  }
+                ],
+                "allowMultiple": false
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManagedAgentBuildQuestion"
+            }
+          },
+          "staleReason": {
+            "type": "string",
+            "description": "ANSWERS_STALE only: why the answers no longer apply",
+            "enum": [
+              "no_pending_round",
+              "expired",
+              "config_changed",
+              "wrong_target",
+              "round_mismatch"
+            ],
+            "example": "expired"
+          },
+          "error": {
+            "description": "FAILED only: why the build failed",
+            "example": {
+              "code": "BUILD_FAILED",
+              "message": "The build failed before it completed"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ManagedAgentBuildError"
+              }
+            ]
+          },
+          "hasPublishedVersion": {
+            "type": "boolean",
+            "description": "Whether the agent has a published version",
+            "example": false
+          },
+          "hasUnpublishedChanges": {
+            "type": "boolean",
+            "description": "Whether the saved draft differs from the published version",
+            "example": true
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the build started",
+            "example": "2026-10-29T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the build last changed state",
+            "example": "2026-10-29T12:01:30.000Z"
+          }
+        },
+        "required": [
+          "buildId",
+          "status",
+          "nextAction",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ManagedAgentBuildQuestion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Question id to send back in answers[].questionId",
+            "example": "a1b2c3d4e5f6"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Question to show the user",
+            "example": "Which calendar should booked leads go to?"
+          },
+          "options": {
+            "description": "Options to choose from",
+            "example": [
+              {
+                "value": "uQWaF4gPj7NQ1696EEp2",
+                "label": "Sales calendar"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManagedAgentBuildQuestionOption"
+            }
+          },
+          "allowMultiple": {
+            "type": "boolean",
+            "description": "Whether more than one option may be chosen",
+            "example": false
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True when the location has more choices than the options listed",
+            "example": false
+          }
+        },
+        "required": [
+          "id",
+          "prompt",
+          "options",
+          "allowMultiple"
+        ]
+      },
+      "ManagedAgentBuildQuestionOption": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "Value to send back in answers[].values",
+            "example": "uQWaF4gPj7NQ1696EEp2"
+          },
+          "label": {
+            "type": "string",
+            "description": "Label to show the user",
+            "example": "Sales calendar"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ]
+      },
+      "ManagedAgentBuildError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Stable error code",
+            "example": "BUILD_FAILED"
+          },
+          "message": {
+            "type": "string",
+            "description": "What went wrong",
+            "example": "The build failed before it completed"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "PublishManagedAgentRequest": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Location (sub-account) the agent belongs to",
+            "example": "ve9EPM428h8vShlRW1KT"
+          }
+        },
+        "required": [
+          "locationId"
+        ]
+      },
+      "UnpublishManagedAgentResponse": {
+        "type": "object",
+        "properties": {
+          "managedAgentId": {
+            "type": "string",
+            "description": "Managed Agent ID",
+            "example": "027ee957-ae94-40ad-89a3-b25c985f729b"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Location (sub-account) that owns the agent",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "description": "Always false after a successful unpublish",
+            "example": false
+          }
+        },
+        "required": [
+          "managedAgentId",
+          "locationId",
+          "isPublished"
+        ]
+      },
+      "UnpublishManagedAgentRequest": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Location (sub-account) the agent belongs to",
+            "example": "ve9EPM428h8vShlRW1KT"
+          }
+        },
+        "required": [
+          "locationId"
+        ]
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid request.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PublicApiError"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Authentication is missing or invalid, or the token lacks the required Managed Agents route scope.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PublicApiError"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The authenticated caller cannot access the requested location, uses an unsupported authentication channel, or execution was denied by usage policy.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PublicApiError"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Managed Agent or session not found.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PublicApiError"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "The idempotency key conflicts with another request or another turn is running for the session.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PublicApiError"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Execution is rate limited. Retry the same Idempotency-Key only when retryable is true and Retry-After is present; otherwise the failure is terminal for that logical request.",
+        "headers": {
+          "Retry-After": {
+            "description": "Number of seconds to wait before retrying. Present only when retryable is true.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "example": 5
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PublicApiError"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Execution safety infrastructure is temporarily unavailable.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PublicApiError"
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "Unexpected internal server error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PublicApiError"
+            }
+          }
+        }
       }
     }
   },
   "x-tagGroups": {
     "name": "AI Agent Studio",
     "tags": [
-      "Agents"
+      "Agents",
+      "Managed Agents"
     ]
   }
 }

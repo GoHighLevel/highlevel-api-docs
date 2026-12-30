@@ -29,11 +29,6 @@
               "schema": {
                 "$ref": "#/components/schemas/GetAccessTokenBodyDto"
               }
-            },
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GetAccessTokenBodyDto"
-              }
             }
           }
         },
@@ -57,17 +52,17 @@
                 },
                 "examples": {
                   "invalidParameter": {
-                    "summary": "Thrown when any parameter (grantType, clientId, clientSecret, refreshToken, etc.) has an invalid value.",
+                    "summary": "Thrown when any parameter (grant_type, client_id, client_secret, refresh_token, etc.) has an invalid value.",
                     "value": {
                       "statusCode": 400,
-                      "message": "Invalid parameter: grantType"
+                      "message": "Invalid parameter: grant_type"
                     }
                   },
                   "missingParameter": {
-                    "summary": "Thrown when a required parameter (grantType, clientId, clientSecret, refreshToken, etc.) is missing from the request.",
+                    "summary": "Thrown when a required parameter (grant_type, client_id, client_secret, refresh_token, etc.) is missing from the request.",
                     "value": {
                       "statusCode": 400,
-                      "message": "Missing parameter: clientId"
+                      "message": "Missing parameter: client_id"
                     }
                   },
                   "invalidRefreshToken": {
@@ -231,8 +226,9 @@
             "name": "query",
             "required": false,
             "in": "query",
-            "description": "Parameter to search for the installed location by name",
+            "description": "Literal installed-location name search. Leading and trailing whitespace is ignored.",
             "schema": {
+              "maxLength": 100,
               "example": "location name",
               "type": "string"
             }
@@ -461,17 +457,17 @@
       "GetAccessTokenBodyDto": {
         "type": "object",
         "properties": {
-          "clientId": {
+          "client_id": {
             "type": "string",
             "description": "The ID provided by CRM for your integration",
             "example": "6578278e879ad2646715ba9c"
           },
-          "clientSecret": {
+          "client_secret": {
             "type": "string",
             "description": "The client secret provided by CRM for your integration",
             "example": "ab12dc0ae1234a7898f9ff06d4f69gh"
           },
-          "grantType": {
+          "grant_type": {
             "type": "string",
             "description": "The OAuth2 grant type — authorization_code, refresh_token, or client_credentials",
             "enum": [
@@ -486,12 +482,12 @@
             "description": "The authorization code received from the authorization endpoint (required for authorization_code grant)",
             "example": "ab12dc0ae1234a7898f9ff06d4f69gh"
           },
-          "refreshToken": {
+          "refresh_token": {
             "type": "string",
             "description": "The refresh token used to obtain a new access token (required for refresh_token grant)",
             "example": "xy34dc0ae1234a4858f9ff06d4f66ba"
           },
-          "userType": {
+          "user_type": {
             "type": "string",
             "description": "The type of token to be requested",
             "example": "Location",
@@ -500,37 +496,37 @@
               "Location"
             ]
           },
-          "redirectUri": {
+          "redirect_uri": {
             "type": "string",
             "description": "The redirect URI for your application",
             "example": "https://myapp.com/oauth/callback/crm"
           }
         },
         "required": [
-          "clientId",
-          "clientSecret",
-          "grantType"
+          "client_id",
+          "client_secret",
+          "grant_type"
         ]
       },
       "GetAccessTokenSuccessfulResponseDto": {
         "type": "object",
         "properties": {
-          "accessToken": {
+          "access_token": {
             "type": "string",
             "example": "ab12dc0ae1234a7898f9ff06d4f69gh",
             "description": "The OAuth2 access token"
           },
-          "tokenType": {
+          "token_type": {
             "type": "string",
             "example": "Bearer",
             "description": "The token type (always Bearer)"
           },
-          "expiresIn": {
+          "expires_in": {
             "type": "number",
             "example": 86399,
             "description": "Time in seconds until the access token expires"
           },
-          "refreshToken": {
+          "refresh_token": {
             "type": "string",
             "example": "xy34dc0ae1234a4858f9ff06d4f66ba",
             "description": "The OAuth2 refresh token used to obtain a new access token"
@@ -614,7 +610,7 @@
           "locationId"
         ]
       },
-      "GetLocationAccessTokenSuccessfulResponseDto": {
+      "GetLocationAccessTokenV3SuccessfulResponseDto": {
         "type": "object",
         "properties": {
           "access_token": {
@@ -664,64 +660,6 @@
           },
           "refresh_token": {
             "type": "string",
-            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.KMUFsIDTnFmyG3nMiGM6H9FNFUROf3wh7SmqJp-QV30",
-            "description": "The OAuth2 refresh token used to obtain a new access token for this specific location"
-          }
-        },
-        "required": [
-          "userId"
-        ]
-      },
-      "GetLocationAccessTokenV3SuccessfulResponseDto": {
-        "type": "object",
-        "properties": {
-          "accessToken": {
-            "type": "string",
-            "example": "ab12dc0ae1234a7898f9ff06d4f69gh",
-            "description": "Location access token which can be used to authenticate & authorize API under following scope"
-          },
-          "tokenType": {
-            "type": "string",
-            "example": "Bearer",
-            "description": "The token type (always Bearer)"
-          },
-          "expiresIn": {
-            "type": "number",
-            "example": 86399,
-            "description": "Time in seconds remaining for token to expire"
-          },
-          "scope": {
-            "type": "string",
-            "example": "conversations/message.readonly conversations/message.write",
-            "description": "Scopes the following accessToken have access to"
-          },
-          "locationId": {
-            "type": "string",
-            "description": "Location ID - Present only for Sub-Account Access Token",
-            "example": "l1C08ntBrFjLS0elLIYU"
-          },
-          "planId": {
-            "type": "string",
-            "description": "Plan Id of the subscribed plan in paid apps.",
-            "example": "l1C08ntBrFjLS0elLIYU"
-          },
-          "userId": {
-            "type": "string",
-            "description": "USER ID - Represent user id of person who performed installation",
-            "example": "l1C08ntBrFjLS0elLIYU"
-          },
-          "appId": {
-            "type": "string",
-            "description": "App ID of the installed application",
-            "example": "6578278e879ad2646715ba9c"
-          },
-          "versionId": {
-            "type": "string",
-            "description": "Version ID of the installed app version",
-            "example": "6578278e879ad2646715ba9c"
-          },
-          "refreshToken": {
-            "type": "string",
             "description": "The OAuth2 refresh token used to obtain a new access token for this specific location.",
             "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.KMUFsIDTnFmyG3nMiGM6H9FNFUROf3wh7SmqJp-QV30"
           }
@@ -770,36 +708,6 @@
           "name",
           "address"
         ]
-      },
-      "GetInstalledLocationsSuccessfulResponseDto": {
-        "type": "object",
-        "properties": {
-          "locations": {
-            "description": "List of locations with their installation status for the requested app",
-            "example": [
-              {
-                "_id": "0IHuJvc2ofPAAA8GzTRi",
-                "name": "John Deo",
-                "address": "47 W 13th St, New York, NY 10011, USA",
-                "isInstalled": true
-              }
-            ],
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/InstalledLocationSchema"
-            }
-          },
-          "count": {
-            "type": "number",
-            "example": 1231,
-            "description": "Total location count under the company"
-          },
-          "installToFutureLocations": {
-            "type": "boolean",
-            "description": "Boolean to control if user wants app to be automatically installed to future locations",
-            "example": true
-          }
-        }
       },
       "V3PaginationMetaDto": {
         "type": "object",

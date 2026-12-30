@@ -80,6 +80,10 @@
       "description": "Documentation for Sub-Account (Formerly location) API"
     },
     {
+      "name": "Location Features",
+      "description": "Documentation for Sub-Account (Formerly location) API"
+    },
+    {
       "name": "Tasks Search",
       "description": "Documentation for Sub-Account (Formerly location) API"
     },
@@ -1598,6 +1602,24 @@
           "id": {
             "type": "string",
             "example": "flGwEuzsfJOia1i1ikRN"
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "ID of the category the tag belongs to. Null when the tag is uncategorized.",
+            "example": "abc123categoryId",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the tag. Null when none was set.",
+            "example": "High-intent prospect",
+            "nullable": true
+          },
+          "color": {
+            "type": "string",
+            "description": "Color: hex (#RGB, #RRGGBB), CSS name (blue, red), rgb()/hsl(), or gradient.",
+            "example": "#6B7280",
+            "nullable": true
           }
         }
       },
@@ -1625,19 +1647,77 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Tag name",
+            "description": "Tag name, up to 1000 characters. Stored lowercased and trimmed, and unique in the sub-account ignoring case.",
             "example": "Tag"
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Category ID to assign to tag. Null or omit for uncategorized.",
+            "example": "abc123categoryId",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional tag description (max 200 chars)",
+            "example": "High-intent prospect ready to convert"
+          },
+          "color": {
+            "type": "string",
+            "description": "Color: hex (#RGB, #RRGGBB), CSS name (blue, red), rgb()/hsl(), or gradient.",
+            "example": "#6B7280"
           }
         },
         "required": [
           "name"
         ]
       },
+      "TagBadRequestMetaDto": {
+        "type": "object",
+        "properties": {
+          "existingId": {
+            "type": "string",
+            "description": "ID of the tag that already has the requested name",
+            "example": "flGwEuzsfJOia1i1ikRN"
+          }
+        },
+        "required": [
+          "existingId"
+        ]
+      },
+      "TagBadRequestDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message describing why the request is invalid",
+            "example": "The tag name is already exist."
+          },
+          "error": {
+            "type": "string",
+            "description": "HTTP error name",
+            "example": "Bad Request"
+          },
+          "meta": {
+            "description": "Present only when the name is already used by another tag in the sub-account.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TagBadRequestMetaDto"
+              }
+            ]
+          }
+        }
+      },
       "LocationTagDeleteSuccessfulResponseDto": {
         "type": "object",
         "properties": {
-          "succeded": {
+          "succeeded": {
             "type": "boolean",
+            "description": "Whether the delete operation succeeded.",
             "example": true
           }
         }
@@ -1727,7 +1807,29 @@
           },
           "dataType": {
             "type": "string",
-            "example": "TEXT"
+            "example": "TEXT",
+            "description": "Data type of the custom field.",
+            "enum": [
+              "TEXT",
+              "LARGE_TEXT",
+              "NUMERICAL",
+              "PHONE",
+              "MONETORY",
+              "CHECKBOX",
+              "SINGLE_OPTIONS",
+              "MULTIPLE_OPTIONS",
+              "FLOAT",
+              "TIME",
+              "DATE",
+              "TEXTBOX_LIST",
+              "FILE_UPLOAD",
+              "SIGNATURE",
+              "RADIO",
+              "URL",
+              "DATE_TIME",
+              "USER",
+              "RICH_TEXT"
+            ]
           },
           "position": {
             "type": "number",
@@ -1773,6 +1875,157 @@
               "contact",
               "opportunity"
             ]
+          },
+          "urlValidation": {
+            "example": {
+              "mode": "allow_only",
+              "allowedDomains": [
+                "example.com"
+              ]
+            },
+            "description": "URL validation (URL fields).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UrlValidationDto"
+              }
+            ]
+          },
+          "dateTimeValidation": {
+            "example": {
+              "mode": "range",
+              "rangeMin": "2026-01-01",
+              "rangeMax": "2026-12-31"
+            },
+            "description": "Date/time validation (DATE, TIME, DATE_TIME).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DateTimeValidationDto"
+              }
+            ]
+          },
+          "userFieldConfig": {
+            "example": {
+              "multiSelect": false
+            },
+            "description": "User field config (USER fields).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserFieldConfigDto"
+              }
+            ]
+          },
+          "optionDisplayType": {
+            "type": "string",
+            "enum": [
+              "TEXT_ONLY",
+              "TEXT_WITH_ICON",
+              "TEXT_WITH_IMAGE"
+            ],
+            "example": "TEXT_WITH_IMAGE",
+            "description": "Option rendering mode for RADIO / CHECKBOX. One of TEXT_ONLY, TEXT_WITH_ICON, TEXT_WITH_IMAGE."
+          }
+        }
+      },
+      "UrlValidationDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "allow_all",
+              "allow_only",
+              "block"
+            ],
+            "example": "allow_all",
+            "description": "allow_all: any url. allow_only: only allowedDomains. block: anything but blockedDomains."
+          },
+          "allowedDomains": {
+            "example": [
+              "example.com"
+            ],
+            "description": "Domains accepted when mode is allow_only",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "blockedDomains": {
+            "example": [],
+            "description": "Domains rejected when mode is block",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DateTimeValidationDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "any",
+              "future_only",
+              "past_only",
+              "range"
+            ],
+            "example": "any",
+            "description": "any: no restriction. future_only: value must be in future. past_only: value must be in past. range: value within rangeMin-rangeMax."
+          },
+          "bufferDays": {
+            "type": "number",
+            "example": 2,
+            "description": "For future_only: minimum days from today before a date is selectable"
+          },
+          "rollingDays": {
+            "type": "number",
+            "example": 30,
+            "description": "For future_only: rolling window in days from today (e.g. 30 = next 30 days). Mutually exclusive with bufferDays."
+          },
+          "rangeMin": {
+            "type": "string",
+            "example": "2026-01-01",
+            "description": "Required when mode is range. ISO date or datetime string"
+          },
+          "rangeMax": {
+            "type": "string",
+            "example": "2026-12-31",
+            "description": "Required when mode is range. ISO date or datetime string"
+          },
+          "daysAllowed": {
+            "description": "Days of week 0=Sunday..6=Saturday. Works alongside future_only, past_only, or range modes.",
+            "example": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "inputType": {
+            "type": "string",
+            "enum": [
+              "date_only",
+              "time_only",
+              "date_and_time"
+            ],
+            "example": "date_and_time",
+            "description": "For DATE_TIME fields: collect date only, time only, or both (defaults per product if omitted)."
+          }
+        }
+      },
+      "UserFieldConfigDto": {
+        "type": "object",
+        "properties": {
+          "multiSelect": {
+            "type": "boolean",
+            "example": false,
+            "description": "Single or multi-select; cannot change after create"
           }
         }
       },
@@ -1817,7 +2070,29 @@
           },
           "dataType": {
             "type": "string",
-            "example": "TEXT"
+            "example": "TEXT",
+            "description": "Data type of the custom field.",
+            "enum": [
+              "TEXT",
+              "LARGE_TEXT",
+              "NUMERICAL",
+              "PHONE",
+              "MONETORY",
+              "CHECKBOX",
+              "SINGLE_OPTIONS",
+              "MULTIPLE_OPTIONS",
+              "FLOAT",
+              "TIME",
+              "DATE",
+              "TEXTBOX_LIST",
+              "FILE_UPLOAD",
+              "SIGNATURE",
+              "RADIO",
+              "URL",
+              "DATE_TIME",
+              "USER",
+              "RICH_TEXT"
+            ]
           },
           "placeholder": {
             "type": "string",
@@ -1868,6 +2143,54 @@
               "contact",
               "opportunity"
             ]
+          },
+          "urlValidation": {
+            "example": {
+              "mode": "allow_only",
+              "allowedDomains": [
+                "example.com"
+              ]
+            },
+            "description": "URL validation rules. Required when dataType is URL.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UrlValidationDto"
+              }
+            ]
+          },
+          "dateTimeValidation": {
+            "example": {
+              "mode": "range",
+              "rangeMin": "2026-01-01",
+              "rangeMax": "2026-12-31"
+            },
+            "description": "Date/time validation. Required for TIME and DATE_TIME; optional for DATE when using validation rules.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DateTimeValidationDto"
+              }
+            ]
+          },
+          "userFieldConfig": {
+            "example": {
+              "multiSelect": false
+            },
+            "description": "User field options. Required when dataType is USER. multiSelect cannot be changed after create.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserFieldConfigDto"
+              }
+            ]
+          },
+          "optionDisplayType": {
+            "type": "string",
+            "enum": [
+              "TEXT_ONLY",
+              "TEXT_WITH_ICON",
+              "TEXT_WITH_IMAGE"
+            ],
+            "example": "TEXT_WITH_IMAGE",
+            "description": "Option rendering mode for RADIO / CHECKBOX. One of TEXT_ONLY, TEXT_WITH_ICON, TEXT_WITH_IMAGE. Defaults to TEXT_ONLY."
           }
         },
         "required": [
@@ -1931,6 +2254,54 @@
               "contact",
               "opportunity"
             ]
+          },
+          "urlValidation": {
+            "example": {
+              "mode": "allow_only",
+              "allowedDomains": [
+                "example.com"
+              ]
+            },
+            "description": "When provided, replaces URL validation rules (URL fields only).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UrlValidationDto"
+              }
+            ]
+          },
+          "dateTimeValidation": {
+            "example": {
+              "mode": "range",
+              "rangeMin": "2026-01-01",
+              "rangeMax": "2026-12-31"
+            },
+            "description": "When provided, replaces date/time validation rules (DATE, TIME, DATE_TIME fields only).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DateTimeValidationDto"
+              }
+            ]
+          },
+          "userFieldConfig": {
+            "example": {
+              "multiSelect": false
+            },
+            "description": "When provided, updates user field options except multiSelect (immutable after create).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserFieldConfigDto"
+              }
+            ]
+          },
+          "optionDisplayType": {
+            "type": "string",
+            "enum": [
+              "TEXT_ONLY",
+              "TEXT_WITH_ICON",
+              "TEXT_WITH_IMAGE"
+            ],
+            "example": "TEXT_WITH_IMAGE",
+            "description": "When provided, updates the option rendering mode (RADIO / CHECKBOX only). One of TEXT_ONLY, TEXT_WITH_ICON, TEXT_WITH_IMAGE."
           }
         },
         "required": [
@@ -1995,22 +2366,27 @@
         "properties": {
           "id": {
             "type": "string",
+            "description": "Unique identifier of the custom value",
             "example": "rWQ709Pb62syqGLceg1x"
           },
           "name": {
             "type": "string",
+            "description": "Name/label of the custom value",
             "example": "Custom Field"
           },
           "fieldKey": {
             "type": "string",
+            "description": "Template variable key used to reference this value, built from the name when the custom value was created: runs of whitespace (spaces, tabs, new lines) become `_`, every character other than a-z, A-Z, 0-9 and `_` is removed (accented letters included), and the result is lowercased. For example `ZZ Mixed Case Name` → `zz_mixed_case_name`, `zz Ünïcödé café` → `zz_ncd_caf`, `zz-dash/slash.dot` → `zzdashslashdot`. The key is set once, at create: renaming the custom value keeps its key. Two names that give the same key clash (400). A name with none of those characters (only spaces, symbols or non-Latin letters) builds an empty key, and only one custom value per location can have it.",
             "example": "{{ custom_values.custom_field }}"
           },
           "value": {
             "type": "string",
+            "description": "The actual value stored",
             "example": "Value"
           },
           "locationId": {
             "type": "string",
+            "description": "Location ID this custom value belongs to",
             "example": "rWQ709Pb6dasyqGLceg1x"
           }
         }
@@ -2019,6 +2395,8 @@
         "type": "object",
         "properties": {
           "customValues": {
+            "description": "Array of custom values for the location",
+            "example": [],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CustomValueSchema"
@@ -2030,7 +2408,19 @@
         "type": "object",
         "properties": {
           "customValue": {
-            "$ref": "#/components/schemas/CustomValueSchema"
+            "description": "The requested custom value object",
+            "example": {
+              "id": "rWQ709Pb62syqGLceg1x",
+              "name": "Custom Field",
+              "fieldKey": "{{ custom_values.custom_field }}",
+              "value": "Value",
+              "locationId": "ve9EPM428h8vShlRW1KT"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomValueSchema"
+              }
+            ]
           }
         }
       },
@@ -2039,16 +2429,17 @@
         "properties": {
           "name": {
             "type": "string",
+            "description": "Name/label of the custom value. Leading and trailing spaces are removed. On create, the merge key (`fieldKey`) is built from it: runs of whitespace (spaces, tabs, new lines) become `_`, every character other than a-z, A-Z, 0-9 and `_` is removed (accented letters included), and the result is lowercased. For example `ZZ Mixed Case Name` → `zz_mixed_case_name`, `zz Ünïcödé café` → `zz_ncd_caf`, `zz-dash/slash.dot` → `zzdashslashdot`. The key is set once, at create: renaming the custom value keeps its key. Two names that give the same key clash (400). A name with none of those characters (only spaces, symbols or non-Latin letters) builds an empty key, and only one custom value per location can have it.",
             "example": "Custom Field Name"
           },
           "value": {
             "type": "string",
+            "description": "The value to store for this custom value. Optional: a custom value can be created without one. Leading and trailing spaces are removed. There is no length limit.",
             "example": "Value"
           }
         },
         "required": [
-          "name",
-          "value"
+          "name"
         ]
       },
       "CustomValueDeleteSuccessfulResponseDto": {
@@ -2056,6 +2447,13 @@
         "properties": {
           "succeded": {
             "type": "boolean",
+            "description": "Legacy, misspelled name of `succeeded`. No version returns it: every delete answers `succeeded`.",
+            "example": true,
+            "deprecated": true
+          },
+          "succeeded": {
+            "type": "boolean",
+            "description": "Indicates whether the custom value was successfully deleted.",
             "example": true
           }
         }
@@ -2651,6 +3049,145 @@
         "required": [
           "conversationChannel"
         ]
+      },
+      "PermissionsV2ResponseDto": {
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "description": "Enabled feature IDs for the sub-account",
+            "example": [
+              "contacts-conversations",
+              "workflows"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "permissions"
+        ]
+      },
+      "UpdatePermissionsV2Dto": {
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "description": "Feature IDs to grant for the sub-account (full replace). Unknown or inactive IDs are dropped by the service.",
+            "example": [
+              "contacts-conversations",
+              "workflows"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "permissions"
+        ]
+      },
+      "PatchPermissionsV2Dto": {
+        "type": "object",
+        "properties": {
+          "enable": {
+            "description": "Feature IDs to enable (grant) for the sub-account. Features not listed in enable or disable are left unchanged.",
+            "example": [
+              "contacts-conversations"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "disable": {
+            "description": "Feature IDs to disable (revoke) for the sub-account. Features not listed in enable or disable are left unchanged.",
+            "example": [
+              "social-planner"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DuplicateKeyBadRequestDTO": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "description": "Why the request was refused",
+            "example": "A custom value with the same key already exists."
+          },
+          "error": {
+            "type": "string",
+            "description": "HTTP status text",
+            "example": "Bad Request"
+          },
+          "meta": {
+            "description": "Only on a merge-key clash: the custom value that already has the key. Absent for every other 400, when the name builds no key (only spaces, symbols or non-Latin letters), and when an update keeps the name.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DuplicateKeyMetaDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "statusCode",
+          "message"
+        ]
+      },
+      "DuplicateKeyMetaDto": {
+        "type": "object",
+        "properties": {
+          "existingId": {
+            "type": "string",
+            "description": "Id of the custom value that already has the merge key. Its name can differ from the one sent (a rename keeps the key): GET it for its current name before a PUT.",
+            "example": "kOBjMVAJhFuUeYIojVet"
+          },
+          "fieldKey": {
+            "type": "string",
+            "description": "The merge key, as the reads return it.",
+            "example": "{{ custom_values.office_phone }}"
+          }
+        },
+        "required": [
+          "existingId",
+          "fieldKey"
+        ]
+      },
+      "CustomValueNotFoundDTO": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code",
+            "example": 404
+          },
+          "message": {
+            "type": "string",
+            "description": "Why the request was refused",
+            "example": "The custom value id is invalid."
+          },
+          "error": {
+            "type": "string",
+            "description": "HTTP status text",
+            "example": "Not Found"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "error"
+        ]
       }
     }
   },
@@ -3035,11 +3572,11 @@
         ]
       }
     },
-    "/locations/{locationId}/permissions": {
+    "/locations/{locationId}/features": {
       "get": {
         "operationId": "get-location-permissions",
-        "summary": "Get Permissions",
-        "description": "Get Sub-Account (Formerly Location) permissions",
+        "summary": "Get Sub-Account features",
+        "description": "Fetch the features enabled for a Sub-Account (Formerly Location) via the feature-permissions framework. Replaces the deprecated `GET /locations/{locationId}/permissions` endpoint.",
         "parameters": [
           {
             "name": "Version",
@@ -3066,11 +3603,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Successful permissions response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PermissionsResponseDto"
+                  "$ref": "#/components/schemas/PermissionsV2ResponseDto"
                 }
               }
             }
@@ -3107,20 +3644,25 @@
           }
         },
         "tags": [
-          "Permissions"
+          "Location Features"
         ],
         "security": [
           {
+            "Location-Access": [
+              "locations.features.read"
+            ]
+          },
+          {
             "Agency-Access": [
-              "locations/write"
+              "locations.features.read"
             ]
           }
         ]
       },
       "put": {
         "operationId": "update-location-permissions",
-        "summary": "Update Permissions",
-        "description": "Update Sub-Account (Formerly Location) permissions",
+        "summary": "Update Sub-Account features",
+        "description": "Replace the full set of features enabled for a Sub-Account (Formerly Location) via the feature-permissions framework. Unknown or inactive feature IDs are dropped. Replaces the deprecated `PUT /locations/{locationId}/permissions` endpoint.",
         "parameters": [
           {
             "name": "Version",
@@ -3150,18 +3692,18 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdatePermissionsDto"
+                "$ref": "#/components/schemas/UpdatePermissionsV2Dto"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Successful permissions update response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PermissionsResponseDto"
+                  "$ref": "#/components/schemas/PermissionsV2ResponseDto"
                 }
               }
             }
@@ -3198,12 +3740,103 @@
           }
         },
         "tags": [
-          "Permissions"
+          "Location Features"
         ],
         "security": [
           {
             "Agency-Access": [
-              "locations/write"
+              "locations.features.write"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "patch-location-permissions",
+        "summary": "Partially update Sub-Account features",
+        "description": "Enable and/or disable a subset of Sub-Account (Formerly Location) features via the feature-permissions framework. Features not listed are left unchanged.",
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ]
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location Id",
+            "example": "ve9EPM428h8vShlRW1KT",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchPermissionsV2Dto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful permissions update response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionsV2ResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Location Features"
+        ],
+        "security": [
+          {
+            "Agency-Access": [
+              "locations.features.write"
             ]
           }
         ]
@@ -3294,7 +3927,7 @@
       "post": {
         "operationId": "create-tag",
         "summary": "Create Tag",
-        "description": "Create tag",
+        "description": "Creates a tag in the sub-account. The name is stored lowercased and trimmed, and names are unique ignoring case: creating a name that already exists returns 400.",
         "parameters": [
           {
             "name": "Version",
@@ -3330,7 +3963,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "Successful response",
             "content": {
               "application/json": {
@@ -3341,11 +3974,11 @@
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad Request. When the name is already used by another tag, `meta.existingId` is that tag id.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                  "$ref": "#/components/schemas/TagBadRequestDto"
                 }
               }
             }
@@ -3469,14 +4102,16 @@
         ],
         "security": [
           {
-            "bearer": []
+            "bearer": [
+              "locations/tags.readonly"
+            ]
           }
         ]
       },
       "put": {
         "operationId": "update-tag",
         "summary": "Update tag",
-        "description": "Update tag",
+        "description": "Updates a tag. A new name is stored lowercased and trimmed; renaming to a name another tag already has returns 400.",
         "parameters": [
           {
             "name": "Version",
@@ -3533,11 +4168,11 @@
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad Request. When the name is already used by another tag, `meta.existingId` is that tag id.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                  "$ref": "#/components/schemas/TagBadRequestDto"
                 }
               }
             }
@@ -3568,7 +4203,9 @@
         ],
         "security": [
           {
-            "bearer": []
+            "bearer": [
+              "locations/tags.write"
+            ]
           }
         ]
       },
@@ -3657,7 +4294,9 @@
         ],
         "security": [
           {
-            "bearer": []
+            "bearer": [
+              "locations/tags.write"
+            ]
           }
         ]
       }
@@ -4651,449 +5290,6 @@
         ]
       }
     },
-    "/locations/{locationId}/customValues": {
-      "get": {
-        "operationId": "get-custom-values",
-        "summary": "Get Custom Values",
-        "description": "Get Custom Values",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "path",
-            "description": "Location Id",
-            "example": "ve9EPM428h8vShlRW1KT",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomValuesListSuccessfulResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Custom Value"
-        ],
-        "security": [
-          {
-            "bearer": [
-              "locations/customValues.readonly"
-            ]
-          }
-        ]
-      },
-      "post": {
-        "operationId": "create-custom-value",
-        "summary": "Create Custom Value",
-        "description": "Create Custom Value",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "path",
-            "description": "Location Id",
-            "example": "ve9EPM428h8vShlRW1KT",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/customValuesDTO"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomValueIdSuccessfulResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Custom Value"
-        ],
-        "security": [
-          {
-            "bearer": [
-              "locations/customValues.write"
-            ]
-          }
-        ]
-      }
-    },
-    "/locations/{locationId}/customValues/{id}": {
-      "get": {
-        "operationId": "get-custom-value",
-        "summary": "Get Custom Value",
-        "description": "Get Custom Value",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "path",
-            "description": "Location Id",
-            "example": "ve9EPM428h8vShlRW1KT",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Custom Value Id",
-            "example": "kOBjMVAJhFuUeYIojVet",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomValueIdSuccessfulResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Custom Value"
-        ],
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      },
-      "put": {
-        "operationId": "update-custom-value",
-        "summary": "Update Custom Value",
-        "description": "Update Custom Value",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "path",
-            "description": "Location Id",
-            "example": "ve9EPM428h8vShlRW1KT",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Custom Value Id",
-            "example": "kOBjMVAJhFuUeYIojVet",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/customValuesDTO"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomValueIdSuccessfulResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Custom Value"
-        ],
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      },
-      "delete": {
-        "operationId": "delete-custom-value",
-        "summary": "Delete Custom Value",
-        "description": "Delete Custom Value",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "path",
-            "description": "Location Id",
-            "example": "ve9EPM428h8vShlRW1KT",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Custom Value Id",
-            "example": "kOBjMVAJhFuUeYIojVet",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomValueDeleteSuccessfulResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Custom Value"
-        ],
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
     "/locations/{locationId}/timezones": {
       "get": {
         "operationId": "get-timezones",
@@ -5553,6 +5749,529 @@
           }
         ]
       }
+    },
+    "/locations/{locationId}/custom-values": {
+      "get": {
+        "operationId": "get-custom-values-v3",
+        "x-version-deprecated-in": [
+          "v3"
+        ],
+        "x-migrate-to": "/custom-values",
+        "x-deprecation-message": "v4 reads the sub-account from the access token; send version: v4.",
+        "x-version-removed": "v4",
+        "x-version-added": "v3",
+        "summary": "Get Custom Values",
+        "description": "Get Custom Values. Returns every custom value of the location in one response. There is no paging: `limit` and `skip` are ignored.",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location Id",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomValuesListSuccessfulResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Custom Value"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "locations/customValues.readonly"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "operationId": "create-custom-value-v3",
+        "x-version-deprecated-in": [
+          "v3"
+        ],
+        "x-migrate-to": "/custom-values",
+        "x-deprecation-message": "v4 reads the sub-account from the access token; send version: v4.",
+        "x-version-removed": "v4",
+        "x-version-added": "v3",
+        "summary": "Create Custom Value",
+        "description": "Create Custom Value. The merge key (`fieldKey`) is built from the name: runs of whitespace (spaces, tabs, new lines) become `_`, every character other than a-z, A-Z, 0-9 and `_` is removed (accented letters included), and the result is lowercased. For example `ZZ Mixed Case Name` → `zz_mixed_case_name`, `zz Ünïcödé café` → `zz_ncd_caf`, `zz-dash/slash.dot` → `zzdashslashdot`. The key is set once, at create: renaming the custom value keeps its key. Two names that give the same key clash (400). A name with none of those characters (only spaces, symbols or non-Latin letters) builds an empty key, and only one custom value per location can have it. `value` is optional and has no length limit.",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location Id",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/customValuesDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomValueIdSuccessfulResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. When the name builds the merge key of another custom value, the body also carries `meta: { existingId, fieldKey }`: the id of that custom value and the key. To update it instead, GET `existingId` and PUT its current `name` with the new `value`: PUT requires `name` and stores the one sent, so sending the name just tried would undo a rename made since (v4 PATCH with only `value` keeps the name).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateKeyBadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Custom Value"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "locations/customValues.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/locations/{locationId}/custom-values/{id}": {
+      "get": {
+        "operationId": "get-custom-value-v3",
+        "x-version-deprecated-in": [
+          "v3"
+        ],
+        "x-migrate-to": "/custom-values",
+        "x-deprecation-message": "v4 reads the sub-account from the access token; send version: v4.",
+        "x-version-removed": "v4",
+        "x-version-added": "v3",
+        "summary": "Get Custom Value",
+        "description": "Get Custom Value",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location Id",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Custom Value Id",
+            "schema": {
+              "example": "kOBjMVAJhFuUeYIojVet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomValueIdSuccessfulResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No custom value with this id in the location. An id that has been deleted is answered with 400 `The custom value id is invalid.` instead (restore it first).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomValueNotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Custom Value"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "locations/customValues.readonly"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "operationId": "update-custom-value-v3",
+        "x-version-deprecated-in": [
+          "v3"
+        ],
+        "x-migrate-to": "/custom-values",
+        "x-deprecation-message": "v4 reads the sub-account from the access token; send version: v4.",
+        "x-version-removed": "v4",
+        "x-version-added": "v3",
+        "summary": "Update Custom Value",
+        "description": "Update Custom Value. Renaming a custom value keeps its merge key (`fieldKey`): the key is set once, at create. A new name that would build the key of another custom value is refused (400). `value` has no length limit. Send `value` on every update: an update without it clears the stored value.",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location Id",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Custom Value Id",
+            "schema": {
+              "example": "kOBjMVAJhFuUeYIojVet",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/customValuesDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomValueIdSuccessfulResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. When a new name builds the merge key of another custom value, the body also carries `meta: { existingId, fieldKey }`: the id of that custom value and the key. A request that keeps the name can still be refused this way, without `meta`; the key never changes after create.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateKeyBadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No custom value with this id in the location. An id that has been deleted is answered with 400 `The custom value id is invalid.` instead (restore it first).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomValueNotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Custom Value"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "locations/customValues.write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "delete-custom-value-v3",
+        "x-version-deprecated-in": [
+          "v3"
+        ],
+        "x-migrate-to": "/custom-values",
+        "x-deprecation-message": "v4 reads the sub-account from the access token; send version: v4.",
+        "x-version-removed": "v4",
+        "x-version-added": "v3",
+        "summary": "Delete Custom Value",
+        "description": "Delete Custom Value",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "path",
+            "description": "Location Id",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Custom Value Id",
+            "schema": {
+              "example": "kOBjMVAJhFuUeYIojVet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomValueDeleteSuccessfulResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No custom value with this id in the location. An id that has been deleted is answered with 400 `The custom value id is invalid.` instead (restore it first).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomValueNotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Custom Value"
+        ],
+        "security": [
+          {
+            "bearer": [
+              "locations/customValues.write"
+            ]
+          }
+        ]
+      }
     }
   },
   "x-tagGroups": {
@@ -5576,6 +6295,7 @@
       "Sub-Account (Formerly Location)",
       "Tags",
       "Permissions",
+      "Location Features",
       "Tasks Search",
       "Timezone",
       "ElasticSearch"

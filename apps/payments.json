@@ -4747,6 +4747,36 @@
               }
             ]
           },
+          "productIds": {
+            "description": "Product Ids",
+            "example": [
+              "6241712be68f7a98102ba272"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "priceIds": {
+            "description": "Price Ids",
+            "example": [
+              "6241712be68f7a98102ba272"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "variantIds": {
+            "description": "Variant Ids",
+            "example": [
+              "6241712be68f7a98102ba272"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "userId": {
             "type": "string",
             "description": "User ID associated with the coupon (if applicable)",
@@ -4897,6 +4927,26 @@
           },
           "productIds": {
             "description": "Product Ids",
+            "example": [
+              "6241712be68f7a98102ba272"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "priceIds": {
+            "description": "Price Ids",
+            "example": [
+              "6241712be68f7a98102ba272"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "variantIds": {
+            "description": "Variant Ids",
             "example": [
               "6241712be68f7a98102ba272"
             ],
@@ -5131,6 +5181,26 @@
           },
           "productIds": {
             "description": "Product Ids",
+            "example": [
+              "6241712be68f7a98102ba272"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "priceIds": {
+            "description": "Price Ids",
+            "example": [
+              "6241712be68f7a98102ba272"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "variantIds": {
+            "description": "Variant Ids",
             "example": [
               "6241712be68f7a98102ba272"
             ],

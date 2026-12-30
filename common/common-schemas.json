@@ -45,9 +45,7 @@
             "example": 422
           },
           "message": {
-            "example": [
-              "Unprocessable Entity"
-            ],
+            "example": ["Unprocessable Entity"],
             "type": "array",
             "items": {
               "type": "string"
@@ -56,6 +54,36 @@
           "error": {
             "type": "string",
             "example": "Unprocessable Entity"
+          }
+        }
+      },
+      "ForbiddenDTO": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 403
+          },
+          "message": {
+            "type": "string",
+            "example": "You do not have permission to access this resource"
+          },
+          "error": {
+            "type": "string",
+            "example": "Forbidden"
+          }
+        }
+      },
+      "NotFoundDTO": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 404
+          },
+          "message": {
+            "type": "string",
+            "example": "Conversation id, contact id, workflow id, or campaign id not given"
           }
         }
       }

@@ -5,8 +5,38 @@
       "get": {
         "operationId": "check-url-slug-exists",
         "summary": "Check url slug",
-        "description": "The \"Check url slug\" API allows check the blog slug validation which is needed before publishing any blog post. Please use blogs/check-slug.readonly. you can find the POST ID from the post edit url.",
+        "description": "The \"Check url slug\" API checks whether a blog post url slug is already in use for the location. Call it before publishing a blog post.",
         "parameters": [
+          {
+            "name": "urlSlug",
+            "required": true,
+            "in": "query",
+            "description": "URL slug to check for uniqueness",
+            "schema": {
+              "example": "my-blog-post",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "query",
+            "description": "Sub-account (location) identifier the slug is being checked under",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          },
+          {
+            "name": "postId",
+            "required": false,
+            "in": "query",
+            "description": "Identifier of the existing post to exclude from the uniqueness check",
+            "schema": {
+              "example": "66c381b38be80858b9af62b6",
+              "type": "string"
+            }
+          },
           {
             "name": "Version",
             "in": "header",
@@ -16,33 +46,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
-            }
-          },
-          {
-            "name": "urlSlug",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "query",
-            "example": "ve9EPM428h8vShlRW1KT",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "postId",
-            "required": false,
-            "example": "66f429b8afdce84227a4610d",
-            "in": "query",
-            "schema": {
-              "type": "string"
+              ],
+              "example": "v3"
             }
           }
         ],
@@ -77,6 +82,16 @@
               }
             }
           },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity",
             "content": {
@@ -88,24 +103,44 @@
             }
           }
         },
-        "tags": [
-          "Blogs"
-        ],
         "security": [
           {
             "Location-Access": [
               "blogs/check-slug.readonly"
             ]
           }
+        ],
+        "tags": [
+          "Blog Posts"
         ]
       }
     },
-    "/blogs/posts/{postId}": {
-      "put": {
-        "operationId": "update-blog-post",
-        "summary": "Update Blog Post",
-        "description": "The \"Update Blog Post\" API allows you update blog post for any given blog site. Please use blogs/post-update.write",
+    "/blogs/posts/post/{postId}": {
+      "get": {
+        "operationId": "get-blog-post-by-id",
+        "summary": "Get Blog Post by ID",
+        "description": "The \"Get Blog Post by ID\" API returns a single published blog post, including its content/body, for the given location.",
         "parameters": [
+          {
+            "name": "postId",
+            "required": true,
+            "in": "path",
+            "description": "Identifier of the blog post to fetch",
+            "schema": {
+              "example": "66c381b38be80858b9af62b6",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "query",
+            "description": "Sub-account (location) identifier",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          },
           {
             "name": "Version",
             "in": "header",
@@ -115,7 +150,245 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogPostByIdResponseWrapperDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Location-Access": [
+              "blogs/posts.readonly"
+            ]
+          }
+        ],
+        "tags": [
+          "Blog Posts"
+        ]
+      }
+    },
+    "/blogs/posts/all": {
+      "get": {
+        "operationId": "get-blog-post",
+        "summary": "Get Blog posts by Blog ID",
+        "description": "The \"Get Blog posts by Blog ID\" API returns the blog posts for a given blog site. Use searchTerm to search across post title, description, url slug and category name.",
+        "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "query",
+            "description": "Sub-account (location) identifier whose posts are being listed",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "description": "Maximum number of records to return (0-50)",
+            "schema": {
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": true,
+            "in": "query",
+            "description": "Number of records to skip for pagination",
+            "schema": {
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "searchTerm",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search across post title, description, url slug and category name",
+            "schema": {
+              "example": "marketing",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filter by publication status",
+            "schema": {
+              "example": "PUBLISHED",
+              "enum": [
+                "ALL",
+                "DRAFT",
+                "PUBLISHED",
+                "SCHEDULED",
+                "SCHEDULE_FAILED",
+                "ARCHIVED",
+                "DELETED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "blogId",
+            "required": true,
+            "in": "query",
+            "description": "Identifier of the blog site whose posts are being listed",
+            "schema": {
+              "example": "lMOzIQZne5m6zQ528sT6",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogPostGetResponseWrapperDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Location-Access": [
+              "blogs/posts.readonly"
+            ]
+          }
+        ],
+        "tags": [
+          "Blog Posts"
+        ]
+      }
+    },
+    "/blogs/posts/{postId}": {
+      "put": {
+        "operationId": "update-blog-post",
+        "summary": "Update Blog Post",
+        "description": "The \"Update Blog Post\" API updates an existing blog post for any given blog site.",
+        "parameters": [
+          {
+            "name": "postId",
+            "required": true,
+            "in": "path",
+            "description": "Identifier of the blog post to fetch",
+            "schema": {
+              "example": "66c381b38be80858b9af62b6",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Version",
+            "in": "header",
+            "description": "API Version",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v3"
+              ],
+              "example": "v3"
             }
           }
         ],
@@ -160,6 +433,16 @@
               }
             }
           },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity",
             "content": {
@@ -171,15 +454,15 @@
             }
           }
         },
-        "tags": [
-          "Blogs"
-        ],
         "security": [
           {
             "Location-Access": [
               "blogs/post-update.write"
             ]
           }
+        ],
+        "tags": [
+          "Blog Posts"
         ]
       }
     },
@@ -187,7 +470,7 @@
       "post": {
         "operationId": "create-blog-post",
         "summary": "Create Blog Post",
-        "description": "The \"Create Blog Post\" API allows you create blog post for any given blog site. Please use blogs/post.write",
+        "description": "The \"Create Blog Post\" API allows you to create a blog post for any given blog site.",
         "parameters": [
           {
             "name": "Version",
@@ -198,7 +481,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
+              ],
+              "example": "v3"
             }
           }
         ],
@@ -213,8 +497,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Successful response",
+          "201": {
+            "description": "Blog post created",
             "content": {
               "application/json": {
                 "schema": {
@@ -243,6 +527,16 @@
               }
             }
           },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundDTO"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity",
             "content": {
@@ -254,24 +548,64 @@
             }
           }
         },
-        "tags": [
-          "Blogs"
-        ],
         "security": [
           {
             "Location-Access": [
               "blogs/post.write"
             ]
           }
+        ],
+        "tags": [
+          "Blog Posts"
         ]
       }
     },
     "/blogs/authors": {
       "get": {
         "operationId": "get-all-blog-authors-by-location",
-        "summary": "Get all authors",
-        "description": "The \"Get all authors\" Api return the blog authors for a given location ID. Please use \"blogs/author.readonly\" ",
+        "summary": "Get all blog authors",
+        "description": "The \"Get all blog authors\" API returns the blog authors for a given location ID.",
         "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "query",
+            "description": "Sub-account (location) identifier the author belongs to",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "description": "Maximum number of authors to return (0-50)",
+            "schema": {
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": true,
+            "in": "query",
+            "description": "Number of authors to skip before returning results",
+            "schema": {
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "searchTerm",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search across author name and description",
+            "schema": {
+              "example": "jane",
+              "type": "string"
+            }
+          },
           {
             "name": "Version",
             "in": "header",
@@ -281,37 +615,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "query",
-            "description": "Location Id",
-            "example": "ve9EPM428h8vShlRW1KT",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": true,
-            "description": "Number of authors to show in the listing",
-            "in": "query",
-            "example": 5,
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "offset",
-            "required": true,
-            "description": "Number of authors to skip in listing",
-            "in": "query",
-            "example": 0,
-            "schema": {
-              "type": "number"
+              ],
+              "example": "v3"
             }
           }
         ],
@@ -357,24 +662,64 @@
             }
           }
         },
-        "tags": [
-          "Blogs"
-        ],
         "security": [
           {
             "Location-Access": [
               "blogs/author.readonly"
             ]
           }
+        ],
+        "tags": [
+          "Blog Authors"
         ]
       }
     },
     "/blogs/categories": {
       "get": {
         "operationId": "get-all-categories-by-location",
-        "summary": "Get all categories",
-        "description": "The \"Get all categories\" Api return the blog categoies for a given location ID. Please use \"blogs/category.readonly\" ",
+        "summary": "Get all blog categories",
+        "description": "The \"Get all blog categories\" API returns the blog categories for a given location ID.",
         "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "query",
+            "description": "Sub-account (location) identifier the category belongs to",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "description": "Maximum number of categories to return (0-50)",
+            "schema": {
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": true,
+            "in": "query",
+            "description": "Number of categories to skip before returning results",
+            "schema": {
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "searchTerm",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search across category label and description",
+            "schema": {
+              "example": "marketing",
+              "type": "string"
+            }
+          },
           {
             "name": "Version",
             "in": "header",
@@ -384,34 +729,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "query",
-            "example": "ve9EPM428h8vShlRW1KT",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": true,
-            "in": "query",
-            "description": "Number of categories to show in the listing",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "offset",
-            "required": true,
-            "description": "Number of categories to skip in listing",
-            "in": "query",
-            "schema": {
-              "type": "number"
+              ],
+              "example": "v3"
             }
           }
         ],
@@ -457,150 +776,15 @@
             }
           }
         },
-        "tags": [
-          "Blogs"
-        ],
         "security": [
           {
             "Location-Access": [
               "blogs/category.readonly"
             ]
           }
-        ]
-      }
-    },
-    "/blogs/posts/all": {
-      "get": {
-        "operationId": "get-blog-post",
-        "summary": "Get Blog posts by Blog ID",
-        "description": "The \"Get Blog posts by Blog ID\" API allows you get blog posts for any given blog site using blog ID.Please use blogs/posts.readonly",
-        "parameters": [
-          {
-            "name": "Version",
-            "in": "header",
-            "description": "API Version",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "query",
-            "example": "ve9EPM428h8vShlRW1KT",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "blogId",
-            "required": true,
-            "example": "66f429b8afdce84227a4610d",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": true,
-            "example": 4,
-            "in": "query",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "offset",
-            "required": true,
-            "example": 0,
-            "in": "query",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "searchTerm",
-            "required": false,
-            "description": "search for any post by name",
-            "example": "ai news",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "status",
-            "required": false,
-            "example": "PUBLISHED",
-            "in": "query",
-            "schema": {
-              "enum": [
-                "ALL",
-                "PUBLISHED",
-                "SCHEDULED",
-                "ARCHIVED",
-                "DRAFT"
-              ],
-              "type": "string"
-            }
-          }
         ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BlogPostGetResponseWrapperDTO"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/BadRequestDTO"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnauthorizedDTO"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
-                }
-              }
-            }
-          }
-        },
         "tags": [
-          "Blogs"
-        ],
-        "security": [
-          {
-            "Location-Access": [
-              "blogs/posts.readonly"
-            ]
-          }
+          "Blog Categories"
         ]
       }
     },
@@ -608,8 +792,48 @@
       "get": {
         "operationId": "get-blogs",
         "summary": "Get Blogs by Location ID",
-        "description": "The \"Get Blogs by Location ID\" API allows you get blogs using Location ID.Please use blogs/list.readonly",
+        "description": "The \"Get Blogs by Location ID\" API allows you get blogs using Location ID.",
         "parameters": [
+          {
+            "name": "locationId",
+            "required": true,
+            "in": "query",
+            "description": "Sub-account (location) identifier whose blog sites are being listed",
+            "schema": {
+              "example": "ve9EPM428h8vShlRW1KT",
+              "type": "string"
+            }
+          },
+          {
+            "name": "skip",
+            "required": false,
+            "in": "query",
+            "description": "Number of records to skip for pagination",
+            "schema": {
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of records to return",
+            "schema": {
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "searchTerm",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search across blog site name and description",
+            "schema": {
+              "example": "marketing",
+              "type": "string"
+            }
+          },
           {
             "name": "Version",
             "in": "header",
@@ -619,44 +843,8 @@
               "type": "string",
               "enum": [
                 "v3"
-              ]
-            }
-          },
-          {
-            "name": "locationId",
-            "required": true,
-            "in": "query",
-            "example": "ve9EPM428h8vShlRW1KT",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "skip",
-            "required": true,
-            "in": "query",
-            "example": 0,
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": true,
-            "in": "query",
-            "example": 4,
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "searchTerm",
-            "required": false,
-            "description": "search for any post by name",
-            "example": "ai news",
-            "in": "query",
-            "schema": {
-              "type": "string"
+              ],
+              "example": "v3"
             }
           }
         ],
@@ -690,27 +878,17 @@
                 }
               }
             }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "../common/common-schemas.json#/components/schemas/UnprocessableDTO"
-                }
-              }
-            }
           }
         },
-        "tags": [
-          "Blogs"
-        ],
         "security": [
           {
             "Location-Access": [
               "blogs/list.readonly"
             ]
           }
+        ],
+        "tags": [
+          "Blogs"
         ]
       }
     }
@@ -724,7 +902,19 @@
   "tags": [
     {
       "name": "Blogs",
-      "description": "Documentation for Blogs"
+      "description": "Documentation for Blog public API"
+    },
+    {
+      "name": "Blog Posts",
+      "description": "Documentation for Blog public API"
+    },
+    {
+      "name": "Blog Categories",
+      "description": "Documentation for Blog public API"
+    },
+    {
+      "name": "Blog Authors",
+      "description": "Documentation for Blog public API"
     }
   ],
   "servers": [
@@ -750,12 +940,28 @@
         "description": "Use the Access Token generated with user type as Sub-Account (OR) Private Integration Token of Sub-Account.",
         "type": "http"
       },
+      "Location-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Sub-Account.",
+        "type": "http"
+      },
       "Agency-Access": {
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "name": "Authorization",
         "in": "header",
         "description": "Use the Access Token generated with user type as Agency (OR) Private Integration Token of Agency.",
+        "type": "http"
+      },
+      "Agency-Access-Only": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Use the Access Token generated with user type as Agency.",
         "type": "http"
       }
     },
@@ -765,390 +971,227 @@
         "properties": {
           "exists": {
             "type": "boolean",
-            "description": "Indicates whether the url slug exists or not"
+            "description": "Indicates whether the url slug exists or not",
+            "example": false
           }
         },
         "required": [
           "exists"
         ]
       },
-      "UpdateBlogPostParams": {
+      "NotFoundDTO": {
         "type": "object",
         "properties": {
-          "title": {
-            "example": "Your blog title",
-            "type": "string"
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP status code for not found",
+            "example": 404
           },
-          "locationId": {
-            "example": "Location ID",
-            "type": "string"
-          },
-          "blogId": {
-            "example": "Blog ID",
+          "message": {
             "type": "string",
-            "description": "You can find the blog id from blog site dashboard link"
+            "description": "Error message describing the not found failure",
+            "example": "Not Found"
           },
-          "imageUrl": {
-            "example": "Image URl",
-            "type": "string"
+          "error": {
+            "type": "string",
+            "description": "Error type identifier",
+            "example": "The requested resource was not found"
+          }
+        }
+      },
+      "BlogPostByIdContentResponseDTO": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "example": [
+              "659ecabc4a37969a2b7cc370",
+              "6683abde331c041f32c07aee"
+            ],
+            "description": "Array of category IDs associated with the blog post",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "example": [
+              "Apple",
+              "Banana"
+            ],
+            "description": "Array of tags associated with the blog post",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "archived": {
+            "type": "boolean",
+            "example": false,
+            "description": "Indicates whether the blog post is archived"
+          },
+          "_id": {
+            "type": "string",
+            "example": "66c381b38be80858b9af62b6",
+            "description": "Unique identifier of the blog post"
+          },
+          "title": {
+            "type": "string",
+            "example": "Banana is good source of energy",
+            "description": "Title of the blog post"
           },
           "description": {
-            "example": "A short description",
-            "type": "string"
+            "type": "string",
+            "example": "Description",
+            "description": "Description of the blog post"
           },
-          "rawHTML": {
-            "example": "<h1>Your blog content</h1>",
-            "type": "string"
+          "imageUrl": {
+            "type": "string",
+            "example": "https://storage.googleapis.com/blog-assets/fACm0Ojm5oC70G3DcFmE/media/66b5aa3b1745b2713a8d033f.jpeg",
+            "description": "URL of the image associated with the blog post"
           },
           "status": {
             "type": "string",
             "example": "PUBLISHED",
-            "schema": {
-              "type": "string"
-            },
-            "enum": [
-              "DRAFT",
-              "PUBLISHED",
-              "SCHEDULED",
-              "ARCHIVED"
-            ]
+            "description": "Publication status of the blog post"
+          },
+          "locationId": {
+            "type": "string",
+            "example": "fACm0Ojm5oC70G3DcFmE",
+            "description": "Identifier of the location associated with the blog post"
           },
           "imageAltText": {
-            "example": "Alt text for your blog image",
-            "type": "string"
+            "type": "string",
+            "example": "alt",
+            "description": "Alternative text for the blog post image"
           },
-          "categories": {
-            "example": [
-              "9c48df2694a849b6089f9d0d3513efe",
-              "6683abde331c041f32c07aee"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "This needs to be array of category ids, which you can get from the category get api call."
+          "blogId": {
+            "type": "string",
+            "example": "ZiMMOp3ZEdnsZ4qPAjW0",
+            "description": "Unique identifier of the blog"
           },
-          "tags": {
+          "urlSlug": {
+            "type": "string",
+            "example": "banana-good-energy",
+            "description": "URL slug for the blog post"
+          },
+          "canonicalLink": {
+            "type": "string",
+            "example": "https://blog.example.com/post/test-8384",
+            "description": "Canonical link of the blog post"
+          },
+          "author": {
+            "type": "string",
+            "example": "659ec9634a3796e4e47cc360",
+            "description": "Identifier of the author of the blog post"
+          },
+          "publishedAt": {
+            "type": "string",
+            "example": "2024-08-19T17:14:57.000Z",
+            "description": "Timestamp when the blog post was published"
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2024-08-19T17:32:35.362Z",
+            "description": "Timestamp when the blog post was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "example": "2024-08-19T17:32:36.182Z",
+            "description": "Timestamp when the blog post was last updated"
+          },
+          "currentVersion": {
+            "type": "string",
+            "example": "66c381b38be80858b9af62b7",
+            "description": "Identifier of the current version of the blog post"
+          },
+          "isAiGenerated": {
+            "type": "boolean",
+            "example": false,
+            "description": "Indicates whether the blog post was generated using AI assistance"
+          },
+          "isAIGenerated": {
+            "type": "boolean",
+            "example": false,
+            "description": "Deprecated. Use `isAiGenerated` instead. Kept for backwards compatibility.",
+            "deprecated": true
+          },
+          "rawHTML": {
+            "type": "string",
+            "description": "Full rendered HTML body of the blog post",
+            "example": "<p>Banana is a good source of energy...</p>"
+          },
+          "readTimeInMinutes": {
+            "type": "number",
+            "description": "Estimated read time of the blog post in minutes",
+            "example": 3
+          },
+          "wordCount": {
+            "type": "number",
+            "description": "Word count of the blog post body",
+            "example": 540
+          },
+          "externalFonts": {
+            "description": "External fonts referenced by the blog post body",
             "example": [
-              "blog",
-              "seo"
+              "Inter",
+              "Merriweather"
             ],
             "type": "array",
             "items": {
               "type": "string"
             }
           },
-          "author": {
-            "example": "6683abde331c041f32c07aea",
+          "tocStyle": {
             "type": "string",
-            "description": "This needs to be author id, which you can get from the author get api call."
-          },
-          "urlSlug": {
-            "example": "any-blog-post-url",
-            "type": "string"
-          },
-          "wordCount": {
-            "example": 100,
-            "type": "number"
-          },
-          "canonicalLink": {
-            "example": "https://tryghl.blog/post/testing-unsplash",
-            "type": "string"
-          },
-          "publishedAt": {
-            "example": "2025-02-05T18:30:47.000Z",
-            "type": "string",
-            "description": "Provide ISO timestamp"
+            "description": "Table-of-contents style preference for the post",
+            "example": "sidebar"
           }
         },
         "required": [
-          "title",
-          "locationId",
-          "blogId",
-          "imageUrl",
-          "description",
-          "rawHTML",
-          "status",
-          "imageAltText",
           "categories",
-          "author",
+          "tags",
+          "archived",
+          "_id",
+          "title",
+          "description",
+          "imageUrl",
+          "status",
+          "locationId",
+          "imageAltText",
+          "blogId",
           "urlSlug",
+          "canonicalLink",
+          "author",
           "publishedAt",
+          "createdAt",
+          "updatedAt",
+          "currentVersion",
+          "isAiGenerated",
+          "isAIGenerated",
+          "rawHTML",
+          "readTimeInMinutes",
           "wordCount"
         ]
       },
-      "BlogPostUpdateResponseWrapperDTO": {
+      "BlogPostByIdResponseWrapperDTO": {
         "type": "object",
         "properties": {
-          "updatedBlogPost": {
-            "type": "object",
-            "description": "Object containing response data of blog post update",
-            "$ref": "#/components/schemas/BlogPostResponseDTO"
-          }
-        },
-        "required": [
-          "updatedBlogPost"
-        ]
-      },
-      "CreateBlogPostParams": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "example": "Your blog title",
-            "type": "string"
-          },
-          "locationId": {
-            "example": "Location ID",
-            "type": "string"
-          },
-          "blogId": {
-            "example": "Blog ID",
-            "type": "string",
-            "description": "You can find the blog id from blog site dashboard link"
-          },
-          "imageUrl": {
-            "example": "Image URl",
-            "type": "string"
-          },
-          "description": {
-            "example": "A short description",
-            "type": "string"
-          },
-          "rawHTML": {
-            "example": "<h1>Your blog content</h1>",
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "example": "This can be PUBLISHED OR SCHEDULED OR ARCHIVED OR DRAFT",
-            "schema": {
-              "type": "string"
+          "blogPost": {
+            "description": "Object containing the requested published blog post with its content",
+            "example": {
+              "_id": "66c381b38be80858b9af62b6",
+              "title": "How to grow your agency",
+              "rawHTML": "<p>...</p>"
             },
-            "enum": [
-              "DRAFT",
-              "PUBLISHED",
-              "SCHEDULED",
-              "ARCHIVED"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BlogPostByIdContentResponseDTO"
+              }
             ]
-          },
-          "imageAltText": {
-            "example": "Alt text for your blog image",
-            "type": "string"
-          },
-          "categories": {
-            "example": [
-              "9c48df2694a849b6089f9d0d3513efe",
-              "6683abde331c041f32c07aee"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "This needs to be array of category ids, which you can get from the category get api call."
-          },
-          "tags": {
-            "example": [
-              "blog",
-              "seo"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "author": {
-            "example": "6683abde331c041f32c07aea",
-            "type": "string",
-            "description": "This needs to be author id, which you can get from the author get api call."
-          },
-          "urlSlug": {
-            "example": "any-blog-post-url",
-            "type": "string"
-          },
-          "canonicalLink": {
-            "example": "https://tryghl.blog/post/testing-unsplash",
-            "type": "string"
-          },
-          "publishedAt": {
-            "example": "2025-02-05T18:30:47.000Z",
-            "type": "string",
-            "description": "Provide ISO timestamp"
           }
         },
         "required": [
-          "title",
-          "locationId",
-          "blogId",
-          "imageUrl",
-          "description",
-          "rawHTML",
-          "status",
-          "imageAltText",
-          "categories",
-          "author",
-          "urlSlug",
-          "publishedAt"
-        ]
-      },
-      "BlogPostCreateResponseWrapperDTO": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "object",
-            "description": "Object containing response data of blog post create.",
-            "$ref": "#/components/schemas/BlogPostResponseDTO"
-          }
-        },
-        "required": [
-          "data"
-        ]
-      },
-      "AuthorsResponseDTO": {
-        "type": "object",
-        "properties": {
-          "authors": {
-            "type": "array",
-            "description": "Array of authors",
-            "items": {
-              "$ref": "#/components/schemas/AuthorResponseDTO"
-            }
-          }
-        },
-        "required": [
-          "authors"
-        ]
-      },
-      "AuthorResponseDTO": {
-        "type": "object",
-        "properties": {
-          "_id": {
-            "type": "string",
-            "example": "lMOzIQZne5m6zQ528sT6"
-          },
-          "name": {
-            "type": "string",
-            "example": "HighLevel"
-          },
-          "locationId": {
-            "type": "string",
-            "example": "lMOzIQZne5m6zQ528sT6"
-          },
-          "updatedAt": {
-            "type": "string",
-            "example": "2025-01-03T11:06:35.822Z"
-          },
-          "canonicalLink": {
-            "type": "string",
-            "example": "https://tryghl.blog/post/technology"
-          }
-        },
-        "required": [
-          "_id",
-          "name",
-          "locationId",
-          "updatedAt",
-          "canonicalLink"
-        ]
-      },
-      "CategoriesResponseDTO": {
-        "type": "object",
-        "properties": {
-          "categories": {
-            "type": "array",
-            "description": "Array of categories",
-            "items": {
-              "$ref": "#/components/schemas/CategoryResponseDTO"
-            }
-          }
-        },
-        "required": [
-          "categories"
-        ]
-      },
-      "CategoryResponseDTO": {
-        "type": "object",
-        "properties": {
-          "_id": {
-            "type": "string",
-            "example": "lMOzIQZne5m6zQ528sT6"
-          },
-          "label": {
-            "type": "string",
-            "example": "HighLevel"
-          },
-          "locationId": {
-            "type": "string",
-            "example": "lMOzIQZne5m6zQ528sT6"
-          },
-          "updatedAt": {
-            "type": "string",
-            "example": "2025-01-03T11:06:35.822Z"
-          },
-          "canonicalLink": {
-            "type": "string",
-            "example": "https://tryghl.blog/doc/category/agency-growth"
-          },
-          "urlSlug": {
-            "type": "string",
-            "example": "agency-growth"
-          }
-        },
-        "required": [
-          "_id",
-          "name",
-          "locationId",
-          "updatedAt",
-          "canonicalLink",
-          "urlSlug"
-        ]
-      },
-      "BlogGetResponseWrapperDTO": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "description": "Object containing response data of blog",
-            "items": {
-              "$ref": "#/components/schemas/BlogResponseDTO"
-            }
-          }
-        },
-        "required": [
-          "data"
-        ]
-      },
-      "BlogResponseDTO": {
-        "type": "object",
-        "properties": {
-          "_id": {
-            "type": "string",
-            "example": "lMOzIQZne5m6zQ528sT6",
-            "description": "Unique identifier of the blog"
-          },
-          "name": {
-            "type": "string",
-            "example": "My blog",
-            "description": "Name of the blog"
-          }
-        },
-        "required": [
-          "_id",
-          "name"
-        ]
-      },
-      "BlogPostGetResponseWrapperDTO": {
-        "type": "object",
-        "properties": {
-          "blogs": {
-            "type": "array",
-            "description": "Object containing response data of blog posts",
-            "items": {
-              "$ref": "#/components/schemas/BlogPostResponseDTO"
-            }
-          }
-        },
-        "required": [
-          "blogs"
+          "blogPost"
         ]
       },
       "BlogPostResponseDTO": {
@@ -1198,7 +1241,7 @@
           },
           "imageUrl": {
             "type": "string",
-            "example": "https://storage.googleapis.com/ghl-test/fACm0Ojm5oC70G3DcFmE/media/66b5aa3b1745b2713a8d033f.jpeg",
+            "example": "https://storage.googleapis.com/blog-assets/fACm0Ojm5oC70G3DcFmE/media/66b5aa3b1745b2713a8d033f.jpeg",
             "description": "URL of the image associated with the blog post"
           },
           "status": {
@@ -1206,10 +1249,20 @@
             "example": "PUBLISHED",
             "description": "Publication status of the blog post"
           },
+          "locationId": {
+            "type": "string",
+            "example": "fACm0Ojm5oC70G3DcFmE",
+            "description": "Identifier of the location associated with the blog post"
+          },
           "imageAltText": {
             "type": "string",
             "example": "alt",
             "description": "Alternative text for the blog post image"
+          },
+          "blogId": {
+            "type": "string",
+            "example": "ZiMMOp3ZEdnsZ4qPAjW0",
+            "description": "Unique identifier of the blog"
           },
           "urlSlug": {
             "type": "string",
@@ -1218,7 +1271,7 @@
           },
           "canonicalLink": {
             "type": "string",
-            "example": "https://blog.chatgpts.agency/post/test-8384",
+            "example": "https://blog.example.com/post/test-8384",
             "description": "Canonical link of the blog post"
           },
           "author": {
@@ -1231,24 +1284,709 @@
             "example": "2024-08-19T17:14:57.000Z",
             "description": "Timestamp when the blog post was published"
           },
+          "createdAt": {
+            "type": "string",
+            "example": "2024-08-19T17:32:35.362Z",
+            "description": "Timestamp when the blog post was created"
+          },
           "updatedAt": {
             "type": "string",
             "example": "2024-08-19T17:32:36.182Z",
             "description": "Timestamp when the blog post was last updated"
+          },
+          "currentVersion": {
+            "type": "string",
+            "example": "66c381b38be80858b9af62b7",
+            "description": "Identifier of the current version of the blog post"
+          },
+          "isAiGenerated": {
+            "type": "boolean",
+            "example": false,
+            "description": "Indicates whether the blog post was generated using AI assistance"
+          },
+          "isAIGenerated": {
+            "type": "boolean",
+            "example": false,
+            "description": "Deprecated. Use `isAiGenerated` instead. Kept for backwards compatibility.",
+            "deprecated": true
           }
         },
         "required": [
           "categories",
+          "tags",
           "archived",
           "_id",
           "title",
           "description",
           "imageUrl",
           "status",
+          "locationId",
           "imageAltText",
+          "blogId",
           "urlSlug",
+          "canonicalLink",
+          "author",
           "publishedAt",
-          "updatedAt"
+          "createdAt",
+          "updatedAt",
+          "currentVersion",
+          "isAiGenerated",
+          "isAIGenerated"
+        ]
+      },
+      "BlogPostGetResponseWrapperDTO": {
+        "type": "object",
+        "properties": {
+          "blogs": {
+            "description": "Blog posts matching the query",
+            "example": [
+              {
+                "_id": "66c381b38be80858b9af62b6",
+                "title": "How to grow your agency",
+                "status": "PUBLISHED"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlogPostResponseDTO"
+            }
+          },
+          "count": {
+            "type": "number",
+            "description": "Total number of blog posts matching the query, ignoring limit/offset",
+            "example": 42
+          }
+        },
+        "required": [
+          "blogs",
+          "count"
+        ]
+      },
+      "UpdateBlogPostParams": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the blog post",
+            "example": "My Blog Post"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Sub-account (location) identifier the blog post belongs to",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "blogId": {
+            "type": "string",
+            "description": "Identifier of the blog site the post belongs to",
+            "example": "lMOzIQZne5m6zQ528sT6"
+          },
+          "imageUrl": {
+            "type": "string",
+            "description": "Cover image URL for the blog post",
+            "example": "https://storage.googleapis.com/blog-assets/posts/cover.png"
+          },
+          "description": {
+            "type": "string",
+            "description": "Short description or excerpt for the blog post",
+            "example": "A practical guide to inbound marketing in 2026."
+          },
+          "rawHTML": {
+            "type": "string",
+            "description": "Full HTML body of the blog post",
+            "example": "<h1>Hello</h1><p>This is my post.</p>"
+          },
+          "status": {
+            "type": "string",
+            "description": "Publication status of the blog post",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "SCHEDULED",
+              "ARCHIVED",
+              "DELETED"
+            ],
+            "example": "DRAFT"
+          },
+          "wordCount": {
+            "type": "number",
+            "description": "Total word count of the blog post body",
+            "example": 1200
+          },
+          "readTimeInMinutes": {
+            "type": "number",
+            "description": "Estimated read time of the blog post, in minutes",
+            "example": 6
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "Whether the blog post is archived",
+            "example": false
+          },
+          "imageAltText": {
+            "type": "string",
+            "description": "Alt text for the cover image",
+            "example": "A laptop on a desk"
+          },
+          "currentVersion": {
+            "type": "string",
+            "description": "Identifier of the current version of the blog post",
+            "example": "66c381b38be80858b9af62b7"
+          },
+          "metaData": {
+            "type": "object",
+            "description": "Metadata about actors that performed lifecycle actions on the post",
+            "example": {
+              "updatedBy": "user_abc123",
+              "publishedBy": "user_abc123"
+            }
+          },
+          "categories": {
+            "description": "Identifiers of categories the blog post belongs to",
+            "example": [
+              "659ecabc4a37969a2b7cc370"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "description": "Tags applied to the blog post",
+            "example": [
+              "marketing",
+              "seo"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "author": {
+            "type": "string",
+            "description": "Identifier of the author of the blog post",
+            "example": "659ec9634a3796e4e47cc360"
+          },
+          "urlSlug": {
+            "type": "string",
+            "description": "URL-safe slug used in the blog post path",
+            "example": "my-blog-post"
+          },
+          "canonicalLink": {
+            "type": "string",
+            "description": "Canonical link override for SEO",
+            "example": "https://example.com/blog/my-blog-post"
+          },
+          "importId": {
+            "type": "string",
+            "description": "Identifier of the import record this post was created from",
+            "example": "64a1b2c3d4e5f6a7b8c9d0e1"
+          },
+          "type": {
+            "type": "string",
+            "description": "Post type marker (e.g., \"preview\")",
+            "example": "preview"
+          },
+          "publishedAt": {
+            "type": "string",
+            "description": "Timestamp when the post was (or will be) published",
+            "example": "2026-05-13T17:14:57.000Z"
+          },
+          "scheduledAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Timestamp when the post is scheduled to publish. Required when status is SCHEDULED; must be at least 10 minutes in the future",
+            "example": "2026-06-01T09:00:00.000Z"
+          },
+          "externalFonts": {
+            "description": "External fonts referenced by the blog post body",
+            "example": [
+              "Inter",
+              "Merriweather"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "originId": {
+            "type": "string",
+            "description": "External identifier when the post was imported from another system",
+            "example": "wp-post-42"
+          },
+          "tocStyle": {
+            "type": "string",
+            "description": "Table-of-contents style preference for the post",
+            "example": "sidebar"
+          },
+          "isAutoSave": {
+            "type": "boolean",
+            "description": "Whether this update is an automatic save from the editor",
+            "example": false
+          },
+          "conversationHistoryPath": {
+            "type": "string",
+            "description": "Storage path of the conversation history for AI-assisted edits",
+            "example": "conversations/blog/64a1b2c3d4e5f6a7b8c9d0e1.json"
+          },
+          "assistModeData": {
+            "type": "object",
+            "description": "Assist-mode configuration captured at the time of generation",
+            "example": {
+              "topic": "How to improve customer engagement using AI",
+              "wordLimit": "1000-1500",
+              "tone": "professional"
+            }
+          },
+          "isAiGenerated": {
+            "type": "boolean",
+            "description": "Whether the blog post was generated using AI assistance",
+            "example": false
+          },
+          "isAIGenerated": {
+            "type": "boolean",
+            "description": "Deprecated. Use `isAiGenerated` instead. Kept for backwards compatibility.",
+            "example": false,
+            "deprecated": true
+          }
+        },
+        "required": [
+          "locationId",
+          "blogId",
+          "rawHTML",
+          "status"
+        ]
+      },
+      "BlogPostUpdateResponseWrapperDTO": {
+        "type": "object",
+        "properties": {
+          "updatedBlogPost": {
+            "description": "Object containing response data of blog post update",
+            "example": {
+              "_id": "66c381b38be80858b9af62b6",
+              "title": "How to grow your agency",
+              "status": "PUBLISHED"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BlogPostResponseDTO"
+              }
+            ]
+          }
+        },
+        "required": [
+          "updatedBlogPost"
+        ]
+      },
+      "CreateBlogPostParams": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the blog post",
+            "example": "My Blog Post"
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Sub-account (location) identifier the blog post belongs to",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "blogId": {
+            "type": "string",
+            "description": "Identifier of the blog site the post belongs to",
+            "example": "lMOzIQZne5m6zQ528sT6"
+          },
+          "imageUrl": {
+            "type": "string",
+            "description": "Cover image URL for the blog post",
+            "example": "https://storage.googleapis.com/blog-assets/posts/cover.png"
+          },
+          "description": {
+            "type": "string",
+            "description": "Short description or excerpt for the blog post",
+            "example": "A practical guide to inbound marketing in 2026."
+          },
+          "rawHTML": {
+            "type": "string",
+            "description": "Full HTML body of the blog post",
+            "example": "<h1>Hello</h1><p>This is my post.</p>"
+          },
+          "status": {
+            "type": "string",
+            "description": "Publication status of the blog post",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "SCHEDULED",
+              "ARCHIVED",
+              "DELETED"
+            ],
+            "example": "DRAFT"
+          },
+          "wordCount": {
+            "type": "number",
+            "description": "Total word count of the blog post body",
+            "example": 1200
+          },
+          "readTimeInMinutes": {
+            "type": "number",
+            "description": "Estimated read time of the blog post, in minutes",
+            "example": 6
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "Whether the blog post is archived",
+            "example": false
+          },
+          "imageAltText": {
+            "type": "string",
+            "description": "Alt text for the cover image",
+            "example": "A laptop on a desk"
+          },
+          "currentVersion": {
+            "type": "string",
+            "description": "Identifier of the current version of the blog post",
+            "example": "66c381b38be80858b9af62b7"
+          },
+          "metaData": {
+            "type": "object",
+            "description": "Metadata about actors that performed lifecycle actions on the post",
+            "example": {
+              "updatedBy": "user_abc123",
+              "publishedBy": "user_abc123"
+            }
+          },
+          "categories": {
+            "description": "Identifiers of categories the blog post belongs to",
+            "example": [
+              "659ecabc4a37969a2b7cc370"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "description": "Tags applied to the blog post",
+            "example": [
+              "marketing",
+              "seo"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "author": {
+            "type": "string",
+            "description": "Identifier of the author of the blog post",
+            "example": "659ec9634a3796e4e47cc360"
+          },
+          "urlSlug": {
+            "type": "string",
+            "description": "URL-safe slug used in the blog post path",
+            "example": "my-blog-post"
+          },
+          "canonicalLink": {
+            "type": "string",
+            "description": "Canonical link override for SEO",
+            "example": "https://example.com/blog/my-blog-post"
+          },
+          "importId": {
+            "type": "string",
+            "description": "Identifier of the import record this post was created from",
+            "example": "64a1b2c3d4e5f6a7b8c9d0e1"
+          },
+          "type": {
+            "type": "string",
+            "description": "Post type marker (e.g., \"preview\")",
+            "example": "preview"
+          },
+          "publishedAt": {
+            "type": "string",
+            "description": "Timestamp when the post was (or will be) published",
+            "example": "2026-05-13T17:14:57.000Z"
+          },
+          "scheduledAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Timestamp when the post is scheduled to publish. Required when status is SCHEDULED; must be at least 10 minutes in the future",
+            "example": "2026-06-01T09:00:00.000Z"
+          }
+        },
+        "required": [
+          "locationId",
+          "blogId",
+          "rawHTML",
+          "status"
+        ]
+      },
+      "BlogPostCreateResponseWrapperDTO": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Object containing response data of blog post create",
+            "example": {
+              "_id": "66c381b38be80858b9af62b6",
+              "title": "How to grow your agency",
+              "status": "PUBLISHED"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BlogPostResponseDTO"
+              }
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "Social": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL of the social profile",
+            "example": "https://twitter.com/example"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of social platform",
+            "example": "twitter"
+          }
+        },
+        "required": [
+          "url",
+          "type"
+        ]
+      },
+      "BlogAuthorResponseDTO": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Sub-account (location) identifier the author belongs to",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name of the author",
+            "example": "Jane Doe"
+          },
+          "description": {
+            "type": "string",
+            "description": "Short biography or description of the author",
+            "example": "Content strategist with 10+ years of experience."
+          },
+          "role": {
+            "type": "string",
+            "description": "Role of the author within the blog (e.g., author, editor, contributor)",
+            "example": "author"
+          },
+          "imageUrl": {
+            "type": "string",
+            "description": "Profile image URL for the author",
+            "example": "https://storage.googleapis.com/blog-assets/authors/jane-doe.png"
+          },
+          "imageAltText": {
+            "type": "string",
+            "description": "Alt text for the author profile image",
+            "example": "Portrait of Jane Doe"
+          },
+          "socials": {
+            "description": "Social media profiles for the author",
+            "example": [
+              {
+                "url": "https://twitter.com/example",
+                "type": "twitter"
+              },
+              {
+                "url": "https://linkedin.com/in/example",
+                "type": "linkedIn"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Social"
+            }
+          },
+          "canonicalLink": {
+            "type": "string",
+            "description": "Canonical link override for the author profile page",
+            "example": "https://example.com/authors/jane-doe"
+          },
+          "_id": {
+            "type": "string",
+            "description": "Identifier of the author",
+            "example": "66c381b38be80858b9af62b6"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When the author was last updated",
+            "example": "2026-05-13T17:14:57.000Z"
+          }
+        },
+        "required": [
+          "locationId",
+          "name",
+          "_id"
+        ]
+      },
+      "AuthorsResponseDTO": {
+        "type": "object",
+        "properties": {
+          "authors": {
+            "description": "Array of authors",
+            "example": [
+              {
+                "_id": "66c381b38be80858b9af62b6",
+                "locationId": "ve9EPM428h8vShlRW1KT",
+                "name": "Jane Doe",
+                "description": "Content strategist",
+                "imageUrl": "https://storage.googleapis.com/blog-assets/authors/jane.png"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlogAuthorResponseDTO"
+            }
+          },
+          "count": {
+            "type": "number",
+            "description": "Total number of authors matching the query, ignoring limit/offset",
+            "example": 42
+          }
+        },
+        "required": [
+          "authors",
+          "count"
+        ]
+      },
+      "BlogCategoryResponseDTO": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string",
+            "description": "Sub-account (location) identifier the category belongs to",
+            "example": "ve9EPM428h8vShlRW1KT"
+          },
+          "label": {
+            "type": "string",
+            "description": "Display label shown for the category",
+            "example": "Marketing Tips"
+          },
+          "urlSlug": {
+            "type": "string",
+            "description": "URL-safe slug used in the category page path",
+            "example": "marketing-tips"
+          },
+          "imageUrl": {
+            "type": "string",
+            "description": "Cover image URL for the category",
+            "example": "https://storage.googleapis.com/blog-assets/categories/marketing-tips.png"
+          },
+          "description": {
+            "type": "string",
+            "description": "Short description of the category",
+            "example": "Actionable tips for marketing teams."
+          },
+          "imageAltText": {
+            "type": "string",
+            "description": "Alt text for the category cover image",
+            "example": "Marketing dashboard illustration"
+          },
+          "canonicalLink": {
+            "type": "string",
+            "description": "Canonical link override for the category landing page",
+            "example": "https://example.com/blog/category/marketing-tips"
+          },
+          "_id": {
+            "type": "string",
+            "description": "Identifier of the category",
+            "example": "66c381b38be80858b9af62b6"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When the category was last updated",
+            "example": "2026-05-13T17:14:57.000Z"
+          }
+        },
+        "required": [
+          "locationId",
+          "label",
+          "urlSlug",
+          "_id"
+        ]
+      },
+      "CategoriesResponseDTO": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "description": "Array of categories",
+            "example": [
+              {
+                "_id": "66c381b38be80858b9af62b6",
+                "locationId": "ve9EPM428h8vShlRW1KT",
+                "label": "Marketing Tips",
+                "urlSlug": "marketing-tips"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlogCategoryResponseDTO"
+            }
+          },
+          "count": {
+            "type": "number",
+            "description": "Total number of categories matching the query, ignoring limit/offset",
+            "example": 42
+          }
+        },
+        "required": [
+          "categories",
+          "count"
+        ]
+      },
+      "BlogResponseDTO": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string",
+            "example": "lMOzIQZne5m6zQ528sT6",
+            "description": "Unique identifier of the blog"
+          },
+          "name": {
+            "type": "string",
+            "example": "My blog",
+            "description": "Name of the blog"
+          }
+        },
+        "required": [
+          "_id",
+          "name"
+        ]
+      },
+      "BlogGetResponseWrapperDTO": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Blog sites matching the query",
+            "example": [
+              {
+                "_id": "lMOzIQZne5m6zQ528sT6",
+                "name": "My blog"
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlogResponseDTO"
+            }
+          }
+        },
+        "required": [
+          "data"
         ]
       }
     }
@@ -1256,7 +1994,10 @@
   "x-tagGroups": {
     "name": "Blogs",
     "tags": [
-      "Blogs"
+      "Blogs",
+      "Blog Posts",
+      "Blog Categories",
+      "Blog Authors"
     ]
   }
 }
