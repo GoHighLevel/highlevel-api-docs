@@ -9,11 +9,11 @@ Here is a list of the scopes you require to access the API Endpoints and Webhook
 
 | Scope                           | API Endpoints                                                                      | Webhook Events                      | Access Type         |
 | ------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------- | ------------------- |
-| businesses.readonly             | GET /businesses                                                                    |                                     | Sub-Account         |
-| &nbsp;                          | GET /businesses/:businessId                                                        |                                     | Sub-Account         |
-| businesses.write                | POST /businesses                                                                   |                                     | Sub-Account         |
-| &nbsp;                          | PUT /businesses/:businessId                                                        |                                     | Sub-Account         |
-| &nbsp;                          | DELETE /businesses/:businessId                                                     |                                     | Sub-Account         |
+| businesses.readonly             | GET /businesses                                                                    |                                     | Sub-Account, Agency |
+| &nbsp;                          | GET /businesses/:businessId                                                        |                                     | Sub-Account, Agency |
+| businesses.write                | POST /businesses                                                                   |                                     | Sub-Account, Agency |
+| &nbsp;                          | PUT /businesses/:businessId                                                        |                                     | Sub-Account, Agency |
+| &nbsp;                          | DELETE /businesses/:businessId                                                     |                                     | Sub-Account, Agency |
 | calendars.write                 | POST /calendars/                                                                   |                                     | Sub-Account         |
 | &nbsp;                          | PUT /calendars/:calendarId                                                         |                                     | Sub-Account         |
 | &nbsp;                          | DELETE /calendars/:calendarId                                                      |                                     | Sub-Account         |
@@ -74,13 +74,24 @@ Here is a list of the scopes you require to access the API Endpoints and Webhook
 | &nbsp;                          | DELETE /contacts/:contactId/campaigns/:campaignId                                  | &nbsp;                              | Sub-Account         |
 | &nbsp;                          | POST /contacts/:contactId/workflow/:workflowId                                     | &nbsp;                              | Sub-Account         |
 | &nbsp;                          | DELETE /contacts/:contactId/workflow/:workflowId                                   | &nbsp;                              | Sub-Account         |
-| objects/schema.readonly         | GET /objects/:key                                                                  | &nbsp;                              | Sub-Account         |
-| &nbsp;                          | GET /objects                                                                       | &nbsp;                              | Sub-Account         |
-| objects/schema.write            |                                                                                    | &nbsp;                              | Sub-Account         |
-| objects/record.readonly         | GET /objects/:schemaKey/records/:id                                                | &nbsp;                              | Sub-Account         |
-| objects/record.write            | POST /objects/:schemaKey/records                                                   | &nbsp;                              | Sub-Account         |
-| &nbsp;                          | PUT /objects/:schemaKey/records/:id                                                | &nbsp;                              | Sub-Account         |
-| &nbsp;                          | DELETE /objects/:schemaKey/records/:id                                             | &nbsp;                              | Sub-Account         |
+| objects/schema.readonly         | GET /objects/:key                                                                  | &nbsp;                              | Sub-Account, Agency |
+| &nbsp;                          | GET /objects                                                                       | &nbsp;                              | Sub-Account, Agency |
+| objects/schema.write            |                                                                                    | &nbsp;                              | Sub-Account, Agency |
+| objects/record.readonly         | GET /objects/:schemaKey/records/:id                                                | &nbsp;                              | Sub-Account, Agency |
+| objects/record.write            | POST /objects/:schemaKey/records                                                   | &nbsp;                              | Sub-Account, Agency |
+| &nbsp;                          | PUT /objects/:schemaKey/records/:id                                                | &nbsp;                              | Sub-Account, Agency |
+| &nbsp;                          | DELETE /objects/:schemaKey/records/:id                                             | &nbsp;                              | Sub-Account, Agency |
+| associations.readonly           | GET /associations/                                                                 | AssociationCreate                   | Sub-Account, Agency |
+| &nbsp;                          | GET /associations/:id                                                              | AssociationUpdate                   | Sub-Account, Agency |
+| &nbsp;                          | GET /associations/key/:key                                                         | AssociationDelete                   | Sub-Account, Agency |
+| &nbsp;                          | GET /associations/objectkey/:objectKey                                             | &nbsp;                              | Sub-Account, Agency |
+| associations.write              | POST /associations                                                                 | &nbsp;                              | Sub-Account, Agency |
+| &nbsp;                          | PUT /associations/:id                                                              | &nbsp;                              | Sub-Account, Agency |
+| &nbsp;                          | DELETE /associations/:id                                                           | &nbsp;                              | Sub-Account, Agency |
+| associations/relation.readonly  | GET /associations/relations/:id                                                    | RelationCreate                      | Sub-Account, Agency |
+| &nbsp;                          | &nbsp;                                                                             | RelationDelete                      | Sub-Account, Agency |
+| associations/relation.write     | POST /associations/relations                                                       | &nbsp;                              | Sub-Account, Agency |
+| &nbsp;                          | DELETE /associations/relations/:id                                                 | &nbsp;                              | Sub-Account, Agency |
 | conversations.readonly          | GET /conversations/:conversationsId                                                | ConversationUnreadWebhook           | Sub-Account         |
 | &nbsp;                          | GET /conversations/search                                                          | &nbsp;                              | Sub-Account         |
 | conversations.write             | POST /conversations/                                                               | &nbsp;                              | Sub-Account         |
